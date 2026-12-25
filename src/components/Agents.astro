@@ -1,0 +1,143 @@
+---
+/* The first small lesson: a fixed automation next to an AI agent that chooses. Based on Days 14 and 15. */
+const jobs = [
+  { id: 'news', ask: 'What is new in AI today?', tool: 'search', why: 'This needs fresh information, so I will search the web.', out: 'Three AI news stories from today, with links.' },
+  { id: 'order', ask: 'Save Sara’s order: two lunch boxes.', tool: 'sheet', why: 'This is something to keep, so I will use the sheet.', out: 'New row added: Sara, two lunch boxes.' },
+  { id: 'ready', ask: 'Tell Sara her order is ready.', tool: 'email', why: 'This is a message for a person, so I will send an email.', out: 'Email sent: “Hello Sara, your order is ready.”' },
+];
+const tools = [
+  { id: 'search', name: 'Web search' },
+  { id: 'sheet', name: 'Google Sheets' },
+  { id: 'email', name: 'Email' },
+];
+---
+<section class="section on-ink agents" id="agents" aria-labelledby="agents-title">
+  <div class="wrap">
+    <h2 id="agents-title">What are automation and AI agents?</h2>
+    <p class="lead">Run both and see the difference. These are small examples made for this page.</p>
+
+    <div class="pair">
+      <form class="half" data-auto action="#agents">
+        <h3>Automation</h3>
+        <p>Software does a repeated job for you. It follows the same steps every time.</p>
+        <ol class="wire">
+          <li class="stop"><i class="node"></i>
+            <label for="auto-name"><b>Trigger.</b> Someone fills in a form. Type a name:</label>
+            <input id="auto-name" name="name" type="text" value="Sara" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="go" />
+            <button class="btn" type="submit">Run the automation</button>
+          </li>
+          <li class="stop"><i class="node"></i>
+            <p><b>Step.</b> Put the name into a greeting.</p>
+            <p class="big">Hello <span class="blank" data-blank></span>, welcome.</p>
+          </li>
+          <li class="stop"><i class="node"></i>
+            <p><b>Result.</b> The greeting goes out.</p>
+            <p class="big" data-result aria-live="polite"></p>
+          </li>
+        </ol>
+      </form>
+
+      <form class="half" data-agent action="#agents">
+        <h3>AI agent</h3>
+        <p>An AI with tools. It reads the request and decides which tool to use.</p>
+        <ol class="wire">
+          <li class="stop"><i class="node"></i>
+            <fieldset>
+              <legend><b>Request.</b> Choose one:</legend>
+              {jobs.map((j, i) => (
+                <label class="pick"><input type="radio" name="job" value={j.id} checked={i === 0} /><span>{j.ask}</span></label>
+              ))}
+            </fieldset>
+            <button class="btn" type="submit">Run the agent</button>
+          </li>
+          <li class="stop fork"><i class="node"></i>
+            <div class="room">
+              <p aria-live="polite"><b>AI agent.</b> <span data-why></span></p>
+              {jobs.map((j) => <p aria-hidden="true"><b>AI agent.</b> “{j.why}”</p>)}
+            </div>
+            <ul class="tools" aria-label="Tools the agent can use">
+              {tools.map((t) => <li data-tool={t.id}><i></i><span>{t.name}</span></li>)}
+            </ul>
+          </li>
+          <li class="stop"><i class="node"></i>
+            <p><b>Result.</b> The agent answers.</p>
+            <div class="room">
+              <p class="big" data-result aria-live="polite"></p>
+              {jobs.map((j) => <p class="big" aria-hidden="true">{j.out}</p>)}
+            </div>
+          </li>
+        </ol>
+      </form>
+    </div>
+
+    <p class="lead after">You build an automation like this on Day 14, and an AI agent on Day 15. You use n8n, a tool where you connect apps by joining boxes on a screen.</p>
+  </div>
+  <script type="application/json" id="jobs-data" set:html={JSON.stringify(jobs)} />
+</section>
+
+<style>
+  .pair { display: grid; gap: 64px; margin-top: 44px; }
+  .half { min-width: 0; }
+  .half > p { margin-top: 8px; max-width: 30em; }
+  h3 { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem); }
+
+  /* The wire: a line with a dot at every stop, like the letters in the crest. */
+  .wire { position: relative; margin: 34px 0 0; }
+  .stop { position: relative; padding: 0 0 34px 48px; }
+  .stop:last-of-type { padding-bottom: 0; }
+  .stop::before { content: ''; position: absolute; left: 12px; top: 14px; bottom: -14px; width: 3px; background: var(--white); }
+  .stop:last-of-type::before { display: none; }
+  .stop .btn { margin-top: 20px; }
+  legend { padding: 0; }
+  .node { position: absolute; left: 0; top: 0; width: 27px; height: 27px; border-radius: 50%; border: 3px solid var(--white); background: var(--ink); transition: background-color 160ms ease; }
+  .node.on { background: var(--white); }
+  .wire :global(.trace) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .wire :global(.trace path) { fill: none; stroke: var(--white); stroke-width: 9; stroke-linejoin: round; stroke-dasharray: 1 1; }
+  .wire :global(.tag) { position: absolute; z-index: 3; left: 0; top: 0; background: var(--white); color: var(--ink); font-weight: 700; padding: 6px 14px; line-height: 1.3; max-width: 86%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; will-change: transform; border: 3px solid var(--ink); }
+
+  .big { font: 700 clamp(1.375rem, 1.2rem + 0.9vw, 1.875rem)/1.3 var(--head); margin-top: 8px; min-height: 2.6em; overflow-wrap: anywhere; text-wrap: balance; }
+  .half:first-child .big { min-height: 1.3em; }
+  .blank { display: inline-block; border-bottom: 3px solid var(--white); line-height: 1.1; text-align: center; }
+  .blank:empty { min-width: 3.2em; }
+  input[type='text'] { display: block; width: 100%; max-width: 17rem; margin-top: 8px; height: 52px; padding: 0 0 2px; background: transparent; color: var(--white); border: 0; border-bottom: 3px solid var(--white); border-radius: 0; font: 700 1.75rem/1 var(--head); }
+  input[type='text']:focus { background: var(--white); color: var(--ink); padding-left: 12px; outline: 3px solid var(--white); outline-offset: 0; }
+
+  .pick { display: block; position: relative; margin-top: 4px; padding: 9px 0 9px 36px; cursor: pointer; line-height: 1.35; }
+  .pick input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .pick span::before { content: ''; position: absolute; left: 0; top: 10px; width: 21px; height: 21px; border-radius: 50%; border: 2px solid var(--white); box-shadow: inset 0 0 0 11px var(--ink); transition: box-shadow 140ms var(--ease-out); }
+  .pick input:checked + span::before { box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 11px var(--white); }
+  .pick input:focus-visible + span { outline: 3px solid var(--white); outline-offset: 4px; }
+
+  /* The agent's line splits into three. Only one path is used each time. */
+  .fork::before { bottom: calc(var(--fan) + 34px); }
+  .fork { --fan: 132px; }
+  .fork .room { margin-bottom: 22px; }
+  .tools { position: relative; margin-left: -48px; height: var(--fan); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-left: 48px; }
+  .tools::before, .tools::after { content: ''; position: absolute; left: 12px; right: calc((100% - 48px) / 6 - 1.5px); height: 3px; background: var(--white); }
+  .tools::before { top: 0; }
+  .tools::after { bottom: 0; }
+  .tools li { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 30px; text-align: center; line-height: 1.2; }
+  .tools li::before, .tools li::after { content: ''; position: absolute; left: calc(50% - 1.5px); width: 3px; background: var(--white); }
+  .tools li::before { top: 0; height: 32px; }
+  .tools li::after { bottom: 0; height: 30px; }
+  .tools i { position: relative; z-index: 2; width: 24px; height: 24px; flex: none; border-radius: 50%; border: 3px solid var(--white); background: var(--ink); transition: background-color 160ms ease; }
+  /* The name's background starts behind the dot, so that the bold line never shows under it. */
+  .tools span { position: relative; z-index: 1; display: grid; place-items: center; flex: 1; margin: -12px 0 26px; padding: 14px 6px 2px; background: var(--ink); }
+  .tools li.used i { background: var(--white); }
+  .tools li.used span { font-weight: 700; }
+  .fork + .stop::before { display: none; }
+  .fork + .stop::after { content: ''; position: absolute; left: 12px; top: -34px; height: 36px; width: 3px; background: var(--white); }
+
+  .after { margin-top: 56px; }
+
+  @media (min-width: 56.25em) {
+    .pair { grid-template-columns: 1fr 1fr; gap: 0; }
+    .half { display: flex; flex-direction: column; align-items: flex-start; }
+    /* Two lines on both sides, so that the two wires start at the same height. */
+    .half > p { min-height: 3.1em; }
+    .half:first-child { padding-right: 64px; border-right: 3px solid var(--white); }
+    .half:last-child { padding-left: 64px; }
+    .wire { width: 100%; flex: 1; }
+    .half:first-child .stop:not(:last-of-type) { padding-bottom: 72px; }
+  }
+</style>

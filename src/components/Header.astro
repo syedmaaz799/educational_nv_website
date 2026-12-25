@@ -1,0 +1,61 @@
+---
+import { weeks } from '../data/program';
+import Menu from './Menu.astro';
+interface Props { home?: string }
+const { home = '' } = Astro.props;
+---
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="brand" href={`${home}#top`}>
+      <img src="./images/crest-160.webp" srcset="./images/crest-96.webp 96w, ./images/crest-160.webp 160w" sizes="(min-width: 62.5em) 58px, 44px" width="160" height="156" alt="" />
+      <span class="nv" translate="no">NeuralVarsity</span>
+    </a>
+    <nav class="links" aria-label="Main">
+      <ul>
+        {weeks.map((w) => <li><a class={`tab w${w.n}`} href={`${home}#week-${w.n}`}>Week {w.n}</a></li>)}
+        <li class="extra"><a href={`${home}#projects`}>Projects</a></li>
+        <li class="extra"><a href={`${home}#tools`}>Tools</a></li>
+        <li class="extra"><a href={`${home}#questions`}>Questions</a></li>
+        <li><a class="btn" href={`${home}#join`}>How to join</a></li>
+      </ul>
+    </nav>
+    <a class="menu-open" href="#contents" aria-haspopup="dialog">Menu</a>
+  </div>
+</header>
+<Menu home={home} />
+
+<style>
+  .top { position: sticky; top: 0; z-index: 20; background: var(--white); border-bottom: 2px solid var(--ink); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: var(--bar); }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand img { width: 44px; height: auto; }
+  .brand .nv { font-size: min(1.125rem, 5.4vw); }
+  .links { display: none; }
+  .menu-open { display: grid; place-items: center; min-height: 44px; padding-inline: 12px; margin-right: -12px; font-weight: 700; }
+
+  @media (min-width: 62.5em) {
+    .brand img { width: 58px; }
+    .brand { gap: 14px; }
+    .brand .nv { font-size: 1.375rem; }
+    .links { display: block; height: 100%; margin-left: auto; }
+    .extra { display: none; }
+    ul { display: flex; align-items: center; height: 100%; }
+    li:not(.extra) { height: 100%; display: flex; align-items: center; }
+    li a { white-space: nowrap; }
+    li a:not(.btn) { height: 100%; display: flex; align-items: center; padding-inline: 15px; font-size: 1.0625rem; text-decoration: none; }
+    li a.tab { position: relative; background: var(--paper); font-weight: 700; padding-inline: 17px; }
+    li a.tab::after { content: ''; position: absolute; inset: auto 0 0; height: 6px; background: var(--ink); transform: scaleY(0); transform-origin: bottom; transition: transform 160ms var(--ease-out); }
+    li a.tab[aria-current]::after { transform: scaleY(1); }
+    li .btn { min-height: 46px; padding: 8px 20px; margin-left: 20px; }
+  }
+  @media (min-width: 73.75em) {
+    .menu-open { display: none; }
+    .extra { height: 100%; display: flex; align-items: center; }
+    li:nth-child(5) { margin-left: 14px; }
+    li .btn { margin-left: 12px; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    li a.tab:hover::after { transform: scaleY(1); }
+    li a:not(.btn):not(.tab):hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  }
+</style>

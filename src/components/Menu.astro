@@ -1,0 +1,53 @@
+---
+import { weeks } from '../data/program';
+interface Props { home?: string }
+const { home = '' } = Astro.props;
+---
+<dialog class="menu" aria-label="Menu" data-menu>
+  <div class="bar"><span class="nv" translate="no">NeuralVarsity</span><button type="button" data-close>Close</button></div>
+  <ul class="weeks">
+    {weeks.map((w) => <li><a class={`w${w.n}`} href={`${home}#week-${w.n}`}><b>Week {w.n}</b><span>{w.short}</span></a></li>)}
+  </ul>
+  <ul class="rest">
+    <li><a href={`${home}#agents`}>What are automation and AI agents?</a></li>
+    <li><a href={`${home}#projects`}>Projects</a></li>
+    <li><a href={`${home}#tools`}>Tools and their cost</a></li>
+    <li><a href={`${home}#questions`}>Questions</a></li>
+  </ul>
+  <p><a class="btn" href={`${home}#join`}>How to join</a></p>
+</dialog>
+
+<script is:inline>
+  // Without this script, the "Menu" link goes to the list of contents at the end of the page.
+  (function () {
+    var menu = document.querySelector('[data-menu]');
+    var open = document.querySelector('.menu-open');
+    if (!menu || !open || !menu.showModal) return;
+    open.setAttribute('role', 'button');
+    open.addEventListener('click', function (e) {
+      e.preventDefault();
+      menu.showModal();
+      document.documentElement.style.overflow = 'hidden';
+    });
+    open.addEventListener('keydown', function (e) { if (e.key === ' ') { e.preventDefault(); open.click(); } });
+    menu.addEventListener('close', function () { document.documentElement.style.overflow = ''; });
+    menu.querySelector('[data-close]').addEventListener('click', function () { menu.close(); });
+    matchMedia('(min-width: 73.75em)').addEventListener('change', function () { menu.close(); });
+  })();
+</script>
+
+<style>
+  .menu { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0 var(--gutter) max(24px, env(safe-area-inset-bottom)); border: 0; background: var(--white); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
+  .menu::backdrop { background: var(--ink); }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: var(--bar); }
+  .bar .nv { font-size: 1.125rem; }
+  .bar button { min-height: 44px; padding-inline: 12px; margin-right: -12px; font-weight: 700; background: none; border: 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+  .weeks { margin-inline: calc(var(--gutter) * -1); }
+  .weeks a { display: flex; align-items: baseline; gap: 16px; padding: 17px var(--gutter); background: var(--paper); text-decoration: none; }
+  .weeks b { font: 700 1.5rem/1.2 var(--head); white-space: nowrap; }
+  .rest { margin-top: 14px; }
+  .rest a { display: block; padding: 11px 0; font-size: 1.1875rem; font-weight: 700; }
+  p { margin-top: 16px; }
+  .btn { width: 100%; }
+  @media (min-width: 43.75em) { .menu { width: 460px; margin-left: auto; } }
+</style>

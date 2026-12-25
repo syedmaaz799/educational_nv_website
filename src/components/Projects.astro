@@ -1,0 +1,85 @@
+---
+import { projects } from '../data/program';
+import ProjectDrawing from './ProjectDrawing.astro';
+import Text from './Text.astro';
+---
+<section class="section projects" id="projects" aria-labelledby="projects-title">
+  <div class="wrap">
+    <h2 id="projects-title">Eight projects you build and keep</h2>
+    <p class="lead">Each project shows something you can do. Together they are your portfolio: a collection of your own work that you can show to an employer.</p>
+
+    <div class="index" data-projects>
+      {projects.map((p) => (
+        <>
+          <h3 class:list={['row', `w${p.week}`, { open: p.n === 1 }]}>
+            <button type="button" aria-expanded={p.n === 1 ? 'true' : 'false'} aria-controls={`project-${p.n}`}>
+              <span class="n">{p.n}</span>
+              <span class="t"><Text of={p.title} title /></span>
+              <span class="d">{p.days}</span>
+            </button>
+          </h3>
+          <div class:list={['panel', `w${p.week}`, { open: p.n === 1 }]} id={`project-${p.n}`} role="region" aria-label={`Project ${p.n}`}>
+            <p class="shows head"><Text of={p.shows} /></p>
+            <ProjectDrawing n={p.n} />
+            <dl>
+              <div><dt>What you build</dt><dd><Text of={p.build} /></dd></div>
+              <div><dt>Why it is useful</dt><dd><Text of={p.why} /></dd></div>
+              <div><dt>Tools and cost</dt><dd><Text of={`${p.tools}.`} /></dd></div>
+              <div><dt>Level</dt><dd>{p.level}.</dd></div>
+            </dl>
+          </div>
+        </>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .index { margin-top: 36px; border-block: 3px solid var(--ink); }
+  .row { font: inherit; letter-spacing: 0; }
+  .row ~ .row { border-top: 3px solid var(--ink); }
+  .row button { width: 100%; display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: 0 8px; padding: 15px 0; background: none; border: 0; border-radius: 0; text-align: left; touch-action: manipulation; }
+  .n { font: 700 1.625rem/1.15 var(--head); grid-row: span 2; }
+  .t { font-weight: 700; font-size: 1.125rem; line-height: 1.3; text-wrap: balance; }
+  .d { font-size: 1rem; }
+  .row.open button { background: var(--paper); }
+  .row button:focus-visible { outline-offset: -3px; }
+
+  .panel { background: var(--paper); padding: 10px 0 34px; container-type: inline-size; }
+  :global(.js) .panel:not(.open) { display: none; }
+  .shows { font-size: clamp(1.375rem, 1.15rem + 1vw, 2rem); line-height: 1.2; }
+  .panel :global(.drawing) { margin-top: 22px; }
+  dl { display: grid; gap: 18px; margin-top: 26px; }
+  dt { font-weight: 700; }
+
+  @media (max-width: 62.4375em) {
+    .row.open, .panel { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+    .row.open { background: var(--paper); }
+  }
+  /* In a narrow panel the labels stand to the left, so that the texts are not squeezed into two strips. */
+  @container (min-width: 27.5rem) {
+    dl { gap: 14px; }
+    dl div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); }
+  }
+  @container (min-width: 38rem) {
+    dl { grid-template-columns: 1fr 1fr; gap: 24px 40px; }
+    dl div { display: block; }
+  }
+  @media (min-width: 62.5em) {
+    :global(.js) .index { display: grid; grid-template-columns: 20rem minmax(0, 1fr); grid-template-rows: repeat(8, auto) 1fr; margin-top: 52px; border-bottom: 0; }
+    :global(.js) .row { grid-column: 1; }
+    :global(.js) .panel { grid-column: 2; grid-row: 1 / -1; display: block; visibility: hidden; }
+    :global(.js) .panel.open { visibility: visible; }
+    .row:last-of-type { border-bottom: 3px solid var(--ink); }
+    .row button { padding: 17px 20px 18px 16px; }
+    .panel { padding: 40px 44px 44px; }
+    .shows { max-width: 24em; }
+    .panel :global(.drawing) { margin-top: 28px; }
+  }
+  @media (min-width: 76.5em) {
+    :global(.js) .index { grid-template-columns: 25rem minmax(0, 1fr); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .row button:hover .t { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  }
+</style>

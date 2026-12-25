@@ -1,0 +1,43 @@
+---
+import { dayOf } from '../data/program';
+const day = dayOf(14);
+---
+<section class="section" id="learning-day" aria-labelledby="learning-day-title">
+  <div class="wrap">
+    <h2 id="learning-day-title">Every learning day has two parts</h2>
+    <p class="lead">Here is Day {day.n}, “{day.title}”, as an example.</p>
+    <div class="parts">
+      <div class="part">
+        <h3>Watch</h3>
+        <p class="when">Before class</p>
+        <p>You watch a short recorded lesson. It explains the ideas and the new words, so you come to class prepared. On Day {day.n} it covers:</p>
+        <ul>{day.watch.map((t) => <li>{t}</li>)}</ul>
+      </div>
+      <div class="part">
+        <h3>Build</h3>
+        <p class="when">In the live class</p>
+        <p>You use what you watched. You follow along, build it yourself, ask questions and fix problems. On Day {day.n} you:</p>
+        <ul>{day.build.map((t) => <li>{t}</li>)}</ul>
+        <p class="keep">You leave with something you made. On Day {day.n} it is a small workflow that runs.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .parts { display: grid; gap: 48px; margin-top: 48px; }
+  .part { position: relative; border-top: 3px solid var(--ink); padding-top: 26px; }
+  .part::before { content: ''; position: absolute; left: 0; top: -15px; width: 27px; height: 27px; border-radius: 50%; background: var(--ink); }
+  h3 { font-size: min(24vw, clamp(3.5rem, 2.4rem + 5vw, 6.5rem)); line-height: 1; letter-spacing: -0.02em; }
+  .when { font-weight: 700; margin: 14px 0 6px; }
+  .part > p { max-width: 32em; }
+  ul { margin-top: 16px; max-width: 32em; }
+  li { position: relative; padding: 5px 0 5px 24px; }
+  li::before { content: ''; position: absolute; left: 0; top: calc(5px + 0.52em); width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+  .keep { margin-top: 20px; font-weight: 700; }
+  @media (min-width: 56.25em) {
+    .parts { grid-template-columns: 1fr 1fr; gap: 0; }
+    .part { padding-right: 64px; }
+    .part:last-child { padding-right: 0; }
+  }
+</style>

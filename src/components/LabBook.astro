@@ -1,0 +1,125 @@
+---
+/* Week 4 exercise, from Days 19 to 21: an AI that looks in the book before it answers. */
+const book = [
+  { t: 'Working hours', p: 'We work from 9\u00a0am to 5\u00a0pm, Monday to Friday.' },
+  { t: 'Paid leave', p: 'Each full-time team member gets 18 days of paid leave a year.' },
+  { t: 'Working from home', p: 'You may work from home two days a week, if your manager agrees.' },
+  { t: 'Equipment', p: 'If your laptop is damaged, tell the help desk the same day. They will lend you a spare.' },
+];
+const asks = [
+  { q: 'How many days off do I get?', s: 1, plain: 'Most companies give between 10 and 30 days off a year. It depends on your job.', good: 'You get 18 days of paid leave a year.', note: 'You asked about “days off”. The handbook says “paid leave”. The assistant still found it, because it searches by meaning.' },
+  { q: 'Can I do my job at home on Monday?', s: 2, plain: 'Many companies allow this now. You could ask your manager.', good: 'Yes, if your manager agrees. You may work from home two days a week.', note: 'The plain AI knows about companies in general. It has never seen this company’s rules.' },
+  { q: 'I dropped my computer. What now?', s: 3, plain: 'Turn it off, do not charge it, and take it to a repair shop.', good: 'Tell the help desk the same day. They will lend you a spare.', note: 'You said “dropped” and “computer”. The handbook says “damaged” and “laptop”. The meaning is close, so the assistant found it.' },
+  { q: 'Is there free parking?', s: -1, plain: 'Yes, parking is free for all staff.', good: 'The handbook does not say. Please ask the office.', note: 'The plain AI made this up. A good assistant tells you when the answer is not in the book.' },
+];
+const source = (s: number) => (s < 0 ? '' : `section ${s + 1}, ${book[s].t.toLowerCase()}`);
+---
+<div class="lab-book" data-book>
+  <div class="intro">
+    <h3>Ask the handbook</h3>
+    <p>RAG works like an open-book exam. The AI looks in the book first, and then it answers. Ask this sample handbook a question and compare the two answers.</p>
+    <p class="from">You build a handbook assistant on Day 21.</p>
+  </div>
+
+  <div class="book" id="handbook">
+    <svg class="cover" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+      <path class="pages" d="M500 46C420 12 130 6 14 30V566C130 542 420 548 500 584C580 548 870 542 986 566V30C870 6 580 12 500 46Z" />
+      <path class="leaf" d="M14 552C130 528 420 534 500 570C580 534 870 528 986 552M14 538C130 514 420 520 500 556C580 520 870 514 986 538" />
+      <path class="leaf spine" d="M500 46V584" />
+    </svg>
+    <p class="cover-title head">Staff handbook <span>(example)</span></p>
+    <ol>
+      {book.map((b, i) => <li data-section={i}><b>{i + 1}. {b.t}</b> <span>{b.p}</span></li>)}
+    </ol>
+  </div>
+
+  <fieldset class="asks">
+    <legend>Choose a question</legend>
+    {asks.map((a, i) => <label><input type="radio" name="ask" value={i} /><span>{a.q}</span></label>)}
+  </fieldset>
+
+  <div class="answers" role="status">
+    <div class="ans">
+      <p class="by">AI without the handbook</p>
+      <div class="room">
+        <p class="say head" data-plain></p>
+        {asks.map((a) => <p class="say head" aria-hidden="true">{a.plain}</p>)}
+      </div>
+    </div>
+    <div class="ans">
+      <p class="by">AI with the handbook</p>
+      <div class="room">
+        <div><p class="say head" data-good></p><p class="src" data-src></p></div>
+        {asks.map((a) => <div aria-hidden="true"><p class="say head">{a.good}</p><p class="src">{a.s < 0 ? 'Nothing found in the handbook' : `Found in ${source(a.s)}`}</p></div>)}
+      </div>
+    </div>
+    <div class="note room">
+      <p data-note>Choose a question to see both answers.</p>
+      {asks.map((a) => <p aria-hidden="true">{a.note}</p>)}
+    </div>
+  </div>
+  <script type="application/json" id="asks-data" set:html={JSON.stringify(asks.map((a) => ({ ...a, src: source(a.s) })))} />
+</div>
+
+<style>
+  /* On a phone everything sits close together, so that a question and its answer fit on one screen. */
+  .lab-book { display: grid; gap: 24px; }
+  .intro { max-width: 40em; }
+  .intro h3 { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem); }
+  .intro p { margin-top: 12px; }
+  .from { font-weight: 700; }
+  legend { padding: 0; font-weight: 700; margin-bottom: 8px; }
+
+  .asks { display: grid; }
+  .asks label { position: relative; display: block; cursor: pointer; }
+  .asks input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .asks span { display: flex; align-items: center; min-height: 46px; padding: 8px 0; border-top: 3px solid var(--ink); line-height: 1.3; transition: background-color 140ms ease, color 140ms ease, padding 160ms var(--ease-out); }
+  .asks label:last-child span { border-bottom: 3px solid var(--ink); }
+  .asks input:checked + span { background: var(--ink); color: var(--white); padding-left: 14px; }
+  @media (max-width: 22em) { .asks span { font-size: 1rem; } }
+  .asks input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  /* On a phone it is one page with a spine on the left. On wider screens the book lies open. */
+  .book { position: relative; padding: 22px 18px 38px 22px; background: var(--white); border: 3px solid var(--ink); border-left-width: 16px; }
+  .book::after { content: ''; position: absolute; inset: auto 0 0; height: 14px; background: linear-gradient(var(--ink) 2px, transparent 2px) 0 0 / 100% 7px; }
+  .cover { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cover path { vector-effect: non-scaling-stroke; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+  .pages { fill: var(--white); }
+  .leaf { fill: none; }
+  .cover .leaf { stroke-width: 2; }
+  .cover-title { position: relative; font-size: 1.25rem; }
+  .cover-title span { font: 400 1rem/1 var(--text); }
+  .book ol { position: relative; display: grid; gap: 14px; margin-top: 14px; }
+  .book li b { display: block; }
+  .book li span { background: linear-gradient(var(--paper), var(--paper)) 0 0 / 0 100% no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 2px 0; }
+  .book li.hit span { background-size: 100% 100%; transition: background-size 700ms var(--ease-both); }
+  .book li.hit b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
+
+  .answers { display: grid; gap: 16px; }
+  .by { font-weight: 700; }
+  .say { font-size: 1.3125rem; line-height: 1.32; margin-top: 4px; }
+  .src { margin-top: 6px; }
+  .ans + .ans { border-top: 3px solid var(--ink); padding-top: 12px; }
+  .note { border-top: 3px solid var(--ink); padding-top: 14px; }
+
+  @media (min-width: 43.75em) {
+    .lab-book { gap: 28px; }
+    .book { padding: 2.9em 2.7em 4.3em; background: none; border: 0; }
+    .book::after { display: none; }
+    .cover { display: block; }
+    .book ol { grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: auto auto; gap: 24px 72px; }
+    .answers { grid-template-columns: 1fr 1fr; gap: 24px 48px; }
+    .ans + .ans { border-top: 0; padding-top: 0; }
+    .note { grid-column: 1 / -1; }
+  }
+  @media (min-width: 68.75em) {
+    .lab-book { grid-template-columns: 330px minmax(0, 1fr); gap: 44px 64px; }
+    .intro { grid-column: 1 / -1; }
+    .asks { grid-area: 2 / 1; align-self: center; }
+    .book { grid-area: 2 / 2; }
+    .asks span { min-height: 62px; }
+    .answers { grid-column: 1 / -1; grid-template-columns: 1fr 1fr 1fr; gap: 0 48px; }
+    .note { grid-column: auto; border-top: 0; padding-top: 0; }
+    .say { font-size: 1.5rem; }
+  }
+</style>

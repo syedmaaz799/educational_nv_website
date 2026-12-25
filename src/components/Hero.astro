@@ -1,0 +1,186 @@
+---
+import { days, dayOf, projects, projectsDoneBy } from '../data/program';
+import { drawMap } from '../data/map';
+
+const wide = drawMap(1);
+const tall = drawMap(1.26);
+const first = dayOf(1);
+
+// When the page opens, the line draws itself from Day 1 to Day 24 and each dot appears as the line reaches it.
+const DRAW = 2400;
+const START = 250;
+const progress = (n: number) => {
+  const done = projectsDoneBy(n);
+  const project = projects.find((p) => p.n === dayOf(n).finishes);
+  if (project) return `You finish project ${project.n} of 8: ${project.title}.`;
+  return done === 0 ? 'You finish your first project on Day 6.' : `${done} of 8 projects finished so far.`;
+};
+const make = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+const data = days.map((d, i) => ({ t: d.title, m: make(d.make), w: d.week, p: projectsDoneBy(d.n), s: progress(d.n), a: wide.dots[i].along, b: tall.dots[i].along }));
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div class="intro">
+      <h1 id="hero-title">From your first AI chat to your own AI agent, in 24 learning days</h1>
+      <div class="say">
+        <p>AI Agents &amp; Automation is a 4-week online program for complete beginners. You watch a short recorded lesson, then build in a live class. You don’t need to write code.</p>
+        <p class="go">
+          <a class="btn" href="#agents">Try a small lesson</a>
+          <a href="#join">Price and start date</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="board">
+      <div class="map-side">
+        <fieldset class="map" style={`--r:${wide.ratio};--rt:${tall.ratio}`}>
+          <legend class="vh">Choose a learning day</legend>
+          {[wide, tall].map((m, i) => (
+            <svg class={i ? 'tall' : 'wide'} viewBox={m.viewBox} aria-hidden="true" focusable="false">
+              <g class="letters"><path d={m.n} /><path d={m.v} /><rect {...m.bridge} /></g>
+              <path class="edge" d={m.n} /><path class="edge" d={m.v} />
+              <path class="wire" d={m.wire} pathLength="1" />
+              <path class="done" d={m.wire} pathLength="1" />
+            </svg>
+          ))}
+          {days.map((d, i) => (
+            <label
+              class:list={['dot', `w${d.week}`, { square: d.finishes }]}
+              style={`--x:${wide.dots[i].left}%;--y:${wide.dots[i].top}%;--yt:${tall.dots[i].top}%;--t:${Math.round(START + wide.dots[i].along * DRAW)}ms`}
+            >
+              <input type="radio" name="day" value={d.n} checked={d.n === 1} aria-label={`Day ${d.n}. ${d.title}`} />
+              <span aria-hidden="true">{d.n}</span>
+            </label>
+          ))}
+        </fieldset>
+        <p class="key">
+          <span><i class="round"></i>a learning day</span>
+          <span><i></i>you finish a project</span>
+        </p>
+      </div>
+
+      <div class="day w1">
+        <p class="turn">
+          <button class="btn plain" type="button" data-back disabled>Back</button>
+          <button class="btn plain" type="button" data-next>Next day</button>
+        </p>
+        <div class="day-text" aria-live="polite" aria-atomic="true">
+          <p class="day-n head">Day <span data-n>1</span></p>
+          <h2 data-title>{first.title}</h2>
+          <p class="makes"><b>You make:</b> <span data-make>{make(first.make)}</span></p>
+        </div>
+        <div class="day-foot">
+          <p class="squares" aria-hidden="true">{projects.map(() => <i></i>)}</p>
+          <p class="count" data-status>{progress(1)}</p>
+          <p class="more"><a href="#day-1" data-open>See all of Day <span data-n>1</span></a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="map-data" set:html={JSON.stringify(data)} />
+</section>
+
+<style define:vars={{ draw: `${DRAW}ms`, start: `${START}ms` }}>
+  .hero { padding-block: clamp(28px, 4vw, 48px) clamp(40px, 5vw, 64px); }
+  .say { margin-top: 18px; }
+  .say p { max-width: 36em; }
+  .go { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; margin-top: 20px; }
+  .go a:not(.btn) { font-weight: 700; padding-block: 10px; }
+
+  .board { margin-top: 30px; }
+  .map { position: relative; aspect-ratio: var(--rt); margin-inline: -4px; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map .wide { display: none; }
+  .letters { fill: var(--ink); stroke: var(--ink); stroke-width: 27; }
+  .letters rect { stroke: none; }
+  .edge { fill: none; stroke: var(--white); stroke-width: 5; }
+  .wire, .done { fill: none; stroke: var(--white); stroke-linejoin: round; stroke-dasharray: 1 1; }
+  .wire { stroke-width: 5; }
+  .done { stroke-width: 16; stroke-dashoffset: calc(1 - var(--p, 0)); transition: stroke-dashoffset 420ms var(--ease-out); }
+
+  .dot { --size: clamp(27px, 8.7vw, 34px); position: absolute; left: var(--x); top: var(--yt); width: 44px; height: 44px; margin: -22px; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; user-select: none; }
+  .dot input { position: absolute; opacity: 0; inset: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+  .dot span {
+    display: grid; place-items: center; width: var(--size); height: var(--size); border-radius: 50%;
+    background: var(--paper); color: var(--ink); box-shadow: 0 0 0 0 var(--white);
+    font: 700 1rem/1 var(--head); font-variant-numeric: lining-nums; pointer-events: none;
+    transition: box-shadow 160ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .dot.square { --size: clamp(24px, 7.8vw, 31px); }
+  .dot.square span { border-radius: 2px; }
+  .dot input:checked + span { background: var(--white); box-shadow: 0 0 0 4px var(--ink), 0 0 0 8px var(--white); }
+  .dot input:focus-visible + span { box-shadow: 0 0 0 4px var(--ink), 0 0 0 8px var(--white), 0 0 0 12px var(--ink); }
+  @media (hover: hover) and (pointer: fine) { .dot:hover input:not(:checked) + span { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--white); } }
+
+  .key { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 14px; font-size: 1rem; color: var(--ink-soft); }
+  .key span { display: inline-flex; align-items: center; gap: 9px; }
+  .key i { width: 15px; height: 15px; background: var(--ink); border-radius: 1px; }
+  .key .round { border-radius: 50%; }
+
+  /* The buttons are the head of the sheet, like on a tear-off calendar. There they never move, however long the text of a day is. */
+  .day { background: var(--paper); margin: 16px calc(var(--gutter) * -1) 0; padding: 18px var(--gutter) 28px; display: flex; flex-direction: column; gap: 18px; transition: background-color 200ms ease; }
+  .turn { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+  .turn .btn { padding-inline: 12px; }
+  :global(html:not(.js)) .turn { display: none; }
+  .day-text { min-height: 15.6em; }
+  .day-foot { margin-top: auto; }
+  .day-n { font-size: 3.5rem; line-height: 1; letter-spacing: -0.02em; }
+  .day h2 { font-size: 1.5rem; margin-top: 12px; }
+  .makes { margin-top: 10px; }
+  .squares { display: flex; gap: 7px; }
+  .squares i { width: 20px; height: 20px; border: 2px solid var(--ink); transition: background-color 200ms ease; }
+  .squares :global(i.on) { background: var(--ink); }
+  .count { margin-top: 10px; min-height: 3.1em; }
+  .more { margin-top: 8px; }
+
+  /* Each size keeps room for the longest day, so the page below stays still. */
+  @media (min-width: 22em) { .day-text { min-height: 14.1em; } }
+  @media (min-width: 24.3em) { .day-text { min-height: 12.5em; } }
+  @media (min-width: 37.5em) { .day-text { min-height: 10.9em; } }
+  @media (min-width: 43.75em) {
+    .day-text { min-height: 10.6em; }
+    .turn { grid-template-columns: minmax(0, 9rem) minmax(0, 12rem); }
+    .dot { --size: 42px; }
+    .dot.square { --size: 38px; }
+    .dot span { font-size: 1.125rem; }
+  }
+  @media (min-width: 46em) { .day-text { min-height: 9em; } }
+  @media (min-width: 62.5em) {
+    /* One strict grid: the first line of the headline is as wide as the map, and the text starts where the day sheet starts. */
+    .hero { --map: min(57vw, 750px); --gap: clamp(28px, 3.4vw, 48px); }
+    @supports (height: 1svh) { .hero { --map: clamp(560px, min(57vw, calc((100svh - 330px) * 1.41)), 750px); } }
+    .intro { display: grid; grid-template-columns: var(--map) minmax(0, 1fr); gap: var(--gap); align-items: end; }
+    h1 { font-size: calc(var(--map) * 0.0795); }
+    .say { margin: 0 0 6px; }
+    .board { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--gap); margin-top: 40px; }
+    .map { aspect-ratio: var(--r); width: var(--map); margin: 0; }
+    .map .wide { display: block; }
+    .map .tall { display: none; }
+    .dot { top: var(--y); }
+    .day { margin: 0; padding: clamp(20px, 2vw, 30px) clamp(24px, 2.4vw, 34px) 28px; }
+    .day-text { min-height: 15.9em; }
+    .day-n { font-size: clamp(4rem, 6vw, 5.5rem); }
+    .day h2 { margin-top: 20px; }
+  }
+
+  @media (min-width: 68.75em) { .day-text { min-height: 14.8em; } }
+
+  /* Low laptop screens: less air above, so the map and the buttons fit. */
+  @media (min-width: 62.5em) and (max-height: 800px) {
+    .hero { padding-top: 24px; }
+    .board { margin-top: 28px; }
+    .day { padding-block: 20px 22px; gap: 16px; }
+    .day h2 { margin-top: 17px; }
+  }
+  @media (min-width: 80em) and (max-height: 800px) {
+    .day-text { min-height: 12.3em; }
+    .count { min-height: 1.55em; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wire { animation: draw var(--draw) linear var(--start) backwards; }
+    .dot span { animation: arrive 260ms var(--ease-out) var(--t) backwards; }
+    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes arrive { from { opacity: 0; transform: scale(0.5); } }
+  }
+</style>

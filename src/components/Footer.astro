@@ -1,0 +1,57 @@
+---
+import { weeks } from '../data/program';
+import { ways } from '../data/contact';
+import { settings as s, TBA } from '../settings';
+interface Props { home?: string }
+const { home = '' } = Astro.props;
+const links: [string, string][] = [...ways.map((w): [string, string] => [w.say, w.to]), ...s.socialLinks.map((l): [string, string] => [l.name, l.url])];
+---
+<footer class="foot">
+  <div class="wrap grid">
+    <div class="who">
+      <img src="./images/crest-560.webp" width="560" height="546" loading="lazy" alt="NeuralVarsity crest" />
+      <p class="nv" translate="no">NeuralVarsity</p>
+      <p>An online teaching platform.</p>
+    </div>
+    <nav id="contents" aria-label="All parts of this page">
+      <h2>On this page</h2>
+      <ul>
+        <li><a href={`${home}#agents`}>What are automation and AI agents?</a></li>
+        <li><a href={`${home}#learning-day`}>How a learning day works</a></li>
+        {weeks.map((w) => <li><a href={`${home}#week-${w.n}`}>Week {w.n}: {w.title}</a></li>)}
+        <li><a href={`${home}#projects`}>Eight projects</a></li>
+        <li><a href={`${home}#tools`}>Tools and their cost</a></li>
+        <li><a href={`${home}#questions`}>Questions</a></li>
+        <li><a href={`${home}#join`}>Joining the program</a></li>
+        <li><a href="./plan.html">The full 24-day plan</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2>Contact</h2>
+      {links.length ? <ul>{links.map(([t, u]) => <li><a href={u}>{t.split('@').map((part, i) => (i ? <>@<wbr /><span class="nb">{part}</span></> : part))}</a></li>)}</ul> : <p>{TBA}</p>}
+      {(s.privacyLink || s.termsLink) && (
+        <ul>
+          {s.privacyLink && <li><a href={s.privacyLink}>Privacy</a></li>}
+          {s.termsLink && <li><a href={s.termsLink}>Terms</a></li>}
+        </ul>
+      )}
+    </div>
+    <p class="small">The notice, messages, handbook and other samples on this page are examples, made to show what you learn. Tool names belong to their owners.</p>
+  </div>
+</footer>
+
+<style>
+  .foot { padding-block: clamp(56px, 7vw, 96px) max(40px, env(safe-area-inset-bottom)); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .who img { width: 190px; height: auto; margin-left: -6px; }
+  .who .nv { font-size: min(1.75rem, 11vw); line-height: 1.2; margin-top: 18px; }
+  h2 { font-size: 1.375rem; margin-bottom: 8px; }
+  li a { display: inline-block; padding: 6px 0; overflow-wrap: anywhere; }
+  .small { color: var(--ink-soft); font-size: 1rem; max-width: 44em; }
+  @media (min-width: 56.25em) {
+    .grid { grid-template-columns: 1.15fr 1.25fr 0.6fr; gap: 56px 72px; }
+    .who img { width: 280px; }
+    .who .nv { font-size: 2.125rem; }
+    .small { grid-column: 1 / -1; }
+  }
+</style>

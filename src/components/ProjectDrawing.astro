@@ -1,0 +1,227 @@
+---
+/* One drawing for each project: what the finished thing looks like. All of them are examples made for this page. */
+interface Props { n: number }
+const { n } = Astro.props;
+const captions = [
+  'Example: one page for your own tasks, and a content pack for a bakery.',
+  'Example: one prompt from a library, with its four parts.',
+  'Example: five pieces for a new school bag, packed in one folder.',
+  'Example: every message takes the same line. Only hot leads get a calendar slot.',
+  'Example: the assistant answers, and shows the sentence it used.',
+  'Example: the assistant finds jobs, saves them and answers a question.',
+  'Example: one sentence from you, and the page that comes out.',
+  'You choose one of these four paths.',
+];
+---
+<figure class={`drawing d${n}`}>
+  <div class="pic" aria-hidden="true">
+    {n === 1 && (
+      <>
+        <div class="sheet page">
+          <p class="head">My AI Toolkit</p>
+          <table>
+            <tr><td>Write an email</td><th>Claude</th></tr>
+            <tr><td>Research a topic</td><th>Perplexity</th></tr>
+            <tr><td>Make a poster</td><th>Canva</th></tr>
+            <tr><td>Explain a hard idea</td><th>ChatGPT</th></tr>
+          </table>
+        </div>
+        <div class="sheet page">
+          <p class="head">Content pack: a bakery</p>
+          <p><b>Social caption 1.</b> The first bread leaves the oven at 7. Come while it is warm.</p>
+          <p><b>Reply to a customer.</b> We are sorry your cake was late. The next one is on us.</p>
+        </div>
+      </>
+    )}
+    {n === 2 && (
+      <div class="cards">
+        <p class="tabs"><span>Writing</span><span>Research</span><span>Business</span><span class="now">Study</span></p>
+        <div class="sheet">
+          <p class="head">Study plan for an exam</p>
+          <dl>
+            <div><dt>Role</dt><dd>You are a patient tutor.</dd></div>
+            <div><dt>Context</dt><dd>My history exam is in two weeks.</dd></div>
+            <div><dt>Task</dt><dd>Make a plan with one hour a day.</dd></div>
+            <div><dt>Format</dt><dd>A table with one row for each day.</dd></div>
+          </dl>
+        </div>
+      </div>
+    )}
+    {n === 3 && (
+      <div class="folder">
+        {[
+          ['Launch email', '“Our first school bag is here on Friday.”'],
+          ['Tracker in Google Sheets', 'Photos: done. Posts: Tuesday.'],
+          ['Marketing posts', '“Light, strong, and fine in the rain.”'],
+          ['One-page document', 'What it is, who it is for, what it costs.'],
+          ['Brand voice', 'Short and friendly. No big promises.'],
+        ].map(([name, line], i) => (
+          <p class="sheet" style={`--i:${i}`}><b>{name}</b> <span>{line}</span></p>
+        ))}
+        <p class="front head">Launch kit: a school bag</p>
+      </div>
+    )}
+    {n === 4 && (
+      <>
+        <svg class="wide" viewBox="0 0 760 250">
+          <path d="M22 125H250M250 125C300 125 300 40 350 40H716M250 125H470M250 125C300 125 300 210 350 210H470M470 210C520 210 510 125 560 125M470 125H560M470 40C520 40 510 125 560 125" />
+          <circle cx="22" cy="125" r="14" /><circle cx="250" cy="125" r="14" /><circle cx="560" cy="125" r="14" /><circle cx="716" cy="40" r="14" class="on" />
+          <text x="8" y="164">Web form</text><text x="192" y="164">AI agent</text><text x="192" y="184">judges it</text>
+          <text x="352" y="27">Hot</text><text x="352" y="112">Warm</text><text x="352" y="197">Cold</text>
+          <text x="730" y="78" text-anchor="end">Calendar slot</text>
+          <text x="574" y="164">Google Sheets, email</text><text x="574" y="184">and team alert</text>
+        </svg>
+        <svg class="tall" viewBox="0 0 330 420">
+          <path d="M165 20V120M165 120C165 170 60 160 60 200V206C60 260 165 240 165 300M165 120V300M165 120C165 170 270 160 270 200V380M270 206C270 260 165 240 165 300" />
+          <circle cx="165" cy="20" r="13" /><circle cx="165" cy="120" r="13" /><circle cx="165" cy="300" r="13" /><circle cx="270" cy="386" r="13" class="on" />
+          <text x="188" y="26">Web form</text><text x="188" y="118">AI agent</text><text x="188" y="137">judges it</text>
+          <text x="48" y="206" text-anchor="end">Cold</text><text x="154" y="206" text-anchor="end">Warm</text><text x="282" y="206">Hot</text>
+          <text x="140" y="298" text-anchor="end">Google Sheets,</text><text x="140" y="318" text-anchor="end">email and</text><text x="140" y="338" text-anchor="end">team alert</text>
+          <text x="250" y="392" text-anchor="end">Calendar slot</text>
+        </svg>
+      </>
+    )}
+    {n === 5 && (
+      <>
+        <div class="talk">
+          <p class="me">Can I move my class to another day?</p>
+          <p class="bot">Yes. Tell us one day before, and choose a free place in the same week.</p>
+          <p class="from">From: Class rules, page 2</p>
+        </div>
+        <div class="sheet page">
+          <p class="head">Class rules</p>
+          <p>Please come five minutes early.</p>
+          <p><mark>A class can be moved if you tell us one day before. You may choose any free place in the same week.</mark></p>
+          <p>Phones stay in the bag.</p>
+        </div>
+      </>
+    )}
+    {n === 6 && (
+      <>
+        <div class="phone">
+          <p class="me">Find new design jobs</p>
+          <p class="bot">I found 3 and saved them to your sheet.</p>
+          <p class="me">Which one is part-time?</p>
+          <p class="bot">The second one, at a print shop.</p>
+        </div>
+        <table class="sheet">
+          <tr><th>Job</th><th>Hours</th></tr>
+          <tr><td>Poster designer</td><td>Full-time</td></tr>
+          <tr><td>Print shop helper</td><td>Part-time</td></tr>
+          <tr><td>Web designer</td><td>Full-time</td></tr>
+        </table>
+      </>
+    )}
+    {n === 7 && (
+      <>
+        <p class="ask">“Build a clean one-page portfolio for a student named Asha, with About, Projects and Contact sections.”</p>
+        <div class="browser sheet">
+          <p class="barline"><i></i><i></i><i></i></p>
+          <p class="menu"><b>Asha</b><span>About</span><span>Projects</span><span>Contact</span></p>
+          <p class="hello head">I draw posters for small theatres.</p>
+          <div class="posters"><svg viewBox="0 0 480 92">
+            <rect x="2" y="2" width="146" height="88" /><path class="fill" d="M22 90 75 24l53 66z" /><circle class="fill" cx="120" cy="24" r="10" />
+            <rect x="167" y="2" width="146" height="88" class="fill" /><path class="hole" d="M240 14a32 32 0 0 1 0 64z" />
+            <rect x="332" y="2" width="146" height="88" /><path class="fill" d="M332 24h146v16H332zM332 54h146v16H332z" />
+          </svg></div>
+        </div>
+      </>
+    )}
+    {n === 8 && (
+      <>
+        <svg class="wide" viewBox="0 0 760 270">
+          <path d="M22 135H110M110 135C180 135 160 32 232 32M476 32H500C570 32 560 135 620 135M110 135C170 135 170 100 232 100M476 100H500C560 100 560 135 620 135M110 135C170 135 170 170 232 170M476 170H500C560 170 560 135 620 135M110 135C180 135 160 238 232 238M476 238H500C570 238 560 135 620 135M620 135H738" />
+          <circle cx="22" cy="135" r="14" /><circle cx="738" cy="135" r="14" class="on" />
+          <circle cx="244" cy="32" r="11" /><circle cx="244" cy="100" r="11" /><circle cx="244" cy="170" r="11" /><circle cx="244" cy="238" r="11" />
+          <text x="266" y="38">A job done with Cowork</text><text x="266" y="106">An n8n automation</text><text x="266" y="176">An agent that uses RAG</text><text x="266" y="244">A published app</text>
+          <text x="8" y="174">Your idea</text><text x="752" y="174" text-anchor="end">You show it</text><text x="752" y="194" text-anchor="end">to the group</text>
+        </svg>
+        <svg class="tall" viewBox="0 0 330 350">
+          <path d="M30 20V52M30 52V300M30 90H64M30 142H64M30 194H64M30 246H64M30 300V320" />
+          <circle cx="30" cy="20" r="13" /><circle cx="30" cy="322" r="13" class="on" />
+          <circle cx="74" cy="90" r="10" /><circle cx="74" cy="142" r="10" /><circle cx="74" cy="194" r="10" /><circle cx="74" cy="246" r="10" />
+          <text x="54" y="26">Your idea</text><text x="96" y="96">A job done with Cowork</text><text x="96" y="148">An n8n automation</text><text x="96" y="200">An agent that uses RAG</text><text x="96" y="252">A published app</text><text x="54" y="328">You show it to the group</text>
+        </svg>
+      </>
+    )}
+  </div>
+  <figcaption>{captions[n - 1]}</figcaption>
+</figure>
+
+<style>
+  /* A drawing looks at its own room, not at the window: next to the list it has less room than on a tablet. */
+  .drawing { margin: 0; container-type: inline-size; }
+  .pic { font-size: 1rem; line-height: 1.4; }
+  figcaption { margin-top: 14px; font-size: 1rem; color: var(--ink-soft); }
+  .page { padding: 18px 20px 20px; }
+  .page p + p { margin-top: 10px; }
+  .page .head, .cards .head { font-size: 1.25rem; }
+  table { width: 100%; border-collapse: collapse; }
+  .page table { margin-top: 10px; }
+  td, th { text-align: left; padding: 7px 0; border-top: 2px solid var(--ink); font-weight: 400; vertical-align: top; }
+  th { font-weight: 700; }
+  td + td, td + th { padding-left: 14px; }
+  mark { background: var(--paper); color: inherit; padding: 2px 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+  svg path { fill: none; stroke: var(--ink); stroke-width: 4; }
+  svg circle { fill: var(--paper); stroke: var(--ink); stroke-width: 4; }
+  svg circle.on { fill: var(--ink); }
+  svg text { font: 700 17px var(--text); fill: var(--ink); }
+  .wide { display: none; }
+  .tall { width: 100%; max-width: 23.75rem; }
+
+  .d1 .pic, .d5 .pic, .d6 .pic { display: grid; gap: 14px; }
+
+  .cards .tabs { display: flex; gap: 4px; margin-inline: 4px; }
+  .cards .tabs span { padding: 7px 10px 8px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 6px 6px 0 0; font-size: 0.9375rem; line-height: 1.2; }
+  .cards .tabs .now { background: var(--white); font-weight: 700; }
+  @media (max-width: 23em) { .cards .tabs span:nth-child(2) { display: none; } }
+  .cards .sheet { padding: 18px 20px 10px; border: 2px solid var(--ink); }
+  .cards dl { margin-top: 10px; }
+  .cards dl div { display: grid; grid-template-columns: 5rem 1fr; padding: 8px 0; border-top: 2px solid var(--ink); }
+  .cards dt { font-weight: 700; }
+
+  .folder { position: relative; height: 18.25rem; max-width: 30rem; }
+  .folder .sheet { position: absolute; top: calc(var(--i) * 2.375rem); bottom: 3.75rem; left: calc(2% + var(--i) * 3%); width: 84%; padding: 0.4375rem 0.875rem; border: 2px solid var(--ink); }
+  .folder .sheet span { display: none; }
+  .folder .front { position: absolute; inset: 11.875rem 0 0; display: grid; align-content: center; border: 2px solid var(--ink); background: var(--paper); padding: 0 1.25rem; font-size: 1.5rem; line-height: 1.2; }
+
+  .talk p, .phone p { width: fit-content; max-width: 88%; padding: 10px 14px; border: 2px solid var(--ink); }
+  .talk .me, .phone .me { margin-left: auto; background: var(--ink); color: var(--white); border-radius: 14px 14px 0 14px; }
+  .talk .bot, .phone .bot { background: var(--white); margin-top: 10px; border-radius: 14px 14px 14px 0; }
+  .phone .bot + .me { margin-top: 10px; }
+  .talk .from { border: 0; padding: 8px 0 0; font-weight: 700; }
+  .phone { border: 4px solid var(--ink); border-radius: 26px; padding: 24px 14px; max-width: 330px; background: var(--paper); }
+  .d6 .sheet td, .d6 .sheet th { padding: 9px 12px; border: 2px solid var(--ink); }
+  .d6 .sheet td + td { white-space: nowrap; }
+
+  .ask { font: 700 1.1875rem/1.35 var(--head); max-width: 32em; }
+  .browser { margin-top: 16px; border: 2px solid var(--ink); }
+  .barline { display: flex; gap: 6px; padding: 9px 12px; border-bottom: 2px solid var(--ink); }
+  .barline i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); }
+  .menu { display: flex; gap: 14px; padding: 12px 16px 0; font-size: 0.9375rem; }
+  .menu b { margin-right: auto; }
+  .hello { font-size: 1.5rem; padding: 14px 16px 16px; max-width: 13em; }
+  .posters { padding: 0 16px 16px; }
+  .posters svg { width: 100%; height: auto; aspect-ratio: 480 / 92; }
+  .posters rect { fill: var(--white); stroke: var(--ink); stroke-width: 3; }
+  .posters .fill { fill: var(--ink); stroke: none; }
+  .posters .hole { fill: var(--paper); stroke: none; }
+
+  @container (min-width: 27.5rem) {
+    .tall { max-width: 19.5rem; }
+    .d6 .pic { grid-template-columns: minmax(0, 1fr) 12.625rem; gap: 20px; align-items: center; }
+  }
+  @container (min-width: 38rem) {
+    .d1 .pic, .d5 .pic { grid-template-columns: 1fr 1fr; gap: 20px; }
+    .d6 .pic { grid-template-columns: 18.75rem minmax(0, 1fr); gap: 28px; }
+  }
+  @container (min-width: 42rem) {
+    .wide { display: block; width: 100%; }
+    .tall { display: none; }
+    /* Every sheet in the folder also shows its first line. */
+    .folder { max-width: none; }
+    .folder .sheet { display: grid; grid-template-columns: 13.75rem 1fr; align-content: start; }
+    .folder .sheet span { display: block; }
+  }
+</style>

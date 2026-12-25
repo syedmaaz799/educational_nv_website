@@ -1,0 +1,28 @@
+---
+/* A still picture of the NV map, for the plan page, the PDF and the link preview. */
+import { days } from '../data/program';
+import { drawMap } from '../data/map';
+const m = drawMap(1);
+const [x0, y0, w, h] = m.viewBox.split(' ').map(Number);
+const dots = days.map((d, i) => ({ ...d, x: x0 + (m.dots[i].left / 100) * w, y: y0 + (m.dots[i].top / 100) * h }));
+---
+<svg class="nv-map" viewBox={m.viewBox} role="img" aria-label="The letters N and V, with 24 numbered dots on a line. Each dot is one learning day.">
+  <g class="letters"><path d={m.n} /><path d={m.v} /><rect {...m.bridge} /></g>
+  <path class="edge" d={m.n} /><path class="edge" d={m.v} />
+  <path class="wire" d={m.wire} />
+  {dots.map((d) => (
+    <g class={`w${d.week}`}>
+      {d.finishes ? <rect class="dot" x={d.x - 25} y={d.y - 25} width="50" height="50" rx="3" /> : <circle class="dot" cx={d.x} cy={d.y} r="28" />}
+      <text x={d.x} y={d.y + 9}>{d.n}</text>
+    </g>
+  ))}
+</svg>
+
+<style>
+  .nv-map { width: 100%; height: auto; }
+  .letters { fill: var(--ink); stroke: var(--ink); stroke-width: 27; }
+  .edge, .wire { fill: none; stroke: var(--white); stroke-width: 5; }
+  .letters rect { stroke: none; }
+  .dot { fill: var(--paper); }
+  text { font: 700 27px var(--head); fill: var(--ink); text-anchor: middle; }
+</style>
