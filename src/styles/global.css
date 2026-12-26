@@ -92,7 +92,7 @@ a { color: inherit; text-decoration-color: #9fb0c6; text-decoration-thickness: 1
 
 /*
  * A title that opens. It is the one interaction of this site: the same look and the same behaviour everywhere.
- * The script is in src/scripts/folds.ts. Without it, everything is open.
+ * The script is in src/scripts/folds.ts. Without it, everything is open. The words of the title are in .t.
  */
 .fold { border-bottom: 1px solid var(--line); }
 .fold:first-child { border-top: 1px solid var(--line); }
@@ -111,7 +111,7 @@ a { color: inherit; text-decoration-color: #9fb0c6; text-decoration-thickness: 1
 html:not(.js) .fold button { cursor: auto; }
 html:not(.js) .fold .sign { display: none; }
 @media (min-width: 40em) { .fold button { padding-block: 22px; } }
-@media (hover: hover) and (pointer: fine) { .js .fold button:hover > :first-child { text-decoration: underline; text-decoration-color: #9fb0c6; text-decoration-thickness: 1.5px; text-underline-offset: 0.26em; } }
+@media (hover: hover) and (pointer: fine) { .js .fold button:hover .t { text-decoration: underline; text-decoration-color: #9fb0c6; text-decoration-thickness: 1.5px; text-underline-offset: 0.26em; } }
 
 /* A list with small round points */
 .points { display: grid; gap: 5px; }

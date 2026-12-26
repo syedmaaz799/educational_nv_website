@@ -26,7 +26,7 @@ const pictures = [Toolkit, Prompts, LaunchKit, Lead, Documents, Telegram, Websit
         const Picture = pictures[i];
         return (
           <div class:list={['fold', { on: i === 0, shown: i === 0 }]} id={`project-${p.n}`}>
-            <h3><button type="button" aria-expanded="true" aria-controls={`project-${p.n}-about project-${p.n}-more`}><span class="name"><span class="no"><span class="vh">Project </span>{p.n}</span> <span>{p.easy}</span></span><span class="sign"></span></button></h3>
+            <h3><button type="button" aria-expanded="true" aria-controls={`project-${p.n}-about project-${p.n}-more`}><span class="name"><span class="no"><span class="vh">Project </span>{p.n}</span> <span class="t">{p.easy}</span></span><span class="sign"></span></button></h3>
             <div class="body" id={`project-${p.n}-about`}><p class="about"><Text of={p.about} /></p></div>
             <div class="show"><Picture /></div>
             <div class="body" id={`project-${p.n}-more`}>
@@ -35,7 +35,7 @@ const pictures = [Toolkit, Prompts, LaunchKit, Lead, Documents, Telegram, Websit
                 <p>You build it on <a href={`#day-${p.days[0]}`}>{sayDays(p.days)}</a>.</p>
                 <div data-folds>
                   <div class="fold small">
-                    <h4><button type="button" aria-expanded="true" aria-controls={`project-${p.n}-details`}><span>More about this project</span><span class="sign"></span></button></h4>
+                    <h4><button type="button" aria-expanded="true" aria-controls={`project-${p.n}-details`}><span class="t">More about this project</span><span class="sign"></span></button></h4>
                     <div class="body" id={`project-${p.n}-details`}>
                       <dl>
                         <div><dt>Why it is useful</dt><dd><Text of={p.problem} /></dd></div>

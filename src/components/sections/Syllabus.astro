@@ -16,7 +16,7 @@ const sayProject = (n: number) => `project ${n}: ${projects[n - 1].easy.replace(
   <div data-folds>
     {weeks.map((w) => (
       <div class="fold week" id={`week-${w.n}`}>
-        <h3><button type="button" aria-expanded="true" aria-controls={`week-${w.n}-days`}><span><span class="wk">Week {w.n}</span> {w.easy}</span><span class="sign"></span></button></h3>
+        <h3><button type="button" aria-expanded="true" aria-controls={`week-${w.n}-days`}><span><span class="wk">Week {w.n}</span> <span class="t">{w.easy}</span></span><span class="sign"></span></button></h3>
         <div class="about"><p><Text of={w.about} /></p><p class="logos">{w.tools.map((t) => <Logo of={t} alone />)}</p></div>
         <div class="body" id={`week-${w.n}-days`}>
           <div class="panel">
@@ -24,7 +24,7 @@ const sayProject = (n: number) => `project ${n}: ${projects[n - 1].easy.replace(
             <div data-folds>
               {daysIn(w.n).map((d) => (
                 <div class="fold day" id={`day-${d.n}`}>
-                  <h4><button type="button" aria-expanded="true" aria-controls={`day-${d.n}-more`}><span class="name"><span class="d">Day {d.n}</span> <span>{d.easy}</span></span><span class="sign"></span></button></h4>
+                  <h4><button type="button" aria-expanded="true" aria-controls={`day-${d.n}-more`}><span class="name"><span class="d">Day {d.n}</span> <span class="t">{d.easy}</span></span><span class="sign"></span></button></h4>
                   <span class="mini" aria-hidden="true">{toolsIn(d.tools).slice(0, 5).map((t) => <Logo of={t} />)}</span>
                   <div class="body" id={`day-${d.n}-more`}>
                     <dl class="more">
@@ -41,7 +41,7 @@ const sayProject = (n: number) => `project ${n}: ${projects[n - 1].easy.replace(
                 </div>
               ))}
               <div class="fold day words">
-                <h4><button type="button" aria-expanded="true" aria-controls={`week-${w.n}-words`}><span>New words in week {w.n}, explained</span><span class="sign"></span></button></h4>
+                <h4><button type="button" aria-expanded="true" aria-controls={`week-${w.n}-words`}><span class="t">New words in week {w.n}, explained</span><span class="sign"></span></button></h4>
                 <div class="body" id={`week-${w.n}-words`}><dl class="more">{w.words.map((x) => <div><dt>{x.word}</dt><dd>{x.meaning}</dd></div>)}</dl></div>
               </div>
             </div>

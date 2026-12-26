@@ -19,7 +19,7 @@ if (s.refunds) list.push(['Can I get my money back?', s.refunds]);
     <div data-folds>
       {list.map(([q, a], i) => (
         <div class="fold">
-          <h3><button type="button" aria-expanded="true" aria-controls={`q-${i}`}><span>{q}</span><span class="sign"></span></button></h3>
+          <h3><button type="button" aria-expanded="true" aria-controls={`q-${i}`}><span class="t">{q}</span><span class="sign"></span></button></h3>
           <div class="body" id={`q-${i}`}><p class="in">{a}</p></div>
         </div>
       ))}
