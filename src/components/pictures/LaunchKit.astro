@@ -1,0 +1,51 @@
+---
+/* Project 3: one request, and a full launch kit. */
+import Icon from './Icon.astro';
+import Logo from '../Logo.astro';
+const done = ['Read the notes in your folder', 'Wrote how the brand should sound', 'Made a one-page document', 'Wrote the posts and the email', 'Filled in the tracker'];
+const files: ['docs' | 'sheets' | 'gmail', string][] = [['docs', 'How our brand sounds'], ['docs', 'Breakfast box, one page'], ['docs', 'Posts for social media'], ['sheets', 'Launch tracker'], ['gmail', 'Launch email']];
+---
+<div class="pic" role="img" aria-label="Example: you ask Claude, Make a launch kit for our new breakfast box, use the notes in my folder. It reads the notes and makes a note about how the brand should sound, a one-page document, posts for social media, a tracker in Google Sheets and a launch email. It says, Please check the prices before you send the email.">
+  <div style="--ww:704;--wh:520">
+    <p class="say" style="--x:3;--y:0">You ask once</p>
+    <div class="win ask1 at" style="--x:0;--y:36;--s:344">
+      <div class="cap"><Logo of="claude" />Claude Cowork</div>
+      <div class="talk">
+        <p class="msg me">Make a launch kit for our new breakfast box. Use the notes in my folder.</p>
+        <ul>{done.map((d) => <li><i><Icon of="tick" /></i>{d}</li>)}</ul>
+        <p class="end">Your launch kit is ready. Please check the prices before you send the email.</p>
+      </div>
+    </div>
+    <p class="say" style="--x:365;--y:0">You get a full kit</p>
+    <div class="win at" style="--x:362;--y:36;--s:342">
+      <div class="cap"><span class="f"><Icon of="folder" /></span>Breakfast box launch<span class="end">5 files</span></div>
+      <ul class="files">{files.map(([logo, name]) => <li><Logo of={logo} />{name}</li>)}</ul>
+    </div>
+    <div class="win page at" style="--x:414;--y:318;--s:262">
+      <svg viewBox="0 0 262 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#f6c65b" d="M0 0h262v96H0z" /><path fill="#fff" d="M34 44h92l-7 40H41z" /><path fill="#efe6d8" d="M34 44h92v8H34z" /><path fill="#d98b3e" d="M46 44c0-16 12-24 28-24 14 0 22 8 24 24z" /><path fill="none" stroke="#b46f2c" stroke-width="3" d="M58 42c0-10 4-16 9-20M74 42c-1-9 1-15 4-21M88 43c-2-7-1-11 0-16" /><path fill="#e8745a" d="M150 40h44v28a16 16 0 0 1-16 16h-12a16 16 0 0 1-16-16z" /><path fill="none" stroke="#e8745a" stroke-width="6" d="M194 48h8a9 9 0 0 1 0 18h-8" /><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M164 32c-4-6 4-8 0-14M178 32c-4-6 4-8 0-14" /></svg>
+      <div><b>The breakfast box</b><p>Fresh bread, fruit and coffee at your door before 8&nbsp;am. For busy people who skip breakfast.</p></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ask1 .talk { padding: 20u; gap: 18u; }
+  .ask1 .msg { max-width: 92%; }
+  .ask1 .msg.me { background: #ece9e2; color: var(--ink); }
+  .ask1 ul { display: grid; gap: 12u; }
+  .ask1 li { display: flex; align-items: center; gap: 11u; font-size: 14.5u; }
+  .ask1 i { flex: none; display: grid; place-items: center; width: 21u; height: 21u; border-radius: 50%; background: #dff1e7; color: #17704f; }
+  .ask1 i :global(svg) { width: 14u; height: 14u; }
+  .ask1 .end { padding-top: 16u; border-top: 1px solid #e4e9f0; font-size: 15u; }
+  .f { width: 22u; color: #5d6c84; }
+  .files :global(img) { height: 22u; }
+  .page { border-radius: 8u; }
+  .page > svg { width: 100%; height: 96u; }
+  .page div { padding: 14u 18u 18u; font-size: 13.5u; }
+  .page b { display: block; margin-bottom: 3u; font-size: 18u; line-height: 1.25; font-weight: 700; letter-spacing: -0.012em; }
+  @container (max-width: 500px) {
+    .ask1 .talk { padding: 16u; gap: 15u; }
+    .ask1 ul { gap: 9u; }
+    .page { display: none; }
+  }
+</style>

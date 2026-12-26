@@ -1,0 +1,47 @@
+---
+/* Project 2: a library of prompts, and one prompt from it. */
+import Logo from '../Logo.astro';
+const rows: [string, string, boolean?][] = [
+  ['Polite email', 'Writing'], ['Shorter text', 'Writing'], ['Posts for my shop', 'Business', true], ['Reply to a complaint', 'Business'], ['Explain it simply', 'Study'],
+  ['Quiz me', 'Study'], ['Compare two options', 'Research'], ['Five key points', 'Research'], ['Plan my week', 'Study'], ['Meeting notes', 'Business'], ['Check my grammar', 'Writing'], ['Questions to ask', 'Research'],
+];
+const parts = [
+  ['Who the AI is', 'You write short texts for small shops.'],
+  ['The situation', 'I sell plants. Many of my customers are students.'],
+  ['The task', 'Write three posts about our free plant care class.'],
+  ['The answer', 'Under 40 words each. End with a question.'],
+];
+---
+<div class="pic" role="img" aria-label="Example: a sheet called My prompt library with prompts for writing, business, study and research. One prompt is open. It has four parts. Who the AI is: You write short texts for small shops. The situation: I sell plants, many of my customers are students. The task: Write three posts about our free plant care class. The answer: Under 40 words each, end with a question.">
+  <div style="--ww:704;--wh:528">
+    <p class="say" style="--x:3;--y:0">Your library</p>
+    <div class="win sheet at" style="--x:0;--y:36;--s:304">
+      <div class="cap"><Logo of="sheets" />My prompt library</div>
+      <table role="none">
+        <tr><th></th><th>A</th><th class="b">B</th></tr>
+        <tr class="h"><th>1</th><td>Prompt</td><td>For</td></tr>
+        {rows.map((r, i) => <tr class:list={{ new: r[2], w: i > 4 }}><th>{i + 2}</th><td>{r[0]}</td><td>{r[1]}</td></tr>)}
+      </table>
+    </div>
+    <p class="say" style="--x:325;--y:44">One prompt from it</p>
+    <div class="win one at" style="--x:322;--y:80;--s:382">
+      <p class="name">Posts for my shop<span>Copy</span></p>
+      <dl>{parts.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+    </div>
+  </div>
+</div>
+
+<style>
+  .b { width: 100u; }
+  .one .name { display: flex; align-items: center; justify-content: space-between; padding: 16u 20u 14u 22u; border-bottom: 1px solid #e4e9f0; font-size: 18u; font-weight: 680; letter-spacing: -0.01em; }
+  .one .name span { padding: 5u 13u; border-radius: 8u; box-shadow: 0 0 0 1px #cdd6e2; font-size: 13.5u; font-weight: 600; letter-spacing: 0; }
+  .one dl { padding: 6u 22u 10u; }
+  .one dl div { padding: 10u 0 11u; }
+  .one dl div + div { border-top: 1px solid #e8edf3; }
+  .one dt { font-size: 13.5u; font-weight: 650; color: #17704f; }
+  .one dd { margin-top: 1u; font-size: 15.5u; line-height: 1.45; }
+  @container (max-width: 500px) {
+    .one .name { padding: 13u 16u 12u 18u; font-size: 17u; }
+    .one dl { padding: 4u 18u 8u; }
+  }
+</style>

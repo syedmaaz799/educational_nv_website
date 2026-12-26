@@ -1,0 +1,39 @@
+---
+/* The first half of a learning day: a recorded lesson. */
+import Icon from './Icon.astro';
+---
+<div class="pic" role="img" aria-label="Example: a recorded lesson. The slide says, The trigger starts everything. It shows a doorbell, then a door that opens. The words under the video say, A trigger is like a doorbell. It starts the next steps.">
+  <div class="free" style="--ww:480;--wh:0">
+    <div class="win player">
+      <div class="slide">
+        <p>The trigger starts everything</p>
+        <svg viewBox="0 0 440 150" aria-hidden="true">
+          <path fill="none" stroke="#23925f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M172 76h88M248 64l13 12-13 12" />
+          <rect x="66" y="12" width="66" height="128" rx="14" fill="#fff" stroke="#c3cdda" stroke-width="2" /><circle cx="99" cy="58" r="20" fill="#0f1f3a" /><path fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M91 64h16M93 64v-7a6 6 0 0 1 12 0v7M97 68h4" /><path stroke="#c3cdda" stroke-width="4" stroke-linecap="round" d="M88 106h22M88 116h22" />
+          <path fill="none" stroke="#e8745a" stroke-width="3" stroke-linecap="round" d="M52 44a26 26 0 0 0 0 28M40 36a42 42 0 0 0 0 44" />
+          <path fill="#dbe4ef" d="M296 10h82v132h-82z" /><path fill="#f9e3a8" d="M302 16h70v126h-70z" /><path fill="#0f1f3a" d="M302 16l46 12v118l-46-4z" /><circle cx="340" cy="86" r="4" fill="#f6c65b" /><path stroke="#c3cdda" stroke-width="3" stroke-linecap="round" d="M276 143h122" />
+        </svg>
+        <div class="words"><span>A trigger is like a doorbell. It starts the next steps.</span></div>
+      </div>
+      <div class="ctrl"><span class="play"><Icon of="play" /></span><span class="line"><i></i></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" /></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .player { background: #0f1f3a; }
+  .slide { position: relative; padding: 26u 20u 58u; background: #f7f9fc; text-align: center; }
+  .slide > p { font-size: 23u; line-height: 1.2; font-weight: 680; letter-spacing: -0.015em; }
+  .slide > svg { width: 440u; height: auto; margin: 22u auto 0; }
+  .words { position: absolute; left: 0; right: 0; bottom: 14u; }
+  .words span { padding: 5u 12u; border-radius: 6u; background: rgba(15, 31, 58, 0.88); color: #fff; font-size: 14u; }
+  .ctrl { display: flex; align-items: center; gap: 15u; height: 46u; padding: 0 16u; color: #fff; }
+  .ctrl :global(svg) { flex: none; width: 21u; height: 21u; }
+  .line { flex: 1; height: 5u; border-radius: 3u; background: #4a5a78; }
+  .line i { display: block; width: 38%; height: 100%; border-radius: 3u; background: #54c08d; }
+  @container (max-width: 500px) {
+    .slide > p { font-size: 19u; }
+    .slide > svg { width: 100%; margin-top: 16u; }
+    .words span { font-size: 13u; padding: 5u 9u; }
+  }
+</style>

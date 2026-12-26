@@ -1,21 +1,23 @@
 ---
 import '../styles/global.css';
+import '../styles/pictures.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 import { settings } from '../settings';
 
-interface Props { title: string; description: string; path: string }
-const { title, description, path } = Astro.props;
+interface Props { title: string; description: string; path: string; page?: 'home' | 'projects' | 'syllabus' }
+const { title, description, path, page } = Astro.props;
 const site = settings.siteUrl?.replace(/\/$/, '');
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <slot name="head" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="preload" href="./fonts/besley.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="./fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="./images/icon-48.png" sizes="48x48" type="image/png" />
     <link rel="icon" href="./images/icon-192.png" sizes="192x192" type="image/png" />
     <meta property="og:type" content="website" />
@@ -27,18 +29,25 @@ const site = settings.siteUrl?.replace(/\/$/, '');
     {site && <meta property="og:image" content={`${site}/images/share.png`} />}
     {site && <meta name="twitter:card" content="summary_large_image" />}
     <style is:inline>
-      @font-face { font-family: 'Besley'; src: url('./fonts/besley.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-      @font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('./fonts/atkinson.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
-      @font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('./fonts/atkinson-rupee.woff2') format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+20B9; }
+      @font-face { font-family: 'Schibsted Grotesk'; src: url('./fonts/schibsted-grotesk.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+      @font-face { font-family: 'Schibsted Grotesk'; src: url('./fonts/schibsted-grotesk-rupee.woff2') format('woff2'); font-weight: 400 900; font-display: swap; unicode-range: U+20B9; }
       @font-face { font-family: 'Poppins'; src: url('./fonts/poppins-name.woff2') format('woff2'); font-weight: 800; font-display: swap; }
-      @font-face { font-family: 'Besley fallback'; src: local('Georgia Bold'), local('Georgia-Bold'), local('Gelasio Bold'); font-weight: 700; size-adjust: 107%; ascent-override: 117%; descent-override: 40%; line-gap-override: 0%; }
-      @font-face { font-family: 'Atkinson fallback'; src: local('Arial'), local('ArialMT'), local('Liberation Sans'); size-adjust: 101%; ascent-override: 97%; descent-override: 31%; line-gap-override: 0%; }
+      @font-face { font-family: 'Schibsted fallback'; src: local('Arial'), local('ArialMT'), local('Liberation Sans'); font-weight: 400 599; size-adjust: 104%; ascent-override: 94%; descent-override: 24.8%; line-gap-override: 0%; }
+      @font-face { font-family: 'Schibsted fallback'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 600 900; size-adjust: 101%; ascent-override: 96.7%; descent-override: 25.5%; line-gap-override: 0%; }
     </style>
-    <slot name="head" />
-    <script is:inline>document.documentElement.classList.add('js')</script>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // Asks for the font early. Browsers refuse this when the page is opened from a folder, so it is left out there.
+      if (location.protocol !== 'file:') document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: '', href: './fonts/schibsted-grotesk.woff2' }));
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to the main content</a>
-    <slot />
+    <Header page={page} />
+    <main id="main"><slot /></main>
+    <Footer page={page} />
+    <script>
+      import '../scripts/site';
+    </script>
   </body>
 </html>

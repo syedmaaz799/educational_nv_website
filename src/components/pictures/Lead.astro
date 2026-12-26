@@ -1,0 +1,82 @@
+---
+/* Project 4: a request comes in, and everything after it happens by itself. */
+import Icon from './Icon.astro';
+import Logo from '../Logo.astro';
+---
+<div class="pic" role="img" aria-label="Example: a parent fills in a form of a tuition centre. The AI reads it and gives it a high priority. The automation saves a row in Google Sheets, sends a reply with Gmail and books a call in Google Calendar for Thursday at 5 pm." data-run>
+  <div style="--ww:704;--wh:532">
+    <div class="win at w" style="--x:0;--y:0;--s:704">
+      <div class="cap"><Logo of="n8n" />New student requests<span class="switch">Active<i></i></span></div>
+      <div class="canvas">
+        <svg viewBox="0 0 704 176"><path class="off" d="M117 67h63M254 67h63M391 67h63M528 67h63" /><path class="l1" pathLength="1" d="M117 67h63" /><path class="l2" pathLength="1" d="M254 67h63" /><path class="l3" pathLength="1" d="M391 67h63" /><path class="l4" pathLength="1" d="M528 67h63" /></svg>
+        <div class="node" style="--x:12;--y:30;--s:136;--i:0"><span class="b tick"><Icon of="form" /></span><span class="t">Form is sent</span></div>
+        <div class="node" style="--x:149;--y:30;--s:136;--i:1"><span class="b tick"><span class="ai-w">AI</span></span><span class="t">AI reads it</span></div>
+        <div class="node" style="--x:286;--y:30;--s:136;--i:2"><span class="b tick"><Logo of="sheets" /></span><span class="t">Saves a row</span></div>
+        <div class="node" style="--x:423;--y:30;--s:136;--i:3"><span class="b tick"><Logo of="gmail" /></span><span class="t">Sends a reply</span></div>
+        <div class="node" style="--x:560;--y:30;--s:136;--i:4"><span class="b tick"><Logo of="gcal" /></span><span class="t">Books a call</span></div>
+      </div>
+    </div>
+    <div class="win sheet at w" style="--x:0;--y:250;--s:404">
+      <div class="cap"><Logo of="sheets" />Student requests</div>
+      <table role="none">
+        <tr><th></th><th class="a">A</th><th>B</th><th class="c">C</th></tr>
+        <tr class="h"><th>1</th><td>Name</td><td>Needs</td><td>Priority</td></tr>
+        <tr><th>2</th><td>Lina</td><td>English, one hour a week</td><td>Medium</td></tr>
+        <tr><th>3</th><td>Bilal</td><td>Asked for the price list</td><td>Low</td></tr>
+        <tr class="new"><th>4</th><td>Omar</td><td>Maths for the June exam</td><td>High</td></tr>
+        <tr class="last"><th>5</th><td></td><td></td><td></td></tr>
+      </table>
+    </div>
+    <div class="win mail at w" style="--x:378;--y:272;--s:326">
+      <div class="cap"><Logo of="gmail" />Reply to Omar<span class="end">Sent</span></div>
+      <p>Hello Omar,</p>
+      <p>Thank you for your message. Yes, we can help your daughter with maths before her exam.</p>
+      <p>Can we talk on Thursday at 5&nbsp;pm?</p>
+    </div>
+    <div class="win event at w" style="--x:402;--y:465;--s:276"><Logo of="gcal" /><div><b>Call with Omar</b><small>Thursday, 5:00 to 5:30 pm</small></div></div>
+
+    <div class="win n">
+      <div class="cap"><Logo of="n8n" />New student requests<span class="switch">Active<i></i></span></div>
+      <ol class="steps">
+        <li style="--i:0"><span class="i tick"><Icon of="form" /></span><div><b>A parent fills in the form</b><p class="q">My daughter needs help with maths before her June exam. Can we start this week?</p></div></li>
+        <li style="--i:1"><span class="i tick"><span class="ai-w">AI</span></span><div><b>The AI reads it</b><p>High priority: wants to start this week</p></div></li>
+        <li style="--i:2"><span class="i tick"><Logo of="sheets" /></span><div><b>Saves it in Google Sheets</b></div></li>
+        <li style="--i:3"><span class="i tick"><Logo of="gmail" /></span><div><b>Sends a reply</b><p class="q">Hello Omar, yes, we can help. Can we talk on Thursday at 5&nbsp;pm?</p></div></li>
+        <li style="--i:4"><span class="i tick"><Logo of="gcal" /></span><div><b>Books a call</b><p>Thursday, 5:00 to 5:30 pm</p></div></li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<style>
+  .canvas { height: 176u; }
+  .node .b { width: 74u; height: 74u; border-radius: 14u; }
+  .node .b > :global(img), .node .b > :global(svg) { width: 36u; height: 36u; }
+  .off { stroke: #c3cdda; }
+  .a { width: 64u; }
+  .c { width: 118u; text-align: left !important; padding-left: 26u !important; }
+  .last td { height: 32u; }
+  .mail { padding-bottom: 30u; }
+  .steps .tick::after { right: -7u; top: -7u; width: 16u; height: 16u; box-shadow: 0 0 0 2u #fff; }
+
+  /* Before and while it runs: see src/scripts/pictures.ts and folds.ts. The finished look is the normal look. */
+  :global(.wait) .b, :global(.wait) .i { border-color: #c3cdda; }
+  :global(.wait) .tick::after { transform: scale(0); }
+  :global(.wait) :is(.l1, .l2, .l3, .l4) { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  :global(.wait) .new td, :global(.wait) .new th { background: #fff; color: transparent; }
+  :global(.wait) .mail, :global(.wait) .event { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(:global(.run), :global(.play)) :is(.b, .i) { animation: worked 240ms ease calc(var(--i) * 480ms + 120ms) backwards; }
+    :is(:global(.run), :global(.play)) .tick::after { animation: pop 280ms var(--ease) calc(var(--i) * 480ms + 120ms) backwards; }
+    :is(:global(.run), :global(.play)) :is(.l1, .l2, .l3, .l4) { stroke-dasharray: 1; animation: draw 300ms ease-in-out var(--d) backwards; }
+    .l1 { --d: 260ms; } .l2 { --d: 740ms; } .l3 { --d: 1220ms; } .l4 { --d: 1700ms; }
+    :is(:global(.run), :global(.play)) .new :is(td, th) { animation: row 300ms ease 1140ms backwards; }
+    :is(:global(.run), :global(.play)) .mail { animation: arrive 340ms var(--ease) 1640ms backwards; }
+    :is(:global(.run), :global(.play)) .event { animation: arrive 340ms var(--ease) 2120ms backwards; }
+  }
+  @keyframes worked { from { border-color: #c3cdda; } }
+  @keyframes pop { from { transform: scale(0); } }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+  @keyframes row { from { background: #fff; color: transparent; } }
+  @keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+</style>

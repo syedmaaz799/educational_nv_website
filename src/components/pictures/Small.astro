@@ -1,0 +1,70 @@
+---
+/* Five small pieces of real screens, for "What you will be able to do". The words beside them say the same, so they are hidden from screen readers. */
+import Icon from './Icon.astro';
+import Logo from '../Logo.astro';
+interface Props { of: 'study' | 'better' | 'repeat' | 'docs' | 'site' }
+const { of } = Astro.props;
+---
+<div class="pic" aria-hidden="true">
+  <div class:list={['free', of]} style="--ww:340;--wh:0">
+    {of === 'study' && (
+      <div class="win box">
+        <p class="q">Turn my notes into a study plan.</p>
+        <ul><li><b>Mon</b>Chapter 1</li><li><b>Tue</b>Chapter 2</li><li><b>Wed</b>Practice test</li></ul>
+      </div>
+    )}
+    {of === 'better' && (
+      <div class="win two">
+        <p class="weak"><i><Icon of="cross" /></i><s>Write about marketing.</s></p>
+        <p><i><Icon of="tick" /></i>Write three short posts for my plant shop. My customers are students.</p>
+      </div>
+    )}
+    {of === 'repeat' && (
+      <ul class="flow">
+        <li><span class="tick"><Icon of="form" /></span>New form</li><li><span class="tick"><Logo of="sheets" /></span>Saved</li><li><span class="tick"><Logo of="gmail" /></span>Reply sent</li>
+      </ul>
+    )}
+    {of === 'docs' && (
+      <div class="talk2">
+        <p class="msg me">Can I bring my dog to the office?</p>
+        <div class="msg ai">Yes, on Fridays.<span class="src"><Icon of="doc" />Office rules, page 2</span></div>
+      </div>
+    )}
+    {of === 'site' && (
+      <div class="win page">
+        <div class="bar"><span>your-name.lovable.app</span><b><i><Icon of="tick" /></i>Online</b></div>
+        <div class="hero"><strong>Sara</strong><em>See my projects</em></div>
+      </div>
+    )}
+  </div>
+</div>
+
+<style>
+  .win { box-shadow: 0 0 0 1px rgba(15, 31, 58, 0.1), 0 12u 24u -10u rgba(15, 31, 58, 0.2); }
+  .box { padding: 13u 15u 15u; }
+  .q { font-size: 14.5u; font-weight: 550; }
+  .box ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8u; margin-top: 11u; }
+  .box li { padding: 7u 10u 8u; border-radius: 8u; background: #e6f4ec; font-size: 13u; line-height: 1.35; white-space: nowrap; }
+  .box li b { display: block; font-size: 12.5u; font-weight: 650; color: #17704f; }
+  .two p { display: flex; gap: 10u; padding: 11u 15u; font-size: 14.5u; line-height: 1.4; }
+  .two .weak { color: #66728a; border-bottom: 1px solid #e4e9f0; }
+  .two i, .bar i { flex: none; display: grid; place-items: center; width: 20u; height: 20u; border-radius: 50%; background: var(--ok); color: #fff; }
+  .two .weak i { background: #e1e7ef; color: #5b6880; }
+  .two i :global(svg), .bar i :global(svg) { width: 13u; height: 13u; }
+  .flow { display: flex; justify-content: space-between; padding: 9u 14u 0; }
+  .flow li { position: relative; display: grid; justify-items: center; gap: 7u; width: 88u; font-size: 13u; font-weight: 600; }
+  .flow li + li::before { content: ''; position: absolute; right: calc(50% + 24u); top: 27u; width: 66u; height: 2u; background: var(--ok); }
+  .flow span { position: relative; z-index: 1; display: grid; place-items: center; width: 56u; height: 56u; border: 2u solid var(--ok); border-radius: 13u; background: #fff; }
+  .flow .tick::after { right: -7u; top: -7u; width: 16u; height: 16u; }
+  .flow :global(img), .flow :global(svg) { width: 28u; height: 28u; object-fit: contain; }
+  .talk2 { display: flex; flex-direction: column; gap: 9u; }
+  .talk2 .msg { font-size: 14.5u; padding: 8u 13u; }
+  .talk2 .ai { display: flex; align-items: center; gap: 12u; background: #fff; box-shadow: 0 0 0 1px rgba(15, 31, 58, 0.1), 0 12u 24u -10u rgba(15, 31, 58, 0.2); max-width: 100%; }
+  .talk2 .src { margin: 0; background: #eef2f7; box-shadow: none; white-space: nowrap; }
+  .bar { display: flex; align-items: center; gap: 10u; height: 40u; padding: 0 12u; background: #eef2f7; font-size: 13u; color: var(--soft); }
+  .bar span { flex: 1; padding: 3u 12u; border-radius: 7u; background: #fff; }
+  .bar b { display: flex; align-items: center; gap: 6u; font-weight: 650; color: #17704f; }
+  .hero { display: flex; align-items: center; justify-content: space-between; padding: 15u 18u; background: #d8efe0; color: #17382f; }
+  .hero strong { font-size: 19u; font-weight: 700; }
+  .hero em { padding: 6u 13u; border-radius: 16u; background: #17382f; color: #fff; font-style: normal; font-size: 13u; font-weight: 600; }
+</style>

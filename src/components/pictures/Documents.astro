@@ -1,0 +1,51 @@
+---
+/* Project 5: a long document on one side, and an assistant that answers from it. */
+import Icon from './Icon.astro';
+---
+<div class="pic" role="img" aria-label="Example: a staff handbook with a page about time off, and an assistant that knows it. Someone asks, How many days off do I get? It answers, You get 18 days of paid leave a year. Please ask two weeks before. Someone asks, And if I am ill? It answers, Tell your manager before 9 am on the first day. Both answers show the source: staff handbook, page 4.">
+  <div style="--ww:704;--wh:532">
+    <p class="say" style="--x:3;--y:0">Your document</p>
+    <div class="paper back at w" style="--x:12;--y:50;--s:300"></div>
+    <div class="paper back at w" style="--x:6;--y:43;--s:306"></div>
+    <div class="paper at" style="--x:0;--y:36;--s:312">
+      <p class="name">Staff handbook</p>
+      <p class="big">Time off</p>
+      <p><mark>Everyone who works full time gets 18 days of paid leave a year.</mark> Please ask your manager two weeks before the first day.</p>
+      <p class="mid">If you are ill</p>
+      <p><mark class="two">Tell your manager before 9 am on the first day.</mark> After three days, please bring a note from your doctor.</p>
+      <div class="w">
+        <p class="mid">Public holidays</p>
+        <p>The office is closed on public holidays. They do not count as leave.</p>
+        <p class="no">Page 4</p>
+      </div>
+    </div>
+    <p class="say" style="--x:333;--y:0">Your assistant</p>
+    <div class="win chat at" style="--x:330;--y:36;--s:374">
+      <div class="head"><span class="face"><Icon of="book" /></span><span><b>Handbook assistant</b><small>Answers from the staff handbook</small></span></div>
+      <div class="talk">
+        <p class="msg me">How many days off do I get?</p>
+        <div class="msg ai">You get 18 days of paid leave a year. Please ask two weeks before.<span class="src"><Icon of="doc" />Staff handbook, page 4</span></div>
+        <p class="msg me w">And if I am ill?</p>
+        <div class="msg ai w">Tell your manager before 9&nbsp;am on the first day.<span class="src"><Icon of="doc" />Staff handbook, page 4</span></div>
+      </div>
+      <div class="ask">Ask a question<span class="send"><Icon of="up" /></span></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .paper { padding: 24u 26u 22u; border-radius: 5u; background: #fff; box-shadow: 0 0 0 1px rgba(15, 31, 58, 0.09), 0 2u 5u rgba(15, 31, 58, 0.05), 0 22u 44u -14u rgba(15, 31, 58, 0.26); font-size: 14.5u; line-height: 1.55; }
+  .paper .name { padding-bottom: 10u; border-bottom: 1px solid #dfe5ed; font-size: 13u; color: #56627a; }
+  .paper .big { margin: 18u 0 6u; font-size: 24u; line-height: 1.2; font-weight: 680; letter-spacing: -0.015em; }
+  .paper .mid { margin: 18u 0 4u; font-size: 16u; font-weight: 650; }
+  .paper .no { margin-top: 26u; font-size: 13u; color: #56627a; }
+  .paper mark { background: #cdebdc; color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 1u 0; }
+  .back { height: 474u; }
+  .chat .face, .send { color: #fff; }
+  @container (max-width: 500px) {
+    .paper { padding: 18u 20u 20u; }
+    .paper .big { margin-top: 14u; font-size: 21u; }
+    .paper .mid { margin-top: 13u; }
+    .paper .two { background: none; }
+  }
+</style>

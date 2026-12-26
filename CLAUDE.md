@@ -3,13 +3,15 @@
 Read `DESIGN.md` before changing how anything looks, moves or sounds. The rules there are strict, and the "No AI slop" list is the most important one.
 
 - Astro, plain TypeScript and hand-written CSS. No UI library.
-- Facts come only from `src/data/program.ts` and `src/settings.ts`. Never invent a price, date, review, number or badge. If something is unknown, leave it `null` and the page says "To be announced".
+- Facts come only from `src/data/program.ts` and `src/settings.ts`. Never invent a price, date, review, number, partner or badge. If something is unknown, leave it `null`: the page then hides it, and one friendly sentence in "How to join" covers what is missing.
 - Never publish trainer names, trainer scripts, lesson timings or planning notes.
-- Write simple, friendly English in short sentences. Explain a technical word where it first appears.
-- A week's paper colour (`.w1` to `.w4`) is only for things that belong to that week.
+- Write simple, friendly English in short sentences. The everyday words come first, the technical name second.
+- One accent colour, and it means "next step" or "it worked". Weeks have no colours of their own.
 - The name NeuralVarsity is always `<span class="nv" translate="no">`. The crest is never changed, cropped or put in a box.
-- Put program text on a page with `<Text of={...} />`. It keeps words such as "low-cost" on one line. Titles get `<Text of={...} title />`.
-- After a tap, the answer must be on the screen, and nothing else may jump. See "Motion" in `DESIGN.md`.
-- Everything interactive on the home page starts in `src/scripts/home.ts`. Keep it as the only bundled script, so that the site still opens by double-clicking `dist/index.html`. Small shared scripts use `is:inline`.
+- Put program text on a page with `<Text of={...} />`. It keeps words such as "low-cost" on one line.
+- Example pictures live in `src/components/pictures/` and use the unit `u` (see `src/styles/pictures.css`). Check the wide and the narrow form.
+- Anything that opens uses the same markup as the other rows: `data-folds`, `.fold`, a button in an `h3` and `.body`. Do not add a new kind of interaction.
+- After a click, the answer must be on the screen, and nothing else may jump.
+- Everything interactive starts in `src/scripts/site.ts`. Keep it as the only bundled script, so that the site still opens by double-clicking `dist/index.html`. Small shared scripts use `is:inline`.
 - Before you finish: `npm run check`, `npm run build`, `npm test`, and look at the result at 390px and 1440px wide.
-- After a change to the plan, run `npm run files` to make the PDF again.
+- After a change to the plan or to the top of the home page, run `npm run files` to make the PDF and the link picture again.

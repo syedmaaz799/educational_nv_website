@@ -1,0 +1,42 @@
+---
+/* Day 1: the first messages to an AI assistant. */
+import Icon from './Icon.astro';
+import Logo from '../Logo.astro';
+---
+<div class="pic" role="img" aria-label="Example from Day 1: a chat with an AI assistant. You write, Explain what a budget is. Use simple words. The AI answers, A budget is a plan for your money. You write down what you get and what you spend. Then you see what is left. You write, Make it one sentence. The AI answers, A budget is a plan that shows what you get, what you spend and what is left.">
+  <div class="first" style="--ww:600;--wh:452">
+    <p class="say" style="--x:4;--y:0">Your first day</p>
+    <div class="win at" style="--x:0;--y:38;--s:600">
+      <div class="tabs"><span class="on"><Logo of="chatgpt" />ChatGPT</span><span><Logo of="claude" />Claude</span><span><Logo of="gemini" />Gemini</span></div>
+      <div class="talk">
+        <p class="msg me">Explain what a budget is. Use simple words.</p>
+        <p class="ans">A budget is a plan for your money. You write down what you get and what you spend. Then you see what is left.</p>
+        <p class="msg me w">Make it one sentence.</p>
+        <p class="ans w">A budget is a plan that shows what you get, what you spend and what is left.</p>
+      </div>
+      <div class="ask">Write a message<span class="send"><Icon of="up" /></span></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tabs { display: flex; align-items: flex-end; gap: 4u; height: 46u; padding: 0 12u; background: #e9eef5; font-size: 14u; font-weight: 550; color: var(--soft); }
+  .tabs span { display: flex; align-items: center; gap: 8u; height: 37u; padding: 0 20u 0 14u; border-radius: 10u 10u 0 0; }
+  .tabs .on { background: #fff; color: var(--ink); font-weight: 650; }
+  .tabs :global(img) { height: 17u; width: auto; }
+  .talk { padding: 26u 36u 22u; gap: 15u; }
+  .msg { max-width: 78%; font-size: 15.5u; }
+  .msg.me { background: #e9eef5; color: var(--ink); }
+  .ans { font-size: 15.5u; line-height: 1.5; padding-right: 40u; }
+  .ask { margin: 0 34u 24u; padding: 8u 8u 8u 18u; }
+  .send { color: #fff; }
+  @container (max-width: 500px) {
+    .tabs { gap: 0; padding: 0 8u; font-size: 13u; }
+    .tabs span { padding: 0 12u 0 10u; gap: 6u; }
+    .tabs :global(img) { height: 15u; }
+    .talk { padding: 20u 18u 16u; gap: 13u; }
+    .msg { max-width: 88%; font-size: 15u; }
+    .ans { padding-right: 8u; font-size: 15u; }
+    .ask { margin: 0 14u 16u; }
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+/* The first picture of the site: the steps you build, and the chat that people see. It plays once when the page opens. */
+import Icon from './Icon.astro';
+import Logo from '../Logo.astro';
+---
+<div class="pic" role="img" aria-label="Example: an assistant for a staff handbook. What you build: a question comes in, the AI agent reads the handbook, the answer goes out. What people see and use: a chat. Someone asks, How many days off do I get? It answers, You get 18 days of paid leave a year, and shows the source: staff handbook, page 4.">
+  <div class="opening" style="--ww:752;--wh:664;--nh:628">
+    <p class="say" style="--x:46;--y:36;--xn:21;--yn:24">What you build</p>
+    <div class="win at" style="--x:44;--y:74;--s:600;--xn:20;--yn:58;--sn:350">
+      <div class="cap"><Logo of="n8n" now />Handbook assistant<span class="switch">Active<i></i></span></div>
+      <div class="canvas">
+        <svg class="w" viewBox="0 0 600 360"><path class="sub" d="M196 132v62M276 132v62" /><path class="off" d="M122 90h42M352 90h92" /><path class="l1" pathLength="1" d="M122 90h42" /><path class="l2" pathLength="1" d="M352 90h92" /></svg>
+        <svg class="n" viewBox="0 0 350 260"><path class="off" d="M74 56h24M238 56h24" /><path class="l1" pathLength="1" d="M74 56h24" /><path class="l2" pathLength="1" d="M238 56h24" /></svg>
+        <div class="node one" style="--x:18;--y:48;--s:124;--xn:-9;--yn:24;--sn:102"><span class="b tick"><Icon of="question" /></span><span class="t">Question<br />comes in</span></div>
+        <div class="node ai two" style="--x:164;--y:48;--s:188;--xn:98;--yn:24;--sn:140"><span class="b tick"><span>AI agent<small>reads the handbook</small></span></span></div>
+        <div class="node three" style="--x:424;--y:48;--s:124;--xn:243;--yn:24;--sn:102"><span class="b tick"><Icon of="plane" /></span><span class="t">Answer<br />goes out</span></div>
+        <div class="node round w" style="--x:146;--y:194;--s:100"><span class="b"><Logo of="gemini" now /></span><span class="t">Gemini</span></div>
+        <div class="node round w" style="--x:226;--y:194;--s:100"><span class="b"><Logo of="pinecone" now /></span><span class="t">Handbook</span></div>
+      </div>
+    </div>
+    <div class="win chat at" style="--x:370;--y:304;--s:366;--xn:42;--yn:252;--sn:336">
+      <div class="head"><span class="face"><Icon of="book" /></span><span><b>Handbook assistant</b><small>Answers from the staff handbook</small></span></div>
+      <div class="talk">
+        <p class="msg me">How many days off do I get?</p>
+        <div class="answer">
+          <div class="msg ai">You get 18 days of paid leave a year.<span class="src"><Icon of="doc" />Staff handbook, page 4</span></div>
+          <span class="msg ai dots"><i></i><i></i><i></i></span>
+        </div>
+      </div>
+      <div class="ask">Ask a question<span class="send"><Icon of="up" /></span></div>
+    </div>
+    <p class="say" style="--x:372;--y:612;--xn:44;--yn:582">What people see and use</p>
+  </div>
+</div>
+
+<style>
+  .canvas { height: 360u; }
+  .chat .face, .send { color: #fff; }
+  .off { stroke: #c3cdda; }
+  .answer { position: relative; align-self: stretch; display: flex; }
+  .dots { position: absolute; left: 0; top: 0; display: flex; gap: 5u; padding: 16u 15u; opacity: 0; }
+  .dots i { width: 7u; height: 7u; border-radius: 50%; background: #8491a6; }
+
+  /* On a phone this picture keeps its overlap, so its parts have a second set of places. */
+  @container (max-width: 500px) {
+    .opening { --w: 390 !important; height: calc(var(--nh) * var(--u)) !important; }
+    .opening .say, .opening .at { position: absolute; margin: 0; left: calc(var(--xn) * var(--u)); top: calc(var(--yn) * var(--u)); }
+    .opening .at { width: calc(var(--sn) * var(--u)); }
+    .canvas { height: 260u; }
+    .node .b { width: 64u; height: 64u; border-radius: 13u; }
+    .node .b > :global(svg) { width: 30u; height: 30u; }
+    .node .t { font-size: 13u; margin-top: 6u; }
+    .node.ai .b { width: 100%; font-size: 15.5u; }
+    .node.ai small { font-size: 13u; }
+  }
+
+  /* One small story, played once: the question comes in, the agent reads, the answer goes out. The end of it is the normal look of the picture. */
+  @media (prefers-reduced-motion: no-preference) {
+    .one { --t: 0.5s; } .two { --t: 1.5s; } .three { --t: 2.1s; }
+    .node:not(.round) .b { animation: worked 260ms ease var(--t) backwards; }
+    .node:not(.round) .b::after { animation: pop 300ms var(--ease) var(--t) backwards; }
+    .l1 { stroke-dasharray: 1; animation: draw 420ms ease-in-out 0.7s backwards; }
+    .l2 { stroke-dasharray: 1; animation: draw 420ms ease-in-out 1.7s backwards; }
+    .answer .msg:not(.dots) { animation: arrive 320ms var(--ease) 2.35s backwards; }
+    .dots { animation: leave 120ms linear 2.3s backwards; }
+    .dots i { animation: think 900ms ease-in-out 3 backwards; }
+    .dots i:nth-child(2) { animation-delay: 150ms; }
+    .dots i:nth-child(3) { animation-delay: 300ms; }
+  }
+  @keyframes worked { from { border-color: #c3cdda; } }
+  @keyframes pop { from { transform: scale(0); } }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+  @keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes leave { from { opacity: 1; } }
+  @keyframes think { 40% { transform: translateY(-35%); } }
+</style>

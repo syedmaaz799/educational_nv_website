@@ -1,0 +1,7 @@
+---
+import { tools, type ToolName } from '../data/tools';
+import Logo from './Logo.astro';
+interface Props { of: readonly ToolName[]; label?: string }
+const { of, label = 'Tools' } = Astro.props;
+---
+<ul class="toolrow" aria-label={label}>{of.map((t) => <li><Logo of={t} />{tools[t]}</li>)}</ul>

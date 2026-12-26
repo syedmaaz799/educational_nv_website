@@ -5,125 +5,104 @@ Read this before changing how anything looks, moves or sounds.
 
 ## The brief
 
-**Subject:** A 4-week online program that takes a complete beginner from a first AI chat to building automations, AI agents and a published app. 24 learning days. Each day is a recorded lesson, then a live class where students build.
+**Subject:** a 4-week online program that takes a complete beginner from a first AI chat to building automations, AI assistants and a published app. 24 learning days. Each day is a recorded lesson, then a live class where students build.
 
-**Visitor:** A beginner who does not write code, often on a phone. Also their parents, and working professionals.
+**Visitor:** a beginner who does not write code, often on a phone. Also working people and parents.
 
-**Main job:** Help them understand the program, trust it and want to join.
+**Main job:** within 5 seconds a visitor can say what the program is, who it is for, what they will be able to do and what to click next.
 
-## The idea: one ink, four papers
+## The idea: show the real thing
 
-The NeuralVarsity crest is printed in one navy ink. Schools print handouts the same way: one ink, on coloured paper, so you can tell them apart at a glance. The whole site follows that rule.
+The site is calm and light. The colour and the detail are in the pictures, because the pictures show what students build: an automation with its boxes, the chat that people use, the sheet it fills, the website that goes online.
 
-- Everything drawn or written is in the crest's navy.
-- Each week of the program has its own paper colour. That colour means that week everywhere: on the map, in the week's section, on its projects.
-- White is for the parts that belong to the whole program.
-
-## The one memorable element
-
-**The NV map.** In the crest, the letters N and V are drawn as lines with dots on them. On the site those two letters are cut out large, and the line inside them has 24 dots: one for each learning day. N holds weeks 1 and 2. V holds weeks 3 and 4. Day 1 is at the foot of the N. Day 24 is at the top of the V.
-
-The letters keep the crest's slanted feet and its white inner outline. A round dot is a learning day. A square is a day on which a project is finished. Everything around the map stays quiet.
-
-The same line and dots come back wherever something travels: in the automation, in the AI agent, in the message of Week 3 and in the two parts of a learning day.
+A beginner can't imagine an "AI agent". A beginner understands two windows side by side: **what you build** and **what people see and use**. This pair is the one memorable thing on the site. It comes back in most of the pictures. Everything around it stays quiet.
 
 ## Colours
 
 | Name | Value | Used for |
 | --- | --- | --- |
-| Crest navy | `#0F1F3A` | All text, lines, solid areas. Sampled from the crest |
-| White | `#FFFFFF` | The page, and loose sheets lying on coloured paper |
-| Yellow paper | `#FBE07E` | Week 1 only |
-| Pink paper | `#F7C2C9` | Week 2 only |
-| Green paper | `#BBDFB6` | Week 3 only |
-| Blue paper | `#B1D6EE` | Week 4 only |
+| Navy (`--ink`) | `#0F1F3A` | Headings and text, and the "How to join" part. Taken from the crest |
+| Soft navy (`--soft`) | `#44516A` | Second text |
+| White | `#FFFFFF` | The page |
+| Mist (`--mist`) | `#F4F7FB` | Every second section, so that sections are easy to tell apart |
+| Stage (`--stage`) | `#E2E9F2` | The ground behind every picture, and nothing else |
+| Line (`--line`) | `#DCE3EC` | Thin lines between rows |
+| Green (`--go`) | `#0B7A57` | The one accent: the next step, and a step that worked |
 
-There is no separate accent colour. If something needs to stand out, make it solid navy.
-Softer navy (`#3A4965`) is allowed for secondary text. Never use grey.
+- Green is for the "How to join" button, the page you are on, week and project numbers, and ticks. Do not use it as decoration.
+- Weeks do not have their own colours. Never use a coloured background for a section.
+- Other colours appear only inside the pictures and in the real tool logos.
 
 ## Type
 
 | Face | Role | Why this one |
 | --- | --- | --- |
 | Poppins ExtraBold | The name NeuralVarsity, nowhere else | Brand rule |
-| Besley (Clarendon) | Headings, day numbers | Clarendons are the sturdy faces of school books and certificates. The round ends of its letters look like the dots on the crest's lines |
-| Atkinson Hyperlegible Next | Reading text, buttons, labels | Made by the Braille Institute so that similar letters are easy to tell apart. Many visitors are on small screens and meeting words like n8n and RAG for the first time |
+| Schibsted Grotesk | Everything else | A clear newspaper face. Its capital I has bars, so "AI" can't be read as "Al" |
 
-Body text is 17px on phones and 18px on computers. Nothing is smaller than 15px, except the numbers inside the map's dots.
-
-Words with a hyphen, and the phrase "To be announced", stay on one line. Program text goes through `<Text of={...} />`, which takes care of this. Titles get `title` as well: then none of them ends with one short, lonely word.
+- Main title 37 to 56px, section titles 30 to 40px, row titles 19 to 21px, text 17px on phones and 18px on computers.
+- Nothing outside the pictures is smaller than 16px.
+- Words with a hyphen, "Day 17", "8:30 pm" and prices stay on one line. Program text goes through `<Text of={...} />`, which takes care of this.
 
 ## Layout
 
-- Left aligned. Content is at most 1240px wide, and nothing leaves its column.
-- On a computer the first screen has one strict grid: the headline is as wide as the map, and the text starts where the day sheet starts.
-- A week is one full-width field of its paper colour.
-- Corners are square on sheets and sections, and only slightly eased on buttons. Dots are round.
-- No drop shadows. A white sheet on coloured paper is already separate.
-- Lines are 2px or thicker, like the crest. No hairlines.
-- Each week's exercise has its own shape, because each teaches a different thing: two sheets to compare, a prompt to complete, a line to follow, a book to look things up in.
-- Breakpoints are written in em. A visitor with larger text in their browser then gets the roomier phone layout sooner.
-- The project drawings look at the room they have, not at the size of the window (`@container`). The letters in them are never smaller than 14px.
+- Left aligned, at most 1216px wide. On a computer the home page uses two columns: 392px for the title and its button, and the rest for the content.
+- The two-column layout starts at 1080px (`67.5em`). Below that, parts stand one under the other. Other steps are 640px (`40em`), 768px (`48em`) and 1280px (`80em`).
+- A list is rows with thin lines, not a grid of cards.
+- The home page answers questions in this order: What is it? Is it for me? What will I be able to do? What will I build? How does it work? What will I learn? How do I join? Details live on the Projects and Syllabus pages.
+- One message and one main action for each section. Say each thing once.
 
-The parts that belong to the whole program each borrow something from the program:
+## The pictures
 
-| Part | What it looks like | Why |
-| --- | --- | --- |
-| The day sheet beside the map | A page of a tear-off calendar. The Back and Next day buttons are at the top | You turn the days one by one, and the buttons never move |
-| New words | A dictionary: the word first, then its meaning | Beginners meet about four new words a week |
-| Projects | A drawing of each finished thing: a toolkit page, an index card, a folder, a chat | It shows what you make. An icon would not |
-| Tools | A school timetable: one row for each tool, one column for each week | You see when you need a tool, and what it costs |
-| Questions | Every answer names its source, marked in the colour of its week | The assistant that students build on Day 21 does the same |
-| Joining | A framed notice, and 24 dots that fill in as you try the exercises | The visitor sees how much of the program they have already met |
+They are made of HTML, not image files, so they stay sharp, light and easy to correct. The system is in `src/styles/pictures.css`.
 
-On phones, the handbook is one page and not two, and the parts of a prompt sit in one strip. The question and its answer then fit on one screen.
+- Sizes inside a picture use the unit `u`, for example `14u`. The builder changes it, so the whole picture grows and shrinks like a photo.
+- Every picture has a wide form and a narrow form (350 units) in which the windows stand one under the other. Check both.
+- Use the shared parts: `.win` (a window), `.canvas` and `.node` (an automation), `.chat`, `.msg` and `.src` (a chat), `.sheet` (a table), `.phone`.
+- One or two short labels (`.say`) tell a beginner what they see, such as "You write this" and "You get this". A label never lies on a window.
+- Use small, believable examples: a staff handbook, a plant shop, a student's home page. People have first names only. Every number in one picture must agree with the others.
+- Give the picture `role="img"` and an `aria-label` that starts with "Example:" and describes it.
+- The footer says that people, messages and documents are examples. Never show an example as a real student or a real result.
 
-`plan.html` is the whole plan on paper. The PDF is made from it, so the two always match.
+## Interaction: one pattern
+
+There is one thing to learn: **a row with a plus opens when you click its title.** The projects, the weeks, the questions and the days all work like this.
+
+- No more than three groups like this on the home page. No typing, dragging or guessing.
+- Visitors who open nothing must still understand everything: the title and one sentence are always visible.
+- The title that was clicked stays where it is, and the answer is on the screen.
+- Without JavaScript, everything is open.
 
 ## Motion
 
-- One planned moment: the line on the NV map draws itself from Day 1 to Day 24 when the page opens.
-- After that, things move only when the visitor does something, and the movement shows what happened. A name travels from step to step. A pen circles the mistake.
-- Nothing fades in on scroll. Nothing lifts on hover.
-- Explaining movement is slow enough to follow (0.7 to 1 second a step). Buttons answer in under 200ms.
-- Jumping to a section glides the last part of the way. It never rushes past the whole page.
-- After a tap, the answer is on the screen. If it is not, the page moves once, calmly, and only as far as needed (`reveal` and `follow` in `src/scripts/ui.ts`). It never moves against a visitor who is scrolling.
-- Nothing jumps. Where texts take turns, every version lies in the same place unseen, so the longest one holds the space (the `.room` class). A button that people press again and again stays under the finger.
-- When a phone is turned, the drawn lines move with the steps they connect.
-- With "reduce motion" switched on, results appear at once with no movement.
+- The picture at the top tells its story once: a question comes in, the assistant reads, the answer goes out. The automation picture does the same when a visitor reaches it. These are the only movements that start by themselves.
+- Everything else is an answer to a click, takes less than 0.35 seconds and only shows what changed.
+- Sections do not fade in. Rows and pictures do not lift on hover.
+- Visitors who ask their device for less motion see the finished state at once.
 
-## Voice
+## Words
 
-Simple, friendly English. Short sentences. Say what students learn, build and get. Explain every technical word where it first appears. Talk to "you".
+- Simple, friendly English in short sentences. Speak to "you".
+- The everyday title comes first ("Let AI answer from your own documents"). The technical name comes second ("Topic name: What is RAG? …") and only on the Syllabus page.
+- Explain a technical word where it first appears.
+- A button says what happens: "Download the 4-week plan". The same action always has the same name: "How to join".
 
-Buttons say what happens: "Run the agent", "Next day", "Copy this prompt". Write "choose" and not "tap" or "click", because some visitors use a finger and some use a mouse or a keyboard.
+## Brand
 
-## Facts
+- The name is always `<span class="nv" translate="no">NeuralVarsity</span>`.
+- The crest is never changed, cropped, recoloured or put in a box.
 
-Every fact comes from the syllabus, the projects plan or NeuralVarsity directly. If something is not known, it says "To be announced". Sample content (a notice, an enquiry, a handbook) is labelled as an example.
+## No AI slop
 
-Never publish trainer names, trainer scripts, lesson timings or planning notes.
+Do not add any of these:
 
-## Everyone can use it
+- purple or blue gradients, gradient text, neon glow, glass effects or floating blobs
+- rows of identical rounded cards with icons, or emojis as icons
+- small capital-letter labels above titles, dots between words, arrows after links, or 01 / 02 / 03 on things that have no order
+- one coloured or italic word in a title
+- stock photos, invented people, reviews, numbers, partners or badges
+- empty marketing words such as "unlock", "transform", "supercharge" or "in today's fast-paced world"
 
-- Everything works with a keyboard, and every change is announced to screen readers.
-- Colour is never the only sign: a week always has its number, a chosen tool is also in bold, and a table cell also says "Yes".
-- Text can be made twice as large without scrolling sideways.
-- In high-contrast mode the visitor's own two colours take the place of ink and paper.
-- The site has light colours only, because paper is light. Browsers that darken pages by themselves are asked not to.
-- Without scripts, everything can still be read.
+## What did not work before
 
-## Never
-
-- Gradients, glows, glass, blobs, textures
-- A row of same-size cards with icons
-- Small labels in capital letters above headings
-- One headline word in another colour
-- Emojis or stock photos
-- Made-up reviews, numbers, logos or badges
-- A paper colour used for anything but its week
-- The crest recoloured, cropped, redrawn or put in a white box
-
-## The test
-
-If a different course could use this page by changing the name and logo, it is wrong. Redo it.
+The first version had a big "NV" with 24 dots, a paper colour for each week, huge letters, thick black lines and a different exercise in every section, all on one long page. It felt like a workbook and visitors had to work it out. Do not bring any of that back.

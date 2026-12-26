@@ -1,0 +1,63 @@
+---
+import Handbook from '../pictures/Handbook.astro';
+import ToolRow from '../ToolRow.astro';
+---
+<section class="hero">
+  <div class="say-it">
+    <p class="prog"><b>AI Agents &amp; Automation</b><span class="w1">: a <span class="nb">4-week</span> online program</span><span class="n1"><span class="nb">4-week</span> online program</span></p>
+    <h1>Learn to use AI. Then build your own AI assistant.</h1>
+    <p class="lead">Made for complete beginners. You watch a short lesson, then build with help in a live class. You don’t need to write code.</p>
+    <div class="do">
+      <a class="btn" href="#join">How to join</a>
+      <a class="go" href="./syllabus.html">See the <span class="nb">4-week</span> plan</a>
+    </div>
+  </div>
+  <div class="stage"><Handbook /></div>
+</section>
+<section class="wrap tools" aria-label="Tools">
+  <p>Tools you use in the program</p>
+  <ToolRow of={['chatgpt', 'claude', 'gemini', 'n8n', 'sheets', 'telegram', 'lovable']} label="Tools you use in the program" />
+</section>
+
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .say-it { --side: max(var(--gutter), calc((100vw - 1216px) / 2)); width: 100%; padding: 16px var(--side) 30px; }
+  .say-it > * { max-width: 720px; }
+  .prog { margin-bottom: 11px; line-height: 1.4; }
+  .prog b { display: block; font-weight: 650; }
+  .prog span { color: var(--soft); }
+  .prog .w1 { display: none; }
+  .do { display: grid; justify-items: stretch; gap: 6px; margin-top: 24px; }
+  .do .go { padding-block: 10px; text-align: center; }
+  .stage { background: var(--stage); overflow: hidden; }
+
+  .tools { padding-block: 26px 0; }
+  .tools p { margin-bottom: 13px; color: var(--soft); font-size: 1rem; line-height: 1.35; }
+
+  @media (min-width: 30em) {
+    .do { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
+  }
+  @media (min-width: 40em) {
+    .say-it { padding-block: 36px 44px; }
+    .prog { margin-bottom: 18px; }
+    .prog b { display: inline; }
+    .prog .w1 { display: inline; }
+    .prog .n1 { display: none; }
+    .do { margin-top: 32px; }
+  }
+  /* Two columns. The ground of the picture runs to the right edge of the screen. */
+  @media (min-width: 67.5em) {
+    .hero { grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, 520px) minmax(0, 696px) minmax(var(--gutter), 1fr); align-items: stretch; min-height: min(664px, 46.2vw); }
+    .stage { padding-left: clamp(0px, 6.25vw - 76px, 14px); }
+    .stage :global(.pic > div) { --most: 1px; margin-inline: 0; }
+    .say-it { grid-column: 2; align-self: center; padding: 32px 44px 32px 0; }
+    h1 { font-size: clamp(2.8rem, 1.05rem + 2.6vw, 3.5rem); }
+    .stage { grid-column: 3 / 5; border-radius: 28px 0 0 28px; }
+    .tools { display: flex; align-items: center; gap: 34px; padding-top: 0; min-height: 124px; }
+    .tools p { flex: none; width: 150px; margin: 0; }
+    .tools :global(.toolrow) { flex: 1; justify-content: space-between; flex-wrap: nowrap; gap: 0 14px; }
+    .tools :global(.toolrow li) { font-size: 1.03125rem; gap: 10px; white-space: nowrap; }
+    .tools :global(.toolrow img) { height: 25px; }
+  }
+  @media (min-width: 100em) { .stage { padding-left: 2vw; } .stage :global(.pic > div) { --most: 1.16px; } }
+</style>

@@ -1,0 +1,8 @@
+---
+/* The real logo of a tool. Next to its name it needs no text; alone it says the name. */
+import { sizeOf, tools, type ToolName } from '../data/tools';
+interface Props { of: ToolName; alone?: boolean; now?: boolean }
+const { of, alone, now } = Astro.props;
+const [width, height] = sizeOf(of);
+---
+<img src={`./logos/${of}.svg`} width={Math.round(width)} height={Math.round(height)} alt={alone ? tools[of] : ''} loading={now ? 'eager' : 'lazy'} decoding="async" />

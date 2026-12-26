@@ -1,0 +1,12 @@
+---
+/* A plant in a pot, drawn for the example shop. */
+interface Props { of?: 'lily' | 'cactus' | 'fern'; ground?: string }
+const { of = 'lily', ground = '#dfeadf' } = Astro.props;
+---
+<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <path fill={ground} d="M-300 0h800v150h-800z" /><path fill="#fff" opacity=".45" d="M-300 118h800v32h-800z" />
+  {of === 'lily' && <Fragment><g fill="none" stroke="#2f6b4a" stroke-width="3"><path d="M100 98C98 74 92 56 78 42M100 98c0-28 4-46 16-62M100 98c4-20 16-32 34-38M100 98C94 82 82 72 62 70" /></g><path fill="#3c8560" d="M78 42c-14 2-24-6-30-20 16-2 28 6 30 20zM134 60c10-12 24-14 38-6-10 12-24 14-38 6zM62 70c-12 8-26 6-36-4 12-8 26-6 36 4zM100 96c-20-4-30-16-32-34 18 4 30 16 32 34z" /><path fill="#2f6b4a" d="M100 96c18-4 28-14 32-32-18 2-30 14-32 32z" /><path fill="#fff" d="M116 36c-8-14-4-26 8-34 8 14 4 28-8 34z" /><path stroke="#e9b949" stroke-width="4" stroke-linecap="round" d="M117 30l3-14" /></Fragment>}
+  {of === 'cactus' && <Fragment><path fill="none" stroke="#3c8560" stroke-width="22" stroke-linecap="round" d="M100 98V44" /><path fill="none" stroke="#3c8560" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M100 78H72V58M100 68h27V46" /><path stroke="#dcefe0" stroke-width="2" stroke-linecap="round" d="M96 44v6M104 56v6M96 70v6M104 82v6M72 62v5M127 50v5" /><circle cx="100" cy="30" r="7" fill="#e8745a" /></Fragment>}
+  {of === 'fern' && <g fill="none" stroke="#3c8560" stroke-linecap="round"><path stroke-width="4" d="M100 98C96 60 76 40 48 38M100 98c4-38 24-58 52-60M100 98c-2-34-2-52 0-76M100 98C92 78 72 68 44 74M100 98c8-20 28-30 56-24" /><path stroke-width="8" d="M84 58l-10-12M70 46l-12-8M116 58l10-12M130 46l12-8M96 60l-8-10M104 60l8-10M96 42l-6-10M104 42l6-10M72 74l-10-8M128 74l10-8M58 74l-10 0M142 74l10 0" /></g>}
+  <path fill="#c96f4a" d="M74 98h52l-6 38H80z" /><path fill="#b25f3d" d="M71 94h58v10H71z" />
+</svg>

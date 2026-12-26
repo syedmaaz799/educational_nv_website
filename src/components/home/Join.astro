@@ -1,0 +1,65 @@
+---
+import { settings as s } from '../../settings';
+import { join, stillSetting, ways } from '../../data/contact';
+import Text from '../Text.astro';
+const facts: [string, string | null][] = [
+  ['Length', '4 weeks, 24 learning days'],
+  ['Start', s.startDate],
+  ['Class times', s.classTimes],
+  ['Where', 'Online'],
+  ['How', 'Recorded lessons, then live classes'],
+  ['Level', 'Complete beginner, no coding'],
+  ['Group', s.classSize],
+  ['You make', '8 projects of your own'],
+  ['Language', s.language],
+  ['Certificate', s.certificate],
+  ['Price', s.price],
+  ['Payment', s.paymentOptions],
+];
+---
+<section class="join" id="join">
+  <div class="wrap grid">
+    <div class="say-it">
+      <h2>How to join</h2>
+      {stillSetting && <p class="big">{stillSetting}</p>}
+      {join ? (
+        <Fragment>
+          {s.joinLink
+            ? !stillSetting && <p class="big">Choose your place in the next group. It takes one short form.</p>
+            : <p class="big">{stillSetting ? 'Until then, you can contact us with any question.' : 'Contact us, and we will help you join.'}</p>}
+          <a class="btn" href={join.to}>{join.button}</a>
+          {ways.length > 0 && <p class="ways">{s.joinLink ? 'Questions first?' : 'Contact:'} {ways.map((w, i) => <Fragment>{i > 0 && ' or '}<a href={w.to}>{w.say}</a></Fragment>)}</p>}
+        </Fragment>
+      ) : (
+        <Fragment>
+          <p class="big">Until then, read the full plan. It shows every day and every project.</p>
+          <a class="btn" href="./neuralvarsity-4-week-plan.pdf" download>Download the <span class="nb">&nbsp;4-week&nbsp;</span> plan</a>
+          <p class="ways">It is a PDF file. You can also <a href="./syllabus.html">read the plan online</a>.</p>
+        </Fragment>
+      )}
+    </div>
+    <div class="card">
+      <h3>The program at a glance</h3>
+      <dl>{facts.filter(([, v]) => v).map(([k, v]) => <div><dt>{k}</dt><dd><Text of={v!} /></dd></div>)}</dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .join { padding-block: var(--space); background: var(--ink); color: var(--white); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .big { max-width: 26em; margin-top: 16px; font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem); line-height: 1.5; color: #dbe4f0; }
+  .btn { margin-top: 28px; background: var(--white); color: var(--ink); }
+  .ways { margin-top: 18px; color: #dbe4f0; font-size: 1.0625rem; }
+  .ways a { overflow-wrap: anywhere; }
+  .card { padding: 26px 24px 14px; border-radius: 16px; background: var(--white); color: var(--ink); }
+  dl { margin-top: 12px; }
+  dl div { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 10px; padding-block: 13px; border-top: 1px solid var(--line); line-height: 1.4; }
+  dt { color: var(--soft); }
+  dd { font-weight: 600; }
+  :focus-visible { outline-color: var(--white); }
+  @media (hover: hover) and (pointer: fine) { .btn:hover { background: #e4f2ec; } }
+  @media (max-width: 39.99em) { .btn { width: 100%; } }
+  @media (min-width: 67.5em) { .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 72px; align-items: center; } .card { padding: 34px 38px 20px; } }
+  @media (min-width: 30em) { dl div { grid-template-columns: 7.2em minmax(0, 1fr); gap: 12px; } }
+</style>

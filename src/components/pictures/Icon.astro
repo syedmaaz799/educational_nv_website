@@ -1,0 +1,21 @@
+---
+/* The few line drawings inside the pictures. */
+interface Props { of: keyof typeof shapes }
+const thin = 'fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"';
+const shapes = {
+  book: ['0 0 24 24', `<g ${thin} stroke-width="1.8"><path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.5-.4 6.5 0 8.5 1.500 2-1.500 5-1.900 8.500-1.500V5C17 4.600 14 5 12 6.500zM12 6.500v13"/></g>`],
+  doc: ['0 0 16 16', `<g ${thin} stroke-width="1.4"><path d="M3.500 1.700h6l3 3v9.600h-9zM9.500 1.700v3h3M5.800 8h4.400M5.800 10.800h4.400"/></g>`],
+  up: ['0 0 16 16', `<g ${thin} stroke-width="2"><path d="M8 13V3.500M3.800 7.500L8 3.300l4.200 4.200"/></g>`],
+  question: ['0 0 40 40', `<g ${thin} stroke-width="2.400"><path d="M6 8h28v19H18l-7 6v-6H6zM13 15h14M13 20.500h9"/></g>`],
+  plane: ['0 0 40 40', `<g ${thin} stroke-width="2.400"><path d="M34 6L5.500 17.500l11 4.500L34 6zM34 6l-8.500 28-9-12"/></g>`],
+  form: ['0 0 40 40', `<g ${thin} stroke-width="2.400"><path d="M8 4h24v32H8zM14 12h12M14 18.500h12"/><path d="M14 27h9" stroke-width="5"/></g>`],
+  tick: ['0 0 16 16', `<g ${thin} stroke-width="2"><path d="M3.500 8.500l3 3 6-7"/></g>`],
+  cross: ['0 0 16 16', `<g ${thin} stroke-width="2"><path d="M4.500 4.500l7 7M11.500 4.500l-7 7"/></g>`],
+  play: ['0 0 40 40', '<path fill="currentColor" d="M14 9.500c0-1.200 1.300-1.900 2.300-1.300l15 10.500c.9.600.9 2 0 2.600l-15 10.500c-1 .600-2.300-.1-2.300-1.300z"/>'],
+  folder: ['0 0 24 24', `<g ${thin} stroke-width="1.700"><path d="M3 6.500h6.500l2 2.500H21v10.500H3z"/></g>`],
+  search: ['0 0 16 16', `<g ${thin} stroke-width="1.600"><circle cx="7" cy="7" r="4.300"/><path d="M10.300 10.300L14 14"/></g>`],
+  screen: ['0 0 24 24', `<g ${thin} stroke-width="1.700"><path d="M3 5h18v11.500H3zM8.500 20h7M12 16.500V20"/></g>`],
+} as const;
+const [box, body] = shapes[Astro.props.of];
+---
+<svg viewBox={box} aria-hidden="true" set:html={body} />

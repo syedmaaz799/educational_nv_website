@@ -1,0 +1,54 @@
+---
+/* Project 7: one sentence, and the website that comes out of it. */
+import Icon from './Icon.astro';
+import Logo from '../Logo.astro';
+---
+<div class="pic" role="img" aria-label="Example: you write to Lovable, Build a clean one-page portfolio for a student named Sara, with About, Projects and Contact sections. You get a website with a menu, the title I build small AI helpers for shops and schools, a button See my projects, and three projects.">
+  <div style="--ww:704;--wh:532">
+    <p class="say" style="--x:3;--y:112">You write this</p>
+    <div class="win write at" style="--x:0;--y:148;--s:272">
+      <p class="cap2"><Logo of="lovable" />Lovable</p>
+      <p>Build a clean one-page portfolio for a student named Sara, with About, Projects and Contact sections.</p>
+      <span class="send"><Icon of="up" /></span>
+    </div>
+    <p class="say" style="--x:259;--y:0">You get this</p>
+    <div class="win site at" style="--x:256;--y:36;--s:448">
+      <div class="bar"><i></i><i></i><i></i><span>your-name.lovable.app</span></div>
+      <div class="menu"><b>Sara</b><span>About</span><span>Projects</span><span>Contact</span></div>
+      <div class="hi"><strong>I build small AI helpers for shops and schools.</strong><span>See my projects</span></div>
+      <p class="mine">Projects</p>
+      <div class="three">
+        <div><svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#17382f" /><rect x="62" y="18" width="80" height="20" rx="10" fill="#8fd3ad" /><rect x="18" y="46" width="96" height="36" rx="10" fill="#fff" /><path d="M28 58h66M28 69h42" stroke="#17382f" stroke-width="4" stroke-linecap="round" opacity=".35" /></svg>Handbook assistant</div>
+        <div><svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#e6f1eb" /><path d="M42 50h76" stroke="#3a9b73" stroke-width="2.5" /><g fill="#fff" stroke="#3a9b73" stroke-width="2.5"><rect x="16" y="37" width="26" height="26" rx="6" /><rect x="67" y="37" width="26" height="26" rx="6" /><rect x="118" y="37" width="26" height="26" rx="6" /></g><g fill="#17382f"><path d="M23 44h12v3H23zM23 50h12v3H23z" /><circle cx="80" cy="50" r="5" /><path d="M124 45h14v10h-14z" /></g></svg>Request automation</div>
+        <div><svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f6c65b" /><rect x="26" y="20" width="50" height="68" rx="3" fill="#fff" /><path fill="#e8745a" d="M33 27h36v26H33z" /><path d="M33 62h36M33 70h24" stroke="#17382f" stroke-width="4" opacity=".4" /><rect x="86" y="20" width="48" height="30" rx="3" fill="#fff" /><path d="M93 30h34M93 39h22" stroke="#17382f" stroke-width="4" opacity=".4" /><rect x="86" y="58" width="48" height="30" rx="3" fill="#17382f" /><path d="M94 78l9-10 8 6 13-10" fill="none" stroke="#8fd3ad" stroke-width="3" /></svg>Bakery launch kit</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .write { z-index: 1; padding: 16u 16u 14u 18u; font-size: 15.5u; }
+  .cap2 { display: flex; align-items: center; gap: 9u; margin-bottom: 8u; font-size: 14.5u; font-weight: 650; }
+  .cap2 :global(img) { height: 19u; width: auto; }
+  .send { margin-top: 6u; color: #fff; }
+  .site { border-radius: 12u; color: #17382f; }
+  .bar { position: relative; display: flex; align-items: center; gap: 7u; height: 42u; padding: 0 15u; background: #eef2f7; border-bottom: 1px solid #dbe2eb; }
+  .bar i { width: 11u; height: 11u; border-radius: 50%; background: #c3ccd9; }
+  .bar span { position: absolute; left: 27%; width: 46%; height: 26u; border-radius: 7u; background: #fff; display: grid; place-items: center; font-size: 13u; color: var(--soft); }
+  .menu { display: flex; align-items: center; gap: 22u; padding: 16u 34u 16u 36u; font-size: 14u; font-weight: 500; }
+  .menu b { margin-right: auto; font-size: 17u; font-weight: 750; }
+  .hi { margin: 0 12u; padding: 28u 20u 26u 24u; border-radius: 12u; background: #d8efe0; }
+  .hi strong { display: block; font-size: 27u; line-height: 1.16; letter-spacing: -0.022em; font-weight: 680; }
+  .hi span { display: inline-block; margin-top: 16u; padding: 9u 16u; border-radius: 20u; background: #17382f; color: #fff; font-size: 14u; font-weight: 600; }
+  .mine { margin: 20u 36u 10u; font-size: 16u; font-weight: 700; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14u; padding: 0 36u 30u; font-size: 13.5u; line-height: 1.3; font-weight: 600; }
+  .three svg { width: 100%; height: auto; margin-bottom: 8u; border-radius: 9u; }
+  @container (max-width: 500px) {
+    .menu { padding: 13u 20u; gap: 16u; }
+    .hi { margin: 0 8u; padding: 18u 14u 16u; }
+    .hi strong { font-size: 22u; }
+    .hi span { margin-top: 12u; }
+    .mine { margin: 14u 20u 9u; }
+    .three { padding: 0 20u 18u; gap: 11u; font-size: 13u; }
+  }
+</style>

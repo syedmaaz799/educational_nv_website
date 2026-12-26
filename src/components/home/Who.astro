@@ -1,0 +1,32 @@
+---
+import FirstDay from '../pictures/FirstDay.astro';
+import { settings as s } from '../../settings';
+---
+<section class="section wrap who" id="who">
+  <div class="stage"><FirstDay /></div>
+  <div class="say-it">
+    <h2>You can start from zero</h2>
+    <p class="lead">The program is designed for people without an IT background. It is for you if:</p>
+    <ul class="ticks">
+      <li>you are new to AI</li>
+      <li>you don’t know how to code</li>
+      <li>you want help with your studies, your job or a small business</li>
+    </ul>
+    <p class="need"><b>To start, you need</b> a web browser and an email address. {s.device && `${s.device} `}The tools you use are free or <span class="nb">low-cost</span>.</p>
+    <a class="go" href="./syllabus.html#day-1">See what you do on Day 1</a>
+  </div>
+</section>
+
+<style>
+  .who { display: grid; gap: 36px; }
+  .stage { display: grid; align-items: center; margin-inline: calc(var(--gutter) * -1); padding: 24px var(--gutter); background: var(--stage); }
+  .ticks { display: grid; gap: 13px; margin-top: 20px; }
+  .ticks li { position: relative; padding-left: 38px; }
+  .ticks li::before { content: ''; position: absolute; left: 0; top: 0.12em; width: 24px; height: 24px; border-radius: 50%; background: #e4f2ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b7a57' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.500 12.500l3 3 6-7'/%3E%3C/svg%3E") center / 100%; }
+  .need { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--soft); }
+  .need b { color: var(--ink); font-weight: 600; }
+  .go { display: inline-block; margin-top: 14px; padding-block: 8px; }
+  @media (max-width: 67.49em) { .stage { order: 2; } }
+  @media (min-width: 40em) { .stage { margin-inline: 0; padding: 36px 40px; border-radius: 24px; } }
+  @media (min-width: 67.5em) { .who { grid-template-columns: minmax(0, 688px) minmax(0, 1fr); gap: 72px; align-items: center; } }
+</style>

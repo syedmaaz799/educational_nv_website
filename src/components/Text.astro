@@ -1,11 +1,6 @@
 ---
-/* Text from the program. Words such as "low-cost", and the phrase "to be announced", stay together on one line.
-   Browsers balance the lines of a title by themselves, but not when a word in it must stay together.
-   With `title`, a short last word is then tied to the word before it, so that no title ends with one lonely word. */
-interface Props { of: string; title?: boolean }
-const { of, title } = Astro.props;
-const together = ['to be announced\\.?', '[\\p{L}\\d]+(?:-[\\p{L}\\d]+)+[.,]?'];
-if (title && /\p{L}-\p{L}/u.test(of)) together.push('\\S+ \\S{1,6}$');
-const parts = of.split(new RegExp(`(${together.join('|')})`, 'iu'));
+/* Text from the program and the settings. "low-cost", "Day 17", "8:30 pm" and "Rs. 15,000" stay together on one line. */
+interface Props { of: string }
+const parts = Astro.props.of.split(/([\p{L}\d]+(?:-[\p{L}\d]+)+[.,]?|\bDays? \d+\b|\b\d{1,2}(?::\d\d)? [ap]m\b|\b[A-Z][A-Za-z]{1,2}\.? \d[\d,.]*\d\b)/u);
 ---
 {parts.map((part, i) => (i % 2 ? <span class="nb">{part}</span> : part))}

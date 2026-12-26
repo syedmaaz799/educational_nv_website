@@ -1,0 +1,48 @@
+---
+/* The second half of a learning day: the live class. */
+import Logo from '../Logo.astro';
+---
+<div class="pic" role="img" aria-label="Example: a live class. The teacher shows an automation with three steps: every morning, read my tasks, send me an email. In the class chat, Omar writes, My email step is red. The teacher answers, Open it and choose your Gmail account. Omar writes, It works now!">
+  <div class="free" style="--ww:660;--wh:0">
+    <div class="win call">
+      <div class="shared">
+        <p class="cap"><Logo of="n8n" />My first automation</p>
+        <div class="canvas">
+          <svg class="w" viewBox="0 0 396 216"><path d="M96 90h64M236 90h64" /></svg>
+          <svg class="n" viewBox="0 0 330 150"><path d="M84 52h49M197 52h49" /></svg>
+          <div class="node" style="--x:-4;--y:52;--s:124;--xn:-4;--yn:20;--sn:112"><span class="b tick"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="14" /><path d="M20 12v8l5.500 4" /></svg></span><span class="t">Every<br />morning</span></div>
+          <div class="node" style="--x:136;--y:52;--s:124;--xn:109;--yn:20;--sn:112"><span class="b tick"><Logo of="sheets" /></span><span class="t">Read<br />my tasks</span></div>
+          <div class="node" style="--x:276;--y:52;--s:124;--xn:222;--yn:20;--sn:112"><span class="b tick"><Logo of="gmail" /></span><span class="t">Send me<br />an email</span></div>
+        </div>
+      </div>
+      <div class="side">
+        <p class="ttl">Class chat</p>
+        <div><b>Omar</b><p>My email step is red.</p></div>
+        <div class="tch"><b>Teacher</b><p>Open it and choose your Gmail account.</p></div>
+        <div><b>Omar</b><p>It works now!</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .call { display: grid; grid-template-columns: 396u 1fr; gap: 12u; padding: 12u; background: #14243f; }
+  .shared { border-radius: 9u; background: #fff; overflow: hidden; }
+  .shared .cap { height: 44u; }
+  .canvas { height: 100%; min-height: 216u; }
+  .node .b { width: 76u; height: 76u; border-radius: 14u; }
+  .node .b > :global(img), .node .b > svg { width: 36u; height: 36u; }
+  .side { display: flex; flex-direction: column; gap: 9u; padding: 4u 2u 2u; color: #fff; }
+  .ttl { margin-bottom: 2u; font-size: 14u; font-weight: 600; color: #dbe4f0; }
+  .side div { padding: 9u 13u 10u; border-radius: 4u 12u 12u 12u; background: #24375a; font-size: 14.5u; line-height: 1.4; }
+  .side b { font-size: 13u; font-weight: 600; color: #b9c8dd; }
+  .side .tch { background: #0b6b4c; }
+  .side .tch b { color: #cdeedd; }
+  @container (max-width: 500px) {
+    .call { grid-template-columns: minmax(0, 1fr); padding: 10u; }
+    .canvas { height: 150u; min-height: 0; }
+    .node .b { width: 64u; height: 64u; border-radius: 13u; }
+    .node .b > :global(img), .node .b > svg { width: 30u; height: 30u; }
+    .node .t { font-size: 13u; }
+  }
+</style>

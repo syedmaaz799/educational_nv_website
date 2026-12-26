@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import JoinBand from '../components/JoinBand.astro';
+import ToolRow from '../components/ToolRow.astro';
+import Text from '../components/Text.astro';
+import Toolkit from '../components/pictures/Toolkit.astro';
+import Prompts from '../components/pictures/Prompts.astro';
+import LaunchKit from '../components/pictures/LaunchKit.astro';
+import Lead from '../components/pictures/Lead.astro';
+import Documents from '../components/pictures/Documents.astro';
+import Telegram from '../components/pictures/Telegram.astro';
+import Website from '../components/pictures/Website.astro';
+import Final from '../components/pictures/Final.astro';
+import { projects, sayDays } from '../data/program';
+const pictures = [Toolkit, Prompts, LaunchKit, Lead, Documents, Telegram, Website, Final];
+---
+<Base page="projects" path="projects.html" title="The 8 projects you build | NeuralVarsity" description="See the eight projects of the AI Agents & Automation program: from your first AI toolkit to an assistant that knows your documents and a website of your own.">
+  <section class="wrap open">
+    <h1>The 8 projects you build</h1>
+    <p class="lead">The first projects are easy. Each new project uses what you learned before. You keep all of them, and you can show them to an employer.</p>
+  </section>
+  <div class="wrap">
+    {projects.map((p, i) => {
+      const Picture = pictures[i];
+      return (
+        <article class="project" id={`project-${p.n}`}>
+          <div class="say-it">
+            <p class="no">Project {p.n}</p>
+            <h2>{p.easy}</h2>
+            <p class="about"><Text of={p.about} /></p>
+            <ToolRow of={p.tools} label="Tools" />
+            <div data-folds>
+              <div class="fold">
+                <h3><button type="button" aria-expanded="true" aria-controls={`more-${p.n}`}><span>More about this project</span><span class="sign"></span></button></h3>
+                <div class="body" id={`more-${p.n}`}>
+                  <dl>
+                    <div><dt>Why it is useful</dt><dd><Text of={p.problem} /></dd></div>
+                    <div><dt>What you make</dt><dd><ul>{p.parts.map((x) => <li><Text of={x} /></li>)}</ul></dd></div>
+                    <div><dt>What you learn</dt><dd><Text of={p.learn} /></dd></div>
+                    <div><dt>Level</dt><dd>{p.level}</dd></div>
+                    <div><dt>Cost of the tools</dt><dd><Text of={p.cost} /></dd></div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+            <p class="when">Week {p.week}, <a href={`./syllabus.html#day-${p.days.at(-1)}`}>{sayDays(p.days)} in the syllabus</a></p>
+          </div>
+          <div class="stage"><Picture /></div>
+        </article>
+      );
+    })}
+  </div>
+  <JoinBand text="You build all eight projects in 4 weeks, with help in the live classes." />
+</Base>
+
+<style>
+  .open { padding-block: clamp(26px, 4.5vw, 64px) clamp(8px, 2vw, 24px); }
+  .project { display: grid; gap: 24px; padding-block: clamp(36px, 4.5vw, 60px); }
+  .project + .project { border-top: 1px solid var(--line); }
+  .no { margin-bottom: 3px; color: var(--go); font-weight: 600; font-size: 1.0625rem; }
+  h2 { font-size: clamp(1.5rem, 1.35rem + 0.75vw, 1.9375rem); line-height: 1.18; }
+  .about { margin-top: 12px; color: var(--soft); }
+  .say-it :global(.toolrow) { margin-top: 18px; }
+  .fold { margin-top: 22px; }
+  .fold h3 { font-size: 1.125rem; }
+  .fold button { padding-block: 16px; }
+  dl { display: grid; gap: 14px; padding: 2px 0 22px; font-size: 1.0625rem; line-height: 1.5; }
+  dt { font-weight: 600; }
+  dd { color: var(--soft); }
+  dd ul { display: grid; gap: 4px; }
+  dd li { position: relative; padding-left: 20px; }
+  dd li::before { content: ''; position: absolute; left: 3px; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: #8ea0b8; }
+  .when { margin-top: 16px; color: var(--soft); font-size: 1.0625rem; }
+  .when a { display: inline-block; padding-block: 6px; }
+  .stage { display: grid; align-items: center; margin-inline: calc(var(--gutter) * -1); padding: 22px var(--gutter); background: var(--stage); }
+  @media (min-width: 40em) { .stage { margin-inline: 0; padding: 32px; border-radius: 24px; } }
+  @media (max-width: 67.49em) { .when { order: 3; } }
+  @media (min-width: 67.5em) {
+    .project { grid-template-columns: 336px minmax(0, 1fr); gap: 40px; align-items: start; }
+    .stage { padding: 4.17%; }
+  }
+  @media (min-width: 80em) { .project { grid-template-columns: 392px minmax(0, 1fr); gap: 56px; } }
+</style>

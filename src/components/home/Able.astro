@@ -1,0 +1,35 @@
+---
+import Small from '../pictures/Small.astro';
+const list = [
+  ['study', 'Use AI for study, work and everyday tasks'],
+  ['better', 'Ask AI in a way that gets a useful answer'],
+  ['repeat', 'Let software do repeated work for you'],
+  ['docs', 'Build an assistant that answers from your documents'],
+  ['site', 'Put your own website or app online'],
+] as const;
+---
+<section class="section mist" id="able">
+  <div class="wrap grid">
+    <div class="head">
+      <h2>What you will be able to do</h2>
+      <p class="lead">You learn five useful things, from easy to advanced.</p>
+      <a class="btn beside" href="#join">How to join</a>
+    </div>
+    <ul>
+      {list.map(([picture, title]) => <li><h3>{title}</h3><div class="piece"><Small of={picture} /></div></li>)}
+    </ul>
+    <a class="btn below" href="#join">How to join</a>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; gap: 28px; }
+  .beside { margin-top: 28px; }
+  li { display: grid; gap: 14px; padding-block: 20px 24px; border-top: 1px solid var(--line); }
+  li:last-child { border-bottom: 1px solid var(--line); }
+  .piece { max-width: 350px; }
+  .piece :global(.pic > div) { --most: 1px; margin-inline: 0; }
+  @media (max-width: 39.99em) { .beside { display: none; } }
+  @media (min-width: 40em) { .below { display: none; } li { grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: center; padding-block: 28px; } }
+  @media (min-width: 67.5em) { .grid { grid-template-columns: 392px minmax(0, 1fr); gap: 56px; } .head { position: sticky; top: calc(var(--bar) + 48px); align-self: start; } h3 { max-width: 15em; } }
+</style>

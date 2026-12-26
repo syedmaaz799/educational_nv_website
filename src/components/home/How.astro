@@ -1,0 +1,36 @@
+---
+import Lesson from '../pictures/Lesson.astro';
+import LiveClass from '../pictures/LiveClass.astro';
+---
+<section class="section mist" id="how">
+  <div class="wrap">
+    <h2>Every learning day has two parts</h2>
+    <p class="lead">The lesson always prepares you for the class of the same day.</p>
+    <ol class="two">
+      <li>
+        <div class="stage"><Lesson /></div>
+        <h3>1. You watch a short lesson</h3>
+        <p>It is recorded. You watch it before class, in your own time. It explains the new idea with simple examples.</p>
+      </li>
+      <li>
+        <div class="stage"><LiveClass /></div>
+        <h3>2. You build it in the live class</h3>
+        <p>You meet the teacher and the group online. You build something real, ask questions and fix problems together.</p>
+      </li>
+    </ol>
+    <a class="go" href="./syllabus.html#day-14">See an example: Day 14, your first automation</a>
+  </div>
+</section>
+
+<style>
+  .two { display: grid; gap: 40px; margin-top: 32px; }
+  .stage { display: grid; align-items: center; margin-inline: calc(var(--gutter) * -1); padding: 24px var(--gutter); background: var(--stage); }
+  h3 { margin-top: 22px; }
+  li p { margin-top: 6px; max-width: 34em; color: var(--soft); }
+  .go { display: inline-block; margin-top: 24px; padding-block: 8px; }
+  @media (min-width: 40em) { .stage { margin-inline: 0; padding: 32px; border-radius: 24px; } }
+  @media (min-width: 67.5em) {
+    .two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr auto auto; gap: 0 32px; margin-top: 44px; }
+    .two li { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+  }
+</style>

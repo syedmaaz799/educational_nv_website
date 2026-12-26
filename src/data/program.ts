@@ -1,14 +1,19 @@
 /**
  * Everything the program teaches, in one place.
  * Source: the 4-week syllabus and the practical projects plan.
- * The home page, the full plan page and the PDF all read from this file.
+ * The home page, the projects page, the syllabus page and the PDF all read from this file.
+ *
+ * `easy` is a title in everyday words. It comes first everywhere.
+ * `title` is the name used in the syllabus. It can hold technical words, so it comes second.
  */
+import type { ToolName } from './tools';
 
 export type WeekNumber = 1 | 2 | 3 | 4;
 
 export interface Day {
   n: number;
   week: WeekNumber;
+  easy: string;
   title: string;
   /** What the student makes that day. */
   make: string;
@@ -26,35 +31,40 @@ export interface Day {
 
 export interface Week {
   n: WeekNumber;
+  easy: string;
   title: string;
-  short: string;
-  level: string;
-  lead: string;
-  end: string;
+  /** One or two sentences in everyday words. */
+  about: string;
+  tools: ToolName[];
   words: { word: string; meaning: string }[];
 }
 
 export interface Project {
   n: number;
+  easy: string;
   title: string;
   week: WeekNumber;
-  days: string;
+  days: number[];
   level: string;
-  why: string;
-  build: string;
-  tools: string;
-  /** What finishing this project shows you can do. */
-  shows: string;
+  /** What it is, in everyday words. */
+  about: string;
+  /** Why it is useful. */
+  problem: string;
+  /** The parts you make. */
+  parts: string[];
+  /** What you learn to do. */
+  learn: string;
+  tools: ToolName[];
+  cost: string;
 }
 
 export const weeks: Week[] = [
   {
     n: 1,
+    easy: 'Start using AI',
     title: 'Introduction to AI and AI tools',
-    short: 'AI and AI tools',
-    level: 'Beginner',
-    lead: 'A gentle start. You learn what AI is, meet the popular AI tools, and use them for everyday, study and business tasks. There is no coding and no jargon.',
-    end: 'By the end of the week you are comfortable talking to AI, and you have your own AI toolkit.',
+    about: 'You learn what AI is. You use the popular AI tools for study, work and everyday tasks.',
+    tools: ['chatgpt', 'claude', 'gemini', 'perplexity', 'canva'],
     words: [
       { word: 'prompt', meaning: 'What you type to an AI: a question or an instruction.' },
       { word: 'model', meaning: 'The part of an AI that writes the answer. It has learned from a very large amount of text.' },
@@ -64,13 +74,12 @@ export const weeks: Week[] = [
   },
   {
     n: 2,
+    easy: 'Get better answers from AI',
     title: 'Prompt engineering and Claude',
-    short: 'Better prompts and Claude',
-    level: 'Beginner to intermediate',
-    lead: 'You get much better results by writing better prompts. Then you go deep on one AI assistant, Claude, and learn to hand it whole tasks.',
-    end: 'The week ends with a real project: a small launch kit for a product you choose, built with Claude.',
+    about: 'You learn to write clear instructions. Then you hand whole tasks to Claude, a popular AI assistant.',
+    tools: ['claude', 'chatgpt', 'docs', 'sheets', 'gdrive'],
     words: [
-      { word: 'prompt engineering', meaning: 'Writing clear instructions so that an AI gives you what you need.' },
+      { word: 'prompt engineering', meaning: 'Writing clear instructions, so that an AI gives you what you need.' },
       { word: 'Artifact', meaning: 'A document, a small app or a visual that Claude makes for you, with no code from you.' },
       { word: 'Cowork', meaning: 'A part of Claude that does whole jobs with your files and folders.' },
       { word: 'MCP', meaning: 'A universal adapter that lets an AI use outside tools and data.' },
@@ -78,25 +87,26 @@ export const weeks: Week[] = [
   },
   {
     n: 3,
+    easy: 'Let software do repeated work',
     title: 'Automation platforms and n8n',
-    short: 'Automation with n8n',
-    level: 'Intermediate',
-    lead: 'You learn what automation is and build real workflows, step by step. You use n8n, a tool where you connect apps by joining boxes on a screen.',
-    end: 'You begin with one simple flow. You finish with a complete assistant that handles new enquiries for a business.',
+    about: 'You connect apps, so that work gets done by itself. You do it in n8n, a tool where you join boxes on a screen.',
+    tools: ['n8n', 'sheets', 'gmail', 'gcal', 'telegram'],
     words: [
+      { word: 'automation', meaning: 'Letting software do repeated work.' },
       { word: 'workflow', meaning: 'A set of steps that run in order, by themselves.' },
       { word: 'trigger', meaning: 'The event that starts a workflow, such as a new form or a new message.' },
+      { word: 'AI agent', meaning: 'An AI that can use tools, such as a web search or a sheet, before it answers.' },
       { word: 'API', meaning: 'A way for two apps to ask each other for things.' },
       { word: 'credential', meaning: 'The key that lets a workflow use your account. You learn to keep it safe.' },
+      { word: 'lead', meaning: 'A person who could become a customer.' },
     ],
   },
   {
     n: 4,
-    title: 'RAG and AI app builders',
-    short: 'RAG and building apps',
-    level: 'Intermediate to advanced',
-    lead: 'You teach an AI to answer from your own documents. This is called RAG. Then you make an app by describing it, and publish it.',
-    end: 'The week and the program end with your own final project, which you show to the group.',
+    easy: 'Build your own assistant and website',
+    title: 'RAG and AI-powered development platforms',
+    about: 'You teach an AI to answer from your own documents. You publish a website or app and show your own project.',
+    tools: ['n8n', 'pinecone', 'telegram', 'lovable'],
     words: [
       { word: 'RAG', meaning: 'Short for retrieval-augmented generation. The AI looks in your documents first, then answers.' },
       { word: 'embedding', meaning: 'A fingerprint of meaning. It lets a computer see that “days off” and “leave” are close.' },
@@ -111,6 +121,7 @@ export const days: Day[] = [
   {
     n: 1,
     week: 1,
+    easy: 'Meet AI and send your first message',
     title: 'What is AI? The big picture',
     make: 'Five starter tasks done with AI: summarise, explain, rewrite, brainstorm and translate.',
     watch: [
@@ -130,6 +141,7 @@ export const days: Day[] = [
   {
     n: 2,
     week: 1,
+    easy: 'Compare the popular AI assistants',
     title: 'Generative AI and the popular AI assistants',
     make: 'A short comparison sheet: the same 3 questions put to 3 assistants, with your notes.',
     watch: [
@@ -149,6 +161,7 @@ export const days: Day[] = [
   {
     n: 3,
     week: 1,
+    easy: 'Choose the right AI tool for a task',
     title: 'Types of AI tools and how to choose',
     make: 'A one-page “My AI Toolkit” that matches common tasks to the right tool.',
     watch: [
@@ -169,6 +182,7 @@ export const days: Day[] = [
   {
     n: 4,
     week: 1,
+    easy: 'Use AI for emails, summaries and plans',
     title: 'AI for everyday productivity',
     make: 'Three real tasks of your own, done with AI and checked by you: an email, a summary and a plan.',
     watch: [
@@ -187,6 +201,7 @@ export const days: Day[] = [
   {
     n: 5,
     week: 1,
+    easy: 'Use AI for business and work',
     title: 'AI for business and work',
     make: 'A small content pack for a small business, real or imagined.',
     watch: [
@@ -205,6 +220,7 @@ export const days: Day[] = [
   {
     n: 6,
     week: 1,
+    easy: 'Set up AI the way you like it',
     title: 'Your personal AI workflow',
     make: 'Your finished AI toolkit, and a profile that tells AI how to help you.',
     watch: [
@@ -227,6 +243,7 @@ export const days: Day[] = [
   {
     n: 7,
     week: 2,
+    easy: 'Write clear instructions for AI',
     title: 'Introduction to prompt engineering',
     make: 'The first 5 prompts in your own prompt library.',
     watch: [
@@ -243,6 +260,7 @@ export const days: Day[] = [
   {
     n: 8,
     week: 2,
+    easy: 'Learn techniques that give better answers',
     title: 'Prompting techniques that get better results',
     make: 'A library of 15 prompts that you can use again and again.',
     watch: [
@@ -262,6 +280,7 @@ export const days: Day[] = [
   {
     n: 9,
     week: 2,
+    easy: 'Make documents and small apps with Claude',
     title: 'Meet Claude: Projects and Artifacts',
     make: 'One Artifact, such as a tracker or a one-page document, and a Project that holds your own files.',
     watch: [
@@ -281,6 +300,7 @@ export const days: Day[] = [
   {
     n: 10,
     week: 2,
+    easy: 'Hand over whole tasks to Claude',
     title: 'Claude Cowork: hand over whole tasks',
     make: 'One whole job done by Cowork, such as sorting and summarising a folder.',
     watch: [
@@ -296,6 +316,7 @@ export const days: Day[] = [
   {
     n: 11,
     week: 2,
+    easy: 'Connect Claude to your other tools',
     title: 'Claude MCP: connecting Claude to your tools',
     make: 'A finished task that uses at least two connected tools.',
     watch: [
@@ -314,6 +335,7 @@ export const days: Day[] = [
   {
     n: 12,
     week: 2,
+    easy: 'Make a launch kit for a product',
     title: 'An AI-assisted launch kit',
     make: 'A launch kit of 3 to 5 pieces for a product you choose.',
     watch: [
@@ -334,6 +356,7 @@ export const days: Day[] = [
   {
     n: 13,
     week: 3,
+    easy: 'Find tasks that software can do for you',
     title: 'What is automation, and why it matters',
     make: 'A list of 3 tasks worth automating, with one of them sketched as a flow.',
     watch: [
@@ -353,6 +376,7 @@ export const days: Day[] = [
   {
     n: 14,
     week: 3,
+    easy: 'Build your first automation',
     title: 'Automation building blocks',
     make: 'A workflow with 3 steps that you build and run yourself.',
     watch: [
@@ -371,6 +395,7 @@ export const days: Day[] = [
   {
     n: 15,
     week: 3,
+    easy: 'Build a chatbot that searches the web',
     title: 'Your first AI automation: a web-search chatbot',
     make: 'A working chatbot that can search the web before it answers.',
     watch: [
@@ -386,6 +411,7 @@ export const days: Day[] = [
   {
     n: 16,
     week: 3,
+    easy: 'Connect a sheet, email and chat',
     title: 'Connecting apps: Sheets, email and chat',
     make: 'A workflow that takes in a message, saves it to Google Sheets and sends an alert.',
     watch: [
@@ -404,6 +430,7 @@ export const days: Day[] = [
   {
     n: 17,
     week: 3,
+    easy: 'Build an assistant for new customers, part 1',
     title: 'Lead intake and scheduling assistant, part 1',
     make: 'The first half of an assistant for new enquiries: it reads, judges, routes and saves them.',
     watch: [
@@ -422,6 +449,7 @@ export const days: Day[] = [
   {
     n: 18,
     week: 3,
+    easy: 'Build an assistant for new customers, part 2',
     title: 'Lead intake and scheduling assistant, part 2',
     make: 'The finished assistant, tested from start to end.',
     watch: [
@@ -443,6 +471,7 @@ export const days: Day[] = [
   {
     n: 19,
     week: 4,
+    easy: 'Let AI answer from your own documents',
     title: 'What is RAG? Giving AI your own knowledge',
     make: 'Questions and answers over a set of documents, with notes on how this differs from a plain chatbot.',
     watch: [
@@ -462,6 +491,7 @@ export const days: Day[] = [
   {
     n: 20,
     week: 4,
+    easy: 'Make your documents easy to search',
     title: 'Embeddings, vector databases and knowledge bases',
     make: 'A knowledge base with a few documents that you can search by meaning.',
     watch: [
@@ -482,6 +512,7 @@ export const days: Day[] = [
   {
     n: 21,
     week: 4,
+    easy: 'Build an assistant that knows a handbook',
     title: 'Build a RAG assistant: the Handbook Bot',
     make: 'A chat assistant that answers from your documents and shows where it found the answer.',
     watch: [
@@ -502,6 +533,7 @@ export const days: Day[] = [
   {
     n: 22,
     week: 4,
+    easy: 'Build a chat helper on Telegram',
     title: 'A chat agent that finds, saves and answers',
     make: 'A chat assistant that finds real data, saves it and answers questions about it.',
     watch: [
@@ -523,6 +555,7 @@ export const days: Day[] = [
   {
     n: 23,
     week: 4,
+    easy: 'Make a website or app by describing it',
     title: 'Build apps by describing them',
     make: 'A simple web app or site, such as a personal portfolio, published online.',
     watch: [
@@ -543,6 +576,7 @@ export const days: Day[] = [
   {
     n: 24,
     week: 4,
+    easy: 'Finish and show your own project',
     title: 'Final project and showcase',
     make: 'Your own finished project, and a short demo of it.',
     watch: [
@@ -566,122 +600,120 @@ export const days: Day[] = [
 export const projects: Project[] = [
   {
     n: 1,
-    title: 'AI toolkit and small-business content pack',
+    easy: 'An AI toolkit, and texts for a small business',
+    title: 'Personal AI toolkit and small-business content pack',
     week: 1,
-    days: 'Days 3, 5 and 6',
+    days: [3, 5, 6],
     level: 'Beginner',
-    why: 'People lose hours on repeated writing and research. Most do not know which AI tool fits which task.',
-    build:
-      'A one-page toolkit that matches your tasks to the right tool. And a content pack for a small business you choose: a product description, three social captions, a customer support reply and a short market scan.',
-    tools: 'ChatGPT, Claude, Gemini, Perplexity and Canva (all free)',
-    shows: 'You can use AI tools on your own, for study, personal and business tasks.',
+    about: 'You make a one-page list that shows which AI tool to use for which task. Then you choose a small business and write its texts with AI.',
+    problem: 'People lose hours on repeated writing and research. Most of them don’t know which AI tool fits which task.',
+    parts: ['A one-page “My AI Toolkit”', 'A product description', 'Three short texts for social media', 'A reply to a customer', 'A short look at the market'],
+    learn: 'You choose the right AI tool, write simple instructions and check what the AI says.',
+    tools: ['chatgpt', 'claude', 'gemini', 'perplexity', 'canva'],
+    cost: 'All five tools have a free version.',
   },
   {
     n: 2,
-    title: 'Your prompt library',
+    easy: 'A library of prompts that work',
+    title: 'Reusable prompt library',
     week: 2,
-    days: 'Days 7 and 8',
+    days: [7, 8],
     level: 'Beginner',
-    why: 'Vague prompts give uneven results. Tested prompts can be used again and again.',
-    build:
-      'A library of 15 to 20 prompts for writing, research, business and study. Each one has a role, a context, a task and a format.',
-    tools: 'Claude or ChatGPT (free), Google Docs or Sheets (free)',
-    shows: 'You can write clear prompts, and you have a set that is ready to use.',
+    about: 'A prompt is what you write to an AI. You learn to write good ones, and you save them so that you can use them again.',
+    problem: 'Unclear prompts give uneven results. A tested prompt works again and again.',
+    parts: ['15 to 20 prompts for writing, research, business and study', 'In each prompt: who the AI should be, the situation, the task and the format of the answer'],
+    learn: 'You build a clear prompt, and you use techniques such as giving examples or asking for steps.',
+    tools: ['claude', 'chatgpt', 'docs', 'sheets'],
+    cost: 'Free. You use Claude or ChatGPT, and Google Docs or Sheets.',
   },
   {
     n: 3,
-    title: 'Product launch kit with Claude Cowork',
+    easy: 'A launch kit for a new product',
+    title: 'AI-assisted product launch kit with Claude Cowork',
     week: 2,
-    days: 'Day 12',
+    days: [12],
     level: 'Beginner to intermediate',
-    why: 'A product launch needs many pieces quickly. A small team cannot make them all by hand in time.',
-    build:
-      'A small launch kit for a product you choose: a brand-voice note, a one-page document, a set of marketing posts, a simple tracker in Google Sheets and a short launch email.',
-    tools: 'Claude Cowork, with Connectors for Docs and Sheets (free or low-cost plan)',
-    shows: 'You can hand a big job to AI, check its work and pack up the result.',
+    about: 'You choose a product. Then you ask Claude Cowork, an AI that does whole jobs, to make the pieces you need to present it.',
+    problem: 'A product launch needs many pieces quickly. A small team can’t make them all by hand in time.',
+    parts: ['A note about how the brand should sound', 'A one-page document', 'A small set of marketing posts', 'A simple tracker in Google Sheets', 'A short launch email'],
+    learn: 'You hand a big job to AI, connect it to your tools, check its work and pack up the result.',
+    tools: ['claude', 'docs', 'sheets'],
+    cost: 'Claude Cowork works with a free or low-cost plan. Google Docs and Sheets are free.',
   },
   {
     n: 4,
-    title: 'Lead intake and scheduling assistant',
+    easy: 'An automation that answers new customers',
+    title: 'AI lead intake and scheduling assistant',
     week: 3,
-    days: 'Days 17 and 18',
+    days: [17, 18],
     level: 'Intermediate',
-    why: 'Businesses lose sales when they reply slowly. Sorting enquiries by hand takes time and leads to mistakes.',
-    build:
-      'A web form sends each enquiry to an AI agent. The agent judges it, saves it to Google Sheets, emails the person and alerts the team. For the strongest enquiries it also books a calendar slot.',
-    tools:
-      'n8n (free if you host it yourself, or a low-cost cloud plan), Google Sheets, Gmail and Calendar (free), a free AI model, Tavily for research (free tier)',
-    shows: 'You can build an automation in n8n and connect real apps.',
+    about: 'Someone fills in a form. The AI reads it, saves it in a sheet, sends a reply and books a call. Nobody has to do it by hand.',
+    problem: 'Businesses lose sales when they reply slowly. Sorting requests by hand takes time and leads to mistakes.',
+    parts: ['A form on a web page', 'An AI agent that reads each request and decides how important it is', 'A new row in Google Sheets', 'An email to the person', 'An alert to the team', 'A calendar booking for the strongest requests'],
+    learn: 'You connect apps, let AI decide what happens next, and test an automation from start to end.',
+    tools: ['n8n', 'sheets', 'gmail', 'gcal', 'tavily'],
+    cost: 'n8n is free if you run it yourself, or you can use a low-cost online plan. The other tools have a free version.',
   },
   {
     n: 5,
-    title: 'Company handbook assistant',
+    easy: 'An assistant that knows your documents',
+    title: 'Company handbook RAG assistant',
     week: 4,
-    days: 'Day 21',
+    days: [21],
     level: 'Intermediate',
-    why: 'Staff and customers cannot find answers that are buried in long handbooks and policies.',
-    build:
-      'A chat assistant that stores a set of documents, answers questions from them, and shows which part of the document it used.',
-    tools: 'n8n, Pinecone (free tier), Gemini embeddings (free), a free or low-cost chat model',
-    shows: 'You can create an AI assistant that answers from your own documents.',
+    about: 'You give it long documents, such as a staff handbook. People ask in their own words. It answers from the handbook and shows where it found the answer.',
+    problem: 'Staff and customers can’t find answers that are buried in long handbooks and policies.',
+    parts: ['A place that stores your documents, so that AI can search them', 'A chat where people ask questions', 'Answers that show their source'],
+    learn: 'You prepare documents, search them by meaning and keep the answers true to the text. In technical words, this is called RAG.',
+    tools: ['n8n', 'pinecone', 'gemini'],
+    cost: 'Pinecone and Gemini have a free version. For the chat you use a free or low-cost AI model.',
   },
   {
     n: 6,
-    title: 'Chat agent on Telegram',
+    easy: 'A chat helper on Telegram',
+    title: 'RAG-powered chat agent',
     week: 4,
-    days: 'Day 22',
+    days: [22],
     level: 'Intermediate to advanced',
-    why: 'People want an assistant that finds real information, remembers it, and answers in a chat app they already use.',
-    build:
-      'A Telegram bot that finds items such as jobs or news, saves them to Google Sheets and to a memory it can search, and answers questions about them.',
-    tools: 'n8n, Telegram (free), a free data API, Google Sheets, a free AI model',
-    shows: 'You can build an agent that joins automation, documents and tools.',
+    about: 'You write to it in Telegram, a chat app. It finds real information, such as new jobs or news, saves it in a sheet and answers questions about it.',
+    problem: 'People want a helper that finds real information, remembers it, and answers in a chat app they already use.',
+    parts: ['A Telegram bot that you can write to', 'A search that finds jobs, news or other items', 'A sheet and a memory where it saves them', 'An AI agent that answers from what it saved'],
+    learn: 'You join automation, saved data and tools in one AI agent, and you keep it reliable.',
+    tools: ['n8n', 'telegram', 'sheets'],
+    cost: 'Telegram and Google Sheets are free. You also use a free data service and a free AI model.',
   },
   {
     n: 7,
-    title: 'Your own app, published online',
+    easy: 'A website or app you publish online',
+    title: 'Publish an AI-built app with Lovable',
     week: 4,
-    days: 'Day 23',
+    days: [23],
     level: 'Beginner to intermediate',
-    why: 'You no longer need to write code to put a simple, useful app or website online.',
-    build:
-      'A live web app or site, such as a personal portfolio, a small-business page or a simple tool. You describe it in plain English, improve it by chatting, and publish it.',
-    tools: 'Lovable (free tier, publishes to a live link), Cursor and Google Antigravity (free, for a demo)',
-    shows: 'You can build and publish a simple app by describing it.',
+    about: 'You describe the website in plain English. You see it, ask for changes, and then put it online for everyone.',
+    problem: 'You no longer need to write code to put a simple, useful website or app online.',
+    parts: ['A live website or app with its own link', 'For example: a personal portfolio, a page for a small business or a simple tool'],
+    learn: 'You describe what you want, improve it by chatting, and publish it. You also see Cursor and Google Antigravity, two programs where developers write code with AI.',
+    tools: ['lovable', 'cursor', 'antigravity'],
+    cost: 'Lovable has a free version that publishes to a live link. Cursor and Google Antigravity are free too.',
   },
   {
     n: 8,
-    title: 'Final project of your choice',
+    easy: 'A project of your own choice',
+    title: 'Final capstone project',
     week: 4,
-    days: 'Day 24',
+    days: [24],
     level: 'Advanced',
-    why: 'You pick a real problem that matters to you and solve it.',
-    build:
-      'One finished project from the path you choose: a job done with Cowork, an n8n automation, a RAG agent or a published app. Then you present it to the group.',
-    tools: 'Your choice from the free and low-cost tools in the program',
-    shows: 'You can plan, build, test and present an AI project on your own.',
+    about: 'You choose a real problem that matters to you, and you solve it. On the last day you show your project to the group.',
+    problem: 'It shows that you can plan and finish an AI project on your own.',
+    parts: ['One finished project: a job done with Claude Cowork, an automation, an assistant that knows your documents, or a published app', 'A short demo for the group'],
+    learn: 'You plan, build, test and present an AI project from start to end.',
+    tools: ['claude', 'n8n', 'pinecone', 'lovable'],
+    cost: 'You choose from the free and low-cost tools in the program.',
   },
 ];
 
-/** Tools students build with, and what the plan says about cost. */
-export const tools: { name: string; use: string; weeks: WeekNumber[]; cost: string }[] = [
-  { name: 'ChatGPT', use: 'Ask, write, summarise and plan', weeks: [1, 2], cost: 'Free version' },
-  { name: 'Claude', use: 'Ask, write, and make documents and small apps', weeks: [1, 2, 4], cost: 'Free version' },
-  { name: 'Google Gemini', use: 'Ask and write. Later, help an assistant search by meaning', weeks: [1, 4], cost: 'Free version' },
-  { name: 'Perplexity', use: 'Research a topic', weeks: [1], cost: 'Free version' },
-  { name: 'Canva', use: 'Make images', weeks: [1], cost: 'Free version' },
-  { name: 'Google Docs, Sheets, Gmail and Calendar', use: 'Write, keep records, send email and book slots', weeks: [2, 3, 4], cost: 'Free' },
-  { name: 'Claude Cowork', use: 'Hand over whole tasks with files and folders', weeks: [2], cost: 'Free or low-cost plan' },
-  { name: 'n8n', use: 'Build automations and AI agents', weeks: [3, 4], cost: 'Free if you host it yourself, or a low-cost cloud plan' },
-  { name: 'Tavily', use: 'Let an AI agent research on the web', weeks: [3], cost: 'Free tier' },
-  { name: 'Telegram', use: 'Chat with the assistant you build', weeks: [3, 4], cost: 'Free' },
-  { name: 'Pinecone', use: 'Store documents so that AI can search them by meaning', weeks: [4], cost: 'Free tier' },
-  { name: 'Lovable', use: 'Make and publish an app by describing it', weeks: [4], cost: 'Free tier' },
-];
-
-export const toolsBriefly =
-  'You also get a short look at Microsoft Copilot, Ideogram, ElevenLabs, Slack, Zapier, Make, Dify, Cursor and Google Antigravity.';
-
-export const dayOf = (n: number) => days[n - 1];
 export const daysIn = (week: number) => days.filter((d) => d.week === week);
-export const projectsDoneBy = (n: number) => days.filter((d) => d.n <= n && d.finishes).length;
+
+/** "Day 21", "Days 17 and 18", "Days 3, 5 and 6" */
+export const sayDays = (list: number[]) =>
+  list.length === 1 ? `Day ${list[0]}` : `Days ${list.slice(0, -1).join(', ')} and ${list.at(-1)}`;

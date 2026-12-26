@@ -1,24 +1,23 @@
 ---
-import { weeks } from '../data/program';
-interface Props { home?: string }
-const { home = '' } = Astro.props;
+interface Props { page?: string }
+const { page } = Astro.props;
+const home = page === 'home';
 ---
 <dialog class="menu" aria-label="Menu" data-menu>
-  <div class="bar"><span class="nv" translate="no">NeuralVarsity</span><button type="button" data-close>Close</button></div>
-  <ul class="weeks">
-    {weeks.map((w) => <li><a class={`w${w.n}`} href={`${home}#week-${w.n}`}><b>Week {w.n}</b><span>{w.short}</span></a></li>)}
+  <div class="bar">
+    <span class="brand"><img src="./images/crest-160.webp" width="160" height="156" alt="" loading="lazy" /><span class="nv" translate="no">NeuralVarsity</span></span>
+    <button type="button" data-close>Close</button>
+  </div>
+  <ul>
+    <li><a href={home ? '#top' : './index.html'} aria-current={home ? 'page' : undefined}>Home</a></li>
+    <li><a href="./projects.html" aria-current={page === 'projects' ? 'page' : undefined}>Projects</a></li>
+    <li><a href="./syllabus.html" aria-current={page === 'syllabus' ? 'page' : undefined}>Syllabus</a></li>
   </ul>
-  <ul class="rest">
-    <li><a href={`${home}#agents`}>What are automation and AI agents?</a></li>
-    <li><a href={`${home}#projects`}>Projects</a></li>
-    <li><a href={`${home}#tools`}>Tools and their cost</a></li>
-    <li><a href={`${home}#questions`}>Questions</a></li>
-  </ul>
-  <p><a class="btn" href={`${home}#join`}>How to join</a></p>
+  <a class="btn" href={home ? '#join' : './index.html#join'}>How to join</a>
 </dialog>
 
 <script is:inline>
-  // Without this script, the "Menu" link goes to the list of contents at the end of the page.
+  // Without this script, the "Menu" link goes to the links at the end of the page.
   (function () {
     var menu = document.querySelector('[data-menu]');
     var open = document.querySelector('.menu-open');
@@ -32,22 +31,23 @@ const { home = '' } = Astro.props;
     open.addEventListener('keydown', function (e) { if (e.key === ' ') { e.preventDefault(); open.click(); } });
     menu.addEventListener('close', function () { document.documentElement.style.overflow = ''; });
     menu.querySelector('[data-close]').addEventListener('click', function () { menu.close(); });
-    matchMedia('(min-width: 73.75em)').addEventListener('change', function () { menu.close(); });
+    addEventListener('pagehide', function () { menu.close(); });
+    matchMedia('(min-width: 40em)').addEventListener('change', function () { menu.close(); });
   })();
 </script>
 
 <style>
   .menu { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0 var(--gutter) max(24px, env(safe-area-inset-bottom)); border: 0; background: var(--white); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
-  .menu::backdrop { background: var(--ink); }
+  .menu[open] { animation: menu 200ms var(--ease); }
+  @keyframes menu { from { opacity: 0; transform: translateY(-8px); } }
   .bar { display: flex; align-items: center; justify-content: space-between; height: var(--bar); }
-  .bar .nv { font-size: 1.125rem; }
-  .bar button { min-height: 44px; padding-inline: 12px; margin-right: -12px; font-weight: 700; background: none; border: 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
-  .weeks { margin-inline: calc(var(--gutter) * -1); }
-  .weeks a { display: flex; align-items: baseline; gap: 16px; padding: 17px var(--gutter); background: var(--paper); text-decoration: none; }
-  .weeks b { font: 700 1.5rem/1.2 var(--head); white-space: nowrap; }
-  .rest { margin-top: 14px; }
-  .rest a { display: block; padding: 11px 0; font-size: 1.1875rem; font-weight: 700; }
-  p { margin-top: 16px; }
-  .btn { width: 100%; }
-  @media (min-width: 43.75em) { .menu { width: 460px; margin-left: auto; } }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand img { height: 38px; width: auto; }
+  .brand .nv { font-size: min(1.1875rem, 6vw); }
+  button { min-height: 44px; padding-inline: 14px; margin-right: -14px; font-weight: 600; }
+  ul { margin-top: 18px; border-top: 1px solid var(--line); }
+  li { border-bottom: 1px solid var(--line); }
+  li a { display: block; padding: 19px 0; font-size: 1.5rem; line-height: 1.2; font-weight: 640; letter-spacing: -0.012em; text-decoration: none; }
+  li a[aria-current] { color: var(--go); }
+  .btn { width: 100%; margin-top: 28px; }
 </style>

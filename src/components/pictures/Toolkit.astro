@@ -1,0 +1,64 @@
+---
+/* Project 1: a one-page toolkit, and the texts for a small business. */
+import Logo from '../Logo.astro';
+import Plant from './Plant.astro';
+import type { ToolName } from '../../data/tools';
+const rows: [string, ToolName, string][] = [
+  ['Write an email', 'claude', 'Claude'], ['Get new ideas', 'chatgpt', 'ChatGPT'], ['Find facts with sources', 'perplexity', 'Perplexity'],
+  ['Understand a long text', 'gemini', 'Gemini'], ['Make a picture or a post', 'canva', 'Canva'], ['Turn text into speech', 'elevenlabs', 'ElevenLabs'],
+];
+---
+<div class="pic" role="img" aria-label="Example: a page called My AI toolkit. It shows which tool to use for which task, such as Claude for an email and Perplexity for facts with sources. Beside it are texts for a small plant shop: a product description, three posts for social media and a reply to a customer.">
+  <div style="--ww:704;--wh:536">
+    <p class="say" style="--x:3;--y:0">Your AI toolkit</p>
+    <div class="win kit at" style="--x:0;--y:36;--s:322">
+      <p class="big">My AI toolkit</p>
+      <p class="sub">Which tool for which task?</p>
+      <ul>{rows.map(([task, logo, tool]) => <li><span>{task}</span><b><Logo of={logo} />{tool}</b></li>)}</ul>
+      <p class="rule">My rule: I check every answer.</p>
+    </div>
+    <p class="say" style="--x:345;--y:0">Your texts for a small shop</p>
+    <div class="win shop at" style="--x:342;--y:36;--s:362">
+      <div class="photo"><Plant /></div>
+      <div class="about"><b>Peace lily</b><p>A calm green plant for a room with little sun. Water it once a week.</p></div>
+      <div class="posts">
+        <div><Plant of="cactus" ground="#f3e3c8" /><p>Too busy to water? Meet your new friend.</p></div>
+        <div><Plant of="fern" ground="#d5e6ea" /><p>Which corner of your room is empty?</p></div>
+        <div class="w"><Plant ground="#ead9dc" /><p>A gift that keeps growing.</p></div>
+      </div>
+    </div>
+    <div class="win reply at" style="--x:284;--y:444;--s:350">
+      <b>Reply to a customer</b>
+      <p>Hello Maria, thank you for the photo. Your plant is fine. Please water it only once a week.</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .kit { padding: 24u 24u 20u; height: 418u; }
+  .kit .big { font-size: 23u; line-height: 1.2; font-weight: 680; letter-spacing: -0.015em; }
+  .kit .sub { margin-top: 3u; color: var(--soft); }
+  .kit ul { margin-top: 16u; }
+  .kit li { display: flex; align-items: center; justify-content: space-between; gap: 8u; padding: 10.5u 0; border-top: 1px solid #e4e9f0; font-size: 14u; }
+  .kit li b { display: flex; align-items: center; gap: 7u; width: 104u; font-weight: 600; white-space: nowrap; }
+  .kit :global(img) { width: 18u; height: 18u; object-fit: contain; }
+  .kit .rule { margin-top: 6u; padding: 10u 12u; border-radius: 8u; background: #e6f4ec; font-size: 13.5u; font-weight: 550; }
+  .photo :global(svg) { width: 100%; height: 128u; }
+  .about { padding: 14u 20u 0; }
+  .about b { font-size: 17u; font-weight: 680; }
+  .about p { margin-top: 2u; font-size: 14.5u; }
+  .posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10u; padding: 16u 20u 68u; }
+  .posts div { border-radius: 9u; box-shadow: 0 0 0 1px #dfe5ed; overflow: hidden; }
+  .posts :global(svg) { width: 100%; height: 76u; }
+  .posts p { padding: 7u 9u 9u; font-size: 12.5u; line-height: 1.35; }
+  .reply { padding: 13u 18u 15u; font-size: 14.5u; }
+  .reply b { display: block; margin-bottom: 3u; font-weight: 650; }
+  @container (max-width: 500px) {
+    .kit { height: auto; padding: 20u 20u 18u; }
+    .photo :global(svg) { height: 130u; }
+    .posts { grid-template-columns: 1fr 1fr; padding-bottom: 20u; }
+    .posts :global(svg) { height: 84u; }
+    .posts p { font-size: 13u; }
+    .reply { margin-top: 12u; }
+  }
+</style>

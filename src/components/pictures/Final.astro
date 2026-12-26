@@ -1,0 +1,59 @@
+---
+/* Project 8: your own plan, and the day you show it. */
+import Icon from './Icon.astro';
+import Logo from '../Logo.astro';
+const people = [['L', 'Lina', '#f2d9a8'], ['O', 'Omar', '#cfe0f2'], ['B', 'Bilal', '#d6ebd9'], ['S', 'Sara', '#f0d2c9'], ['Y', 'You', '#dcd7ec']];
+---
+<div class="pic" role="img" aria-label="Example: a plan for a final project. The problem: a small clinic answers the same questions every day. The project: an assistant that answers from the clinic's own information page. Beside it is the demo. Lina shows the clinic assistant to the group. Someone asks, Are you open on Saturday? It answers, Yes, from 9 am to 1 pm.">
+  <div style="--ww:704;--wh:476">
+    <p class="say" style="--x:3;--y:0">Your plan</p>
+    <div class="win plan at" style="--x:0;--y:36;--s:264">
+      <p class="big">My final project</p>
+      <b>The problem</b><p>A small clinic answers the same questions on the phone every day.</p>
+      <b>What I build</b><p>An assistant that answers from the clinic’s own information page.</p>
+      <b>My tools</b><p class="t"><Logo of="n8n" /><Logo of="pinecone" /><Logo of="gemini" /></p>
+      <ul><li><i><Icon of="tick" /></i>Build it</li><li><i><Icon of="tick" /></i>Test it with real questions</li><li><i><Icon of="tick" /></i>Show it to the group</li></ul>
+    </div>
+    <p class="say" style="--x:285;--y:0">Your demo</p>
+    <div class="win call at" style="--x:282;--y:36;--s:422">
+      <div class="shared">
+        <div class="chat">
+          <div class="head"><span class="face"><Icon of="question" /></span><span><b>Clinic assistant</b><small>Answers from the clinic’s page</small></span></div>
+          <div class="talk">
+            <p class="msg me">Are you open on Saturday?</p>
+            <div class="msg ai">Yes, from 9&nbsp;am to 1&nbsp;pm. Please call before you come.<span class="src"><Icon of="doc" />Opening hours</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="who">Lina is showing a project</p>
+      <ul class="people">{people.map(([l, name, c], i) => <li class:list={{ on: i === 0 }}><i style={`background:${c}`}>{l}</i>{name}</li>)}</ul>
+    </div>
+  </div>
+</div>
+
+<style>
+  .plan { padding: 22u 22u 24u; font-size: 14.5u; }
+  .plan .big { margin-bottom: 4u; font-size: 22u; line-height: 1.2; font-weight: 680; letter-spacing: -0.015em; }
+  .plan b { display: block; margin-top: 13u; font-size: 13.5u; font-weight: 650; color: #17704f; }
+  .plan .t { display: flex; align-items: center; gap: 16u; margin-top: 7u; }
+  .plan .t :global(img) { height: 24u; width: auto; }
+  .plan ul { display: grid; gap: 9u; margin-top: 18u; padding-top: 16u; border-top: 1px solid #e4e9f0; }
+  .plan li { display: flex; align-items: center; gap: 10u; }
+  .plan li i { flex: none; display: grid; place-items: center; width: 21u; height: 21u; border-radius: 50%; background: #dff1e7; color: #17704f; }
+  .plan li :global(svg) { width: 14u; height: 14u; }
+  .call { background: #14243f; padding: 14u; }
+  .shared { border-radius: 9u; background: #fff; overflow: hidden; }
+  .shared .face { color: #fff; }
+  .shared .talk { padding-bottom: 20u; }
+  .who { margin: 12u 2u 10u; font-size: 13.5u; color: #dbe4f0; }
+  .people { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8u; }
+  .people li { display: grid; justify-items: center; gap: 6u; padding: 11u 4u 8u; border-radius: 9u; background: #24375a; color: #fff; font-size: 12.5u; line-height: 1.2; }
+  .people .on { box-shadow: 0 0 0 2u #54c08d; }
+  .people i { display: grid; place-items: center; width: 36u; height: 36u; border-radius: 50%; color: #1c2c47; font-style: normal; font-size: 15u; font-weight: 700; }
+  @container (max-width: 500px) {
+    .plan { padding: 18u 20u 20u; }
+    .call { padding: 10u; }
+    .people li { font-size: 12.5u; }
+    .people i { width: 32u; height: 32u; }
+  }
+</style>
