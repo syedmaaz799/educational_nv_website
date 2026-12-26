@@ -63,7 +63,7 @@ export class Film {
   /** Makes the typed texts ready: the part that is typed already, and the rest, which keeps its space. */
   private split() {
     this.el.querySelectorAll<HTMLElement>('[data-type]').forEach((t) => {
-      const full = t.textContent!.trim();
+      const full = t.textContent!.trim().replace(/^(.{16,}) (\S{1,9})$/, '$1\u00a0$2'); // the last two words of a longer text stay together
       const a = Object.assign(document.createElement('span'), { className: 'typed-a' });
       const b = Object.assign(document.createElement('span'), { className: 'typed-b' });
       t.replaceChildren(a, b);
