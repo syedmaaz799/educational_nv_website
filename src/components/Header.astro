@@ -1,25 +1,24 @@
 ---
 import Menu from './Menu.astro';
-interface Props { page?: string }
-const { page } = Astro.props;
-const home = page === 'home';
-const join = home ? '#join' : './index.html#join';
+interface Props { home?: boolean }
+const { home } = Astro.props;
+const at = home ? '' : './index.html';
 ---
 <header class="top" id="top">
   <div class="wrap bar">
-    <a class="brand" href={home ? '#top' : './index.html'} aria-label={home ? undefined : 'NeuralVarsity, home page'}>
+    <a class="brand" href={home ? '#top' : './index.html'} aria-label={home ? 'NeuralVarsity, back to the top' : 'NeuralVarsity, home page'}>
       <img src="./images/crest-160.webp" srcset="./images/crest-96.webp 96w, ./images/crest-160.webp 160w" sizes="48px" width="160" height="156" alt="" />
       <span class="nv" translate="no">NeuralVarsity</span>
     </a>
     <nav aria-label="Main">
-      <a href="./projects.html" aria-current={page === 'projects' ? 'page' : undefined}>Projects</a>
-      <a href="./syllabus.html" aria-current={page === 'syllabus' ? 'page' : undefined}>Syllabus</a>
-      <a class="btn" href={join}>How to join</a>
+      <a href={`${at}#projects`}>Projects</a>
+      <a href={`${at}#syllabus`}>Syllabus</a>
+      <a class="btn" href={`${at}#join`}>How to join</a>
     </nav>
     <a class="menu-open" href="#links" aria-haspopup="dialog">Menu</a>
   </div>
 </header>
-<Menu page={page} />
+<Menu home={home} />
 
 <style>
   .top { position: sticky; top: 0; z-index: 20; background: var(--white); transition: box-shadow 200ms ease; }

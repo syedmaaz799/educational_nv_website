@@ -1,7 +1,6 @@
 ---
-interface Props { page?: string }
-const { page } = Astro.props;
-const home = page === 'home';
+interface Props { home?: boolean }
+const at = Astro.props.home ? '' : './index.html';
 ---
 <dialog class="menu" aria-label="Menu" data-menu>
   <div class="bar">
@@ -9,11 +8,11 @@ const home = page === 'home';
     <button type="button" data-close>Close</button>
   </div>
   <ul>
-    <li><a href={home ? '#top' : './index.html'} aria-current={home ? 'page' : undefined}>Home</a></li>
-    <li><a href="./projects.html" aria-current={page === 'projects' ? 'page' : undefined}>Projects</a></li>
-    <li><a href="./syllabus.html" aria-current={page === 'syllabus' ? 'page' : undefined}>Syllabus</a></li>
+    <li><a href={`${at}#projects`}>Projects</a></li>
+    <li><a href={`${at}#syllabus`}>Syllabus</a></li>
+    <li><a href={`${at}#questions`}>Questions</a></li>
   </ul>
-  <a class="btn" href={home ? '#join' : './index.html#join'}>How to join</a>
+  <a class="btn" href={`${at}#join`}>How to join</a>
 </dialog>
 
 <script is:inline>
@@ -48,6 +47,5 @@ const home = page === 'home';
   ul { margin-top: 18px; border-top: 1px solid var(--line); }
   li { border-bottom: 1px solid var(--line); }
   li a { display: block; padding: 19px 0; font-size: 1.5rem; line-height: 1.2; font-weight: 640; letter-spacing: -0.012em; text-decoration: none; }
-  li a[aria-current] { color: var(--go); }
   .btn { width: 100%; margin-top: 28px; }
 </style>

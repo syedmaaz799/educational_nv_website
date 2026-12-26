@@ -1,13 +1,19 @@
 # NeuralVarsity: AI Agents & Automation
 
-The website for the 4-week AI Agents & Automation program.
+The website for the 4-week AI Agents & Automation program. It is **one page**. Visitors scroll through it, and the menu brings them to a part of it.
 
-| Page | What it is for |
+| Part of the page | What it says |
 | --- | --- |
-| Home (`index.html`) | What the program is, who it is for, what students build, how it works and how to join |
-| Projects (`projects.html`) | The 8 projects, each with an example of the result |
-| Syllabus (`syllabus.html`) | All 24 learning days, week by week. The same plan is also a PDF |
-| Wrong address (`404.html`) | Helps visitors who follow an old or wrong link |
+| The top | What the program is, who it is for and what to click next |
+| You can start from zero | Who the program is for, and what a student needs |
+| What you will be able to do | Five useful things, each with a small example |
+| What you will build (`#projects`) | All 8 projects. Each one opens and shows an example of the result |
+| Every learning day has two parts | The recorded lesson, then the live class |
+| What you will learn (`#syllabus`) | The full syllabus. A week opens and shows its 6 days, and a day opens and shows its details |
+| Questions before you join (`#questions`) | Short answers |
+| How to join (`#join`) | The next step, and the program at a glance |
+
+There is one more small file, `404.html`. It is only the message for people who type a wrong address, with a button that brings them to the page.
 
 It is a frontend only. There is no server, no database, no tracking and no login.
 
@@ -45,7 +51,7 @@ What happens then:
 
 ## Change the lessons or projects
 
-All of that text is in **`src/data/program.ts`**. The pages and the PDF read from it. After a change, build the site and make the PDF again (see below).
+All of that text is in **`src/data/program.ts`**. The page and the PDF read from it. After a change, build the site and make the PDF again (see below).
 
 ## Build and publish
 
@@ -57,7 +63,7 @@ The finished website is now in the `dist` folder. You can open `dist/index.html`
 
 ## Make the PDF and the link picture again
 
-Do this after you change the plan or the top of the home page. It needs Playwright, a tool that controls a browser.
+Do this after you change the plan or the top of the page. It needs Playwright, a tool that controls a browser.
 
 ```bash
 npm install --no-save playwright && npx playwright install chromium
@@ -87,12 +93,14 @@ npm run build && npm test
 | `src/data/program.ts` | Weeks, days, projects and new words |
 | `src/data/tools.ts` | The names of the tools and their logos |
 | `src/data/contact.ts` | Turns your settings into the join button and its text |
-| `src/pages/` | One file for each page |
-| `src/components/home/` | One file for each part of the home page |
+| `src/pages/index.astro` | The page: the list of its parts, in order |
+| `src/components/sections/` | One file for each part of the page |
 | `src/components/pictures/` | The example pictures: chat assistant, automation, website and so on |
-| `src/scripts/` | Opening and closing, smooth scrolling, and the steps in the pictures |
+| `src/scripts/` | Opening and closing, links inside the page and smooth scrolling |
 | `src/styles/` | Colours, type and shared styles (`global.css`) and the picture system (`pictures.css`) |
 | `public/` | Fonts, tool logos, the crest, the PDF and the link picture |
+| `scripts/` | Makes the PDF and the link picture |
+| `tests/` | The check that `npm test` runs |
 | `DESIGN.md` | The design rules. Read this before you change how something looks |
 
 ## Fonts and logos

@@ -1,0 +1,105 @@
+---
+/* The whole syllabus. A week opens to show its six days, and a day opens to show what happens on it. */
+import Logo from '../Logo.astro';
+import Text from '../Text.astro';
+import { daysIn, projects, weeks } from '../../data/program';
+import { toolsIn } from '../../data/tools';
+/** "project 4: an automation that answers new customers" */
+const sayProject = (n: number) => `project ${n}: ${projects[n - 1].easy.replace(/^An? /, (x) => x.toLowerCase())}`;
+---
+<section class="section wrap grid" id="syllabus">
+  <div class="head">
+    <h2>What you will learn</h2>
+    <p class="lead">This is the full syllabus: four weeks with six learning days each. Open a week to see its days.</p>
+    <a class="go" href="./neuralvarsity-4-week-plan.pdf" download>Download the <span class="nb">4-week</span> plan (PDF)</a>
+  </div>
+  <div data-folds>
+    {weeks.map((w) => (
+      <div class="fold week" id={`week-${w.n}`}>
+        <h3><button type="button" aria-expanded="true" aria-controls={`week-${w.n}-days`}><span><span class="wk">Week {w.n}</span> {w.easy}</span><span class="sign"></span></button></h3>
+        <div class="about"><p><Text of={w.about} /></p><p class="logos">{w.tools.map((t) => <Logo of={t} alone />)}</p></div>
+        <div class="body" id={`week-${w.n}-days`}>
+          <div class="panel">
+            <p class="tech">Topic name: {w.title}</p>
+            <div data-folds>
+              {daysIn(w.n).map((d) => (
+                <div class="fold day" id={`day-${d.n}`}>
+                  <h4><button type="button" aria-expanded="true" aria-controls={`day-${d.n}-more`}><span class="name"><span class="d">Day {d.n}</span> <span>{d.easy}</span></span><span class="sign"></span></button></h4>
+                  <span class="mini" aria-hidden="true">{toolsIn(d.tools).slice(0, 5).map((t) => <Logo of={t} />)}</span>
+                  <div class="body" id={`day-${d.n}-more`}>
+                    <dl class="more">
+                      <div class="full make"><dt>You make</dt><dd><Text of={d.make} /></dd></div>
+                      <div><dt>Before class, you watch</dt><dd><ul class="points">{d.watch.map((x) => <li><Text of={x} /></li>)}</ul></dd></div>
+                      <div><dt>In the live class</dt><dd><ul class="points">{d.build.map((x) => <li><Text of={x} /></li>)}</ul></dd></div>
+                      <div><dt>After this day, you can</dt><dd><ul class="points">{d.can.map((x) => <li><Text of={x} /></li>)}</ul></dd></div>
+                      <div><dt>Tools</dt><dd><Text of={d.tools} />{d.tools.includes('. ') && '.'}</dd>
+                        {d.partOf && <dd class="part">{d.finishes ? 'You finish' : 'This is part of'} <a href={`#project-${d.partOf}`}>{sayProject(d.partOf)}</a>.</dd>}
+                      </div>
+                      <div class="full tech"><dt>Topic name:</dt> <dd><Text of={d.title} /></dd></div>
+                    </dl>
+                  </div>
+                </div>
+              ))}
+              <div class="fold day words">
+                <h4><button type="button" aria-expanded="true" aria-controls={`week-${w.n}-words`}><span>New words in week {w.n}, explained</span><span class="sign"></span></button></h4>
+                <div class="body" id={`week-${w.n}-words`}><dl class="more">{w.words.map((x) => <div><dt>{x.word}</dt><dd>{x.meaning}</dd></div>)}</dl></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; gap: 26px; }
+  .head .go { display: inline-block; margin-top: 16px; padding-block: 8px; }
+
+  .week { padding-bottom: 22px; }
+  .week > h3 > button { padding-block: 21px 6px; }
+  .wk { display: block; margin-bottom: 1px; color: var(--go); font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; }
+  .week > h3 .sign { margin-top: 1.26em; }
+  .about { padding-right: 38px; color: var(--soft); font-size: 1.0625rem; }
+  .logos { display: flex; gap: 14px; margin-top: 13px; }
+  .logos :global(img) { width: auto; height: 21px; max-width: 30px; object-fit: contain; }
+
+  /* The days of a week lie on their own quiet ground, so that it is easy to see where a week ends */
+  .week > .body { margin-inline: calc(var(--gutter) * -1); }
+  .panel { margin-top: 20px; padding: 16px var(--gutter) 4px; background: var(--mist); }
+  .tech { color: var(--soft); font-size: 1rem; }
+  .panel > .tech { padding-bottom: 14px; }
+  .day { position: relative; }
+  .day:last-child { border-bottom: 0; }
+  .day h4 { font-size: 1.125rem; line-height: 1.35; font-weight: 620; letter-spacing: -0.004em; }
+  .day h4 button { padding-block: 16px; }
+  .name { display: grid; }
+  .d { color: var(--soft); font-size: 1rem; font-weight: 500; letter-spacing: 0; }
+  .mini { display: none; }
+  .more { display: grid; gap: 18px 36px; padding: 2px 0 26px; font-size: 1.0625rem; line-height: 1.5; }
+  .more dt { margin-bottom: 4px; font-weight: 640; }
+  .more dd { color: var(--soft); }
+  .more .make dd { color: var(--ink); }
+  .more .part { margin-top: 10px; }
+  .more .tech :is(dt, dd) { display: inline; font-weight: 400; color: var(--soft); }
+  .words .more { gap: 14px; }
+  .words .more dt { margin-bottom: 0; }
+
+  @media (min-width: 40em) {
+    .week > .body { margin-inline: 0; }
+    .panel { padding: 20px 28px 6px; border-radius: 16px; }
+    .day h4 button { padding-block: 17px; }
+    .day .name { grid-template-columns: 4.5em 1fr; align-items: baseline; padding-right: 116px; }
+    .mini { position: absolute; right: 44px; top: 19px; display: flex; gap: 9px; pointer-events: none; }
+    .mini :global(img) { width: auto; height: 19px; max-width: 26px; object-fit: contain; }
+    .more { grid-template-columns: 1fr 1fr; padding-right: 38px; }
+    .full { grid-column: 1 / -1; }
+  }
+  @media (min-width: 48em) { .about { display: flex; justify-content: space-between; align-items: center; gap: 40px; } .about > :first-child { max-width: 32em; } .logos { flex: none; margin: 0; } }
+  @media (min-width: 67.5em) {
+    .head { position: sticky; top: calc(var(--bar) + 48px); align-self: start; }
+    .grid { grid-template-columns: 336px minmax(0, 1fr); gap: 40px; }
+    .day:not(.words) .more { padding-left: 4.76em; }
+  }
+  @media (min-width: 80em) { .grid { grid-template-columns: 392px minmax(0, 1fr); gap: 56px; } }
+</style>

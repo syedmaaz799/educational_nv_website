@@ -2,8 +2,10 @@
 /* With no contact details there is one row of links. With contact details there are up to three short lists. */
 import { ways } from '../data/contact';
 import { settings as s } from '../settings';
-interface Props { page?: string }
-const home = Astro.props.page === 'home';
+import Text from './Text.astro';
+interface Props { home?: boolean }
+const { home } = Astro.props;
+const at = home ? '' : './index.html';
 const more: [string, string][] = s.socialLinks.map((l): [string, string] => [l.name, l.url]);
 if (s.privacyLink) more.push(['Privacy', s.privacyLink]);
 if (s.termsLink) more.push(['Terms', s.termsLink]);
@@ -17,15 +19,16 @@ if (s.termsLink) more.push(['Terms', s.termsLink]);
         <p class="soft">An online teaching platform</p>
       </div>
     </div>
-    <nav id="links" aria-label="All pages">
+    <nav id="links" aria-label="Links">
       <ul>
-        <li><a href={home ? '#top' : './index.html'}>Home</a></li>
-        <li><a href="./projects.html">Projects</a></li>
-        <li><a href="./syllabus.html">Syllabus</a></li>
-        <li><a href={home ? '#join' : './index.html#join'}>How to join</a></li>
+        <li><a href={`${at}#projects`}>Projects</a></li>
+        <li><a href={`${at}#syllabus`}>Syllabus</a></li>
+        <li><a href={`${at}#questions`}>Questions</a></li>
+        <li><a href={`${at}#join`}>How to join</a></li>
+        <li>{home ? <a href="#top">Back to top</a> : <a href="./index.html">Home page</a>}</li>
       </ul>
       {more.length > 0 && <ul>{more.map(([say, to]) => <li><a href={to}>{say}</a></li>)}</ul>}
-      {ways.length > 0 && <ul class="reach">{ways.map((w) => <li><a href={w.to}>{w.say.split('@').map((part, i) => (i ? <>@<wbr />{part}</> : part))}</a></li>)}</ul>}
+      {ways.length > 0 && <ul class="reach">{ways.map((w) => <li><a href={w.to}><Text of={w.say} /></a></li>)}</ul>}
     </nav>
     <p class="small">The people, messages and documents in the pictures are examples. The names and logos of the tools belong to their owners.</p>
   </div>
@@ -37,15 +40,16 @@ if (s.termsLink) more.push(['Terms', s.termsLink]);
   .who { display: flex; align-items: center; gap: 18px; }
   .who img { flex: none; width: 88px; height: auto; }
   .who .nv { font-size: min(1.5rem, 7vw); line-height: 1.3; }
-  li a { display: inline-block; padding-block: 9px; font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
+  li a { display: inline-block; padding-block: 9px; font-weight: 500; text-decoration: none; }
+  .reach a { overflow-wrap: anywhere; } /* a long email address */
   .small { color: var(--soft); font-size: 1rem; max-width: 46em; }
   .many nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
   .many .reach { grid-column: 1 / -1; }
   @media (hover: hover) and (pointer: fine) { li a:hover { text-decoration: underline; } }
+  @media (min-width: 40em) { .grid:not(.many) ul { display: flex; flex-wrap: wrap; gap: 0 32px; } }
+  @media (min-width: 60em) { .grid:not(.many) { grid-template-columns: 1fr auto; } }
   @media (min-width: 48em) {
     .grid { gap: 40px 48px; align-items: center; }
-    .grid:not(.many) { grid-template-columns: 1fr auto; }
-    .grid:not(.many) ul { display: flex; gap: 0 32px; }
     .who img { width: 112px; }
     .many nav { grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 72px; }
     .many .reach { grid-column: auto; }

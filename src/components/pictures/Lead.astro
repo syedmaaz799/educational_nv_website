@@ -3,7 +3,7 @@
 import Icon from './Icon.astro';
 import Logo from '../Logo.astro';
 ---
-<div class="pic" role="img" aria-label="Example: a parent fills in a form of a tuition centre. The AI reads it and gives it a high priority. The automation saves a row in Google Sheets, sends a reply with Gmail and books a call in Google Calendar for Thursday at 5 pm." data-run>
+<div class="pic" role="img" aria-label="Example: a parent fills in a form of a tuition centre. The AI reads it and gives it a high priority. The automation saves a row in Google Sheets, sends a reply with Gmail and books a call in Google Calendar for Thursday at 5 pm.">
   <div style="--ww:704;--wh:532">
     <div class="win at w" style="--x:0;--y:0;--s:704">
       <div class="cap"><Logo of="n8n" />New student requests<span class="switch">Active<i></i></span></div>
@@ -59,20 +59,15 @@ import Logo from '../Logo.astro';
   .mail { padding-bottom: 30u; }
   .steps .tick::after { right: -7u; top: -7u; width: 16u; height: 16u; box-shadow: 0 0 0 2u #fff; }
 
-  /* Before and while it runs: see src/scripts/pictures.ts and folds.ts. The finished look is the normal look. */
-  :global(.wait) .b, :global(.wait) .i { border-color: #c3cdda; }
-  :global(.wait) .tick::after { transform: scale(0); }
-  :global(.wait) :is(.l1, .l2, .l3, .l4) { stroke-dasharray: 1; stroke-dashoffset: 1; }
-  :global(.wait) .new td, :global(.wait) .new th { background: #fff; color: transparent; }
-  :global(.wait) .mail, :global(.wait) .event { opacity: 0; }
+  /* The steps happen one after the other when a visitor opens this project. The finished look is the normal look. */
   @media (prefers-reduced-motion: no-preference) {
-    :is(:global(.run), :global(.play)) :is(.b, .i) { animation: worked 240ms ease calc(var(--i) * 480ms + 120ms) backwards; }
-    :is(:global(.run), :global(.play)) .tick::after { animation: pop 280ms var(--ease) calc(var(--i) * 480ms + 120ms) backwards; }
-    :is(:global(.run), :global(.play)) :is(.l1, .l2, .l3, .l4) { stroke-dasharray: 1; animation: draw 300ms ease-in-out var(--d) backwards; }
+    :global(.play) :is(.b, .i) { animation: worked 240ms ease calc(var(--i) * 480ms + 120ms) backwards; }
+    :global(.play) .tick::after { animation: pop 280ms var(--ease) calc(var(--i) * 480ms + 120ms) backwards; }
+    :global(.play) :is(.l1, .l2, .l3, .l4) { stroke-dasharray: 1; animation: draw 300ms ease-in-out var(--d) backwards; }
     .l1 { --d: 260ms; } .l2 { --d: 740ms; } .l3 { --d: 1220ms; } .l4 { --d: 1700ms; }
-    :is(:global(.run), :global(.play)) .new :is(td, th) { animation: row 300ms ease 1140ms backwards; }
-    :is(:global(.run), :global(.play)) .mail { animation: arrive 340ms var(--ease) 1640ms backwards; }
-    :is(:global(.run), :global(.play)) .event { animation: arrive 340ms var(--ease) 2120ms backwards; }
+    :global(.play) .new :is(td, th) { animation: row 300ms ease 1140ms backwards; }
+    :global(.play) .mail { animation: arrive 340ms var(--ease) 1640ms backwards; }
+    :global(.play) .event { animation: arrive 340ms var(--ease) 2120ms backwards; }
   }
   @keyframes worked { from { border-color: #c3cdda; } }
   @keyframes pop { from { transform: scale(0); } }

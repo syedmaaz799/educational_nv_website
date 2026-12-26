@@ -1,7 +1,7 @@
 /**
  * Everything the program teaches, in one place.
  * Source: the 4-week syllabus and the practical projects plan.
- * The home page, the projects page, the syllabus page and the PDF all read from this file.
+ * The website and the PDF both read from this file.
  *
  * `easy` is a title in everyday words. It comes first everywhere.
  * `title` is the name used in the syllabus. It can hold technical words, so it comes second.

@@ -8,23 +8,23 @@ const rows: [string, ToolName, string][] = [
   ['Understand a long text', 'gemini', 'Gemini'], ['Make a picture or a post', 'canva', 'Canva'], ['Turn text into speech', 'elevenlabs', 'ElevenLabs'],
 ];
 ---
-<div class="pic" role="img" aria-label="Example: a page called My AI toolkit. It shows which tool to use for which task, such as Claude for an email and Perplexity for facts with sources. Beside it are texts for a small plant shop: a product description, three posts for social media and a reply to a customer.">
+<div class="pic" role="img" aria-label="Example: a page called My AI toolkit. It shows which tool to use for which task, such as Claude for an email and Perplexity for facts with sources. Beside it are texts for a small plant shop, such as a product description and a reply to a customer.">
   <div style="--ww:704;--wh:536">
     <p class="say" style="--x:3;--y:0">Your AI toolkit</p>
     <div class="win kit at" style="--x:0;--y:36;--s:322">
       <p class="big">My AI toolkit</p>
       <p class="sub">Which tool for which task?</p>
-      <ul>{rows.map(([task, logo, tool]) => <li><span>{task}</span><b><Logo of={logo} />{tool}</b></li>)}</ul>
+      <ul>{rows.map(([task, logo, tool], i) => <li class:list={{ w: i > 3 }}><span>{task}</span><b><Logo of={logo} />{tool}</b></li>)}</ul>
       <p class="rule">My rule: I check every answer.</p>
     </div>
     <p class="say" style="--x:345;--y:0">Your texts for a small shop</p>
     <div class="win shop at" style="--x:342;--y:36;--s:362">
       <div class="photo"><Plant /></div>
       <div class="about"><b>Peace lily</b><p>A calm green plant for a room with little sun. Water it once a week.</p></div>
-      <div class="posts">
+      <div class="posts w">
         <div><Plant of="cactus" ground="#f3e3c8" /><p>Too busy to water? Meet your new friend.</p></div>
         <div><Plant of="fern" ground="#d5e6ea" /><p>Which corner of your room is empty?</p></div>
-        <div class="w"><Plant ground="#ead9dc" /><p>A gift that keeps growing.</p></div>
+        <div><Plant ground="#ead9dc" /><p>A gift that keeps growing.</p></div>
       </div>
     </div>
     <div class="win reply at" style="--x:284;--y:444;--s:350">
@@ -55,10 +55,8 @@ const rows: [string, ToolName, string][] = [
   .reply b { display: block; margin-bottom: 3u; font-weight: 650; }
   @container (max-width: 500px) {
     .kit { height: auto; padding: 20u 20u 18u; }
-    .photo :global(svg) { height: 130u; }
-    .posts { grid-template-columns: 1fr 1fr; padding-bottom: 20u; }
-    .posts :global(svg) { height: 84u; }
-    .posts p { font-size: 13u; }
+    .photo :global(svg) { height: 112u; }
+    .about { padding-bottom: 18u; }
     .reply { margin-top: 12u; }
   }
 </style>

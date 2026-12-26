@@ -1,6 +1,14 @@
 ---
-/* Text from the program and the settings. "low-cost", "Day 17", "8:30 pm" and "Rs. 15,000" stay together on one line. */
+/*
+ * Text from the program and the settings. "low-cost", "Day 17", "8:30 pm" and "Rs. 15,000" stay together on one line.
+ * An email address that is longer than the line breaks after its @.
+ */
 interface Props { of: string }
-const parts = Astro.props.of.split(/([\p{L}\d]+(?:-[\p{L}\d]+)+[.,]?|\bDays? \d+\b|\b\d{1,2}(?::\d\d)? [ap]m\b|\b[A-Z][A-Za-z]{1,2}\.? \d[\d,.]*\d\b)/u);
+const parts = Astro.props.of.split(/([^\s@]+@[\p{L}\d.-]*[\p{L}\d]|[\p{L}\d]+(?:-[\p{L}\d]+)+[.,]?|\bDays? \d+\b|\b\d{1,2}(?::\d\d)? [ap]m\b|\b[A-Z][A-Za-z]{1,2}\.? \d[\d,.]*\d\b)/u);
+const at = (mail: string) => mail.indexOf('@') + 1;
 ---
-{parts.map((part, i) => (i % 2 ? <span class="nb">{part}</span> : part))}
+{parts.map((part, i) => {
+  if (i % 2 === 0) return part;
+  if (!at(part)) return <span class="nb">{part}</span>;
+  return <Fragment>{part.slice(0, at(part))}<wbr /><span class="after-at">{part.slice(at(part))}</span></Fragment>;
+})}

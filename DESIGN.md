@@ -29,7 +29,7 @@ A beginner can't imagine an "AI agent". A beginner understands two windows side 
 | Line (`--line`) | `#DCE3EC` | Thin lines between rows |
 | Green (`--go`) | `#0B7A57` | The one accent: the next step, and a step that worked |
 
-- Green is for the "How to join" button, the page you are on, week and project numbers, and ticks. Do not use it as decoration.
+- Green is for the "How to join" button, the part of the page you are in, week numbers, and ticks. Do not use it as decoration.
 - Weeks do not have their own colours. Never use a coloured background for a section.
 - Other colours appear only inside the pictures and in the real tool logos.
 
@@ -46,11 +46,14 @@ A beginner can't imagine an "AI agent". A beginner understands two windows side 
 
 ## Layout
 
-- Left aligned, at most 1216px wide. On a computer the home page uses two columns: 392px for the title and its button, and the rest for the content.
+- **The website is one page.** The menu and the links go to a part of it. Never move the projects, the syllabus or anything else to a page of its own.
+- One page with everything in it can easily feel long. So it shows a summary, and the details open in place: a project opens its example, a week opens its days, a day opens its details.
+- Left aligned, at most 1216px wide. On a computer there are two columns: 392px for the title and its button, and the rest for the content.
+- In "What you will build" the list is on the left and the example of the open project stays beside it. On a smaller screen the example is under its title.
 - The two-column layout starts at 1080px (`67.5em`). Below that, parts stand one under the other. Other steps are 640px (`40em`), 768px (`48em`) and 1280px (`80em`).
 - A list is rows with thin lines, not a grid of cards.
-- The home page answers questions in this order: What is it? Is it for me? What will I be able to do? What will I build? How does it work? What will I learn? How do I join? Details live on the Projects and Syllabus pages.
-- One message and one main action for each section. Say each thing once.
+- The page answers questions in this order: What is it? Is it for me? What will I be able to do? What will I build? How does it work? What will I learn? How do I join?
+- One message and one main action for each section. Say each thing once. A project and the days on which students build it link to each other, so neither repeats the other.
 
 ## The pictures
 
@@ -66,16 +69,18 @@ They are made of HTML, not image files, so they stay sharp, light and easy to co
 
 ## Interaction: one pattern
 
-There is one thing to learn: **a row with a plus opens when you click its title.** The projects, the weeks, the questions and the days all work like this.
+There is one thing to learn: **a row with a plus opens when you click its title.** The projects, the weeks, the days and the questions all work like this.
 
-- No more than three groups like this on the home page. No typing, dragging or guessing.
-- Visitors who open nothing must still understand everything: the title and one sentence are always visible.
+- Three groups on the page: projects, syllabus, questions. Do not add a fourth. No typing, dragging or guessing.
+- Visitors who open nothing must still understand everything. The titles say what each thing is, and each week has one sentence that is always visible.
 - The title that was clicked stays where it is, and the answer is on the screen.
+- A link to something closed opens it, and the Back button returns to the line the visitor was reading.
+- The browser's own search (Ctrl+F) also finds text in closed rows and opens them, in browsers that can do this.
 - Without JavaScript, everything is open.
 
 ## Motion
 
-- The picture at the top tells its story once: a question comes in, the assistant reads, the answer goes out. The automation picture does the same when a visitor reaches it. These are the only movements that start by themselves.
+- The picture at the top tells its story once: a question comes in, the assistant reads, the answer goes out. It is the only movement that starts by itself. The picture of project 4 does the same when a visitor opens it.
 - Everything else is an answer to a click, takes less than 0.35 seconds and only shows what changed.
 - Sections do not fade in. Rows and pictures do not lift on hover.
 - Visitors who ask their device for less motion see the finished state at once.
@@ -83,7 +88,7 @@ There is one thing to learn: **a row with a plus opens when you click its title.
 ## Words
 
 - Simple, friendly English in short sentences. Speak to "you".
-- The everyday title comes first ("Let AI answer from your own documents"). The technical name comes second ("Topic name: What is RAG? …") and only on the Syllabus page.
+- The everyday title comes first ("Let AI answer from your own documents"). The technical name comes second ("Topic name: What is RAG? …") and only inside an opened week or day.
 - Explain a technical word where it first appears.
 - A button says what happens: "Download the 4-week plan". The same action always has the same name: "How to join".
 
@@ -105,4 +110,5 @@ Do not add any of these:
 
 ## What did not work before
 
-The first version had a big "NV" with 24 dots, a paper colour for each week, huge letters, thick black lines and a different exercise in every section, all on one long page. It felt like a workbook and visitors had to work it out. Do not bring any of that back.
+- **The first version** had a big "NV" with 24 dots, a paper colour for each week, huge letters, thick black lines and a different exercise in every section. The 24 days were repeated many times. It felt like a workbook and visitors had to work it out. Do not bring any of that back.
+- **The second version** had the projects and the syllabus on pages of their own. The website must be one page.

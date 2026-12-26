@@ -1,0 +1,60 @@
+/*
+ * The 4-week plan on paper. Only scripts/make-files.mjs uses this file: it takes the syllabus part of the website,
+ * opens every day, and prints it with these sizes. Every rule starts with #syllabus, so that it is stronger than the rules of the website.
+ */
+@page { size: A4; margin: 12mm 14mm 13mm; }
+main > :not(#syllabus) { display: none !important; }
+#syllabus { display: block; padding: 0 !important; }
+
+/* The name at the top of the first page */
+.paper-top { display: flex; align-items: center; gap: 4mm; margin-bottom: 4mm; }
+.paper-top img { width: 17mm; height: auto; }
+.paper-top .nv { display: block; font-size: 14pt; line-height: 1.3; }
+.paper-top span + span { font-size: 10.5pt; color: var(--soft); }
+
+#syllabus .head { position: static; margin-bottom: 4mm; }
+#syllabus .go { display: none; }
+#syllabus h2 { font-size: 23pt; }
+#syllabus .lead { max-width: none; margin-top: 1.5mm; font-size: 10pt; }
+
+/* A week: two pages, and the next week starts on a new page */
+#syllabus .week { padding: 4mm 0 0; border-block: 0; }
+#syllabus .week:first-child { border-top: 0.3mm solid var(--ink); }
+#syllabus .week + .week { break-before: page; padding-top: 0; }
+#syllabus .week > h3 > button { padding: 0; }
+#syllabus .week > h3 { font-size: 16pt; line-height: 1.25; }
+#syllabus .wk { margin: 0; font-size: 11pt; }
+#syllabus .about { display: block; padding: 0; font-size: 9.5pt; }
+#syllabus .about > p { max-width: none; margin-top: 0.6mm; }
+#syllabus .logos { flex-wrap: wrap; gap: 1mm 5mm; margin-top: 2mm; }
+#syllabus .logos span { display: flex; align-items: center; gap: 1.6mm; color: var(--ink); font-size: 9pt; font-weight: 550; }
+#syllabus .logos img { height: 3.6mm; }
+#syllabus .week > .body { margin: 0; }
+#syllabus .panel { margin: 0; padding: 0; background: none; }
+#syllabus .panel > .tech { padding: 1.6mm 0 0; font-size: 9.5pt; }
+
+/* The new words stand before the days, as running text */
+#syllabus .words { margin-top: 2mm; border: 0; }
+#syllabus .words h4 { display: none; }
+#syllabus .words .more { display: block; padding: 0; line-height: 1.4; }
+#syllabus .words :is(dt, dd) { display: inline; }
+#syllabus .words dt::after { content: ': '; }
+
+/* A day never breaks over two pages */
+#syllabus .day:not(.words) { break-inside: avoid; border-bottom: 1px solid var(--line); }
+#syllabus .words + .day { margin-top: 3mm; border-top: 1px solid var(--line); }
+#syllabus .day h4 { font-size: 11.5pt; }
+#syllabus .day h4 button { padding: 2.2mm 0 0.8mm; }
+#syllabus .day .name { display: flex; gap: 3mm; padding: 0; }
+#syllabus .d { font-size: 11.5pt; }
+#syllabus .mini { display: none; }
+#syllabus .day .more { grid-template-columns: 1fr 1fr; gap: 1mm 8mm; padding: 0 0 2.2mm; font-size: 9pt; line-height: 1.34; }
+#syllabus .more :is(li, dd) { text-wrap: wrap; }
+#syllabus .more dt { margin-bottom: 0.2mm; }
+#syllabus .more .full :is(dt, dd) { display: inline; }
+#syllabus .more .make dt::after { content: ': '; }
+#syllabus .more .part { margin-top: 0.4mm; }
+#syllabus .more .tech { font-size: 8.5pt; }
+#syllabus .points { gap: 0.3mm; }
+#syllabus .points li { padding-left: 3.6mm; }
+#syllabus .points li::before { left: 0.5mm; width: 1.1mm; height: 1.1mm; }

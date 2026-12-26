@@ -1,27 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hero from '../components/home/Hero.astro';
-import Who from '../components/home/Who.astro';
-import Able from '../components/home/Able.astro';
-import Build from '../components/home/Build.astro';
-import How from '../components/home/How.astro';
-import Learn from '../components/home/Learn.astro';
-import Questions from '../components/home/Questions.astro';
-import Join from '../components/home/Join.astro';
+import Hero from '../components/sections/Hero.astro';
+import Who from '../components/sections/Who.astro';
+import Able from '../components/sections/Able.astro';
+import Projects from '../components/sections/Projects.astro';
+import How from '../components/sections/How.astro';
+import Syllabus from '../components/sections/Syllabus.astro';
+import Questions from '../components/sections/Questions.astro';
+import Join from '../components/sections/Join.astro';
 ---
 <Base
-  page="home"
-  path=""
+  home
   title="AI Agents & Automation: a 4-week online program | NeuralVarsity"
   description="Learn to use AI, then build your own AI assistant. A 4-week online program for complete beginners, with short recorded lessons and live classes. No coding."
 >
-  <!-- In the order of a visitor's questions: What is it? Is it for me? What will I be able to do? What will I build? How does it work? What will I learn? How do I join? -->
+  <!-- The whole website, in the order of a visitor's questions: What is it? Is it for me? What will I be able to do? What will I build? How does it work? What will I learn? How do I join? -->
   <Hero />
   <Who />
   <Able />
-  <Build />
+  <Projects />
   <How />
-  <Learn />
+  <Syllabus />
   <Questions />
   <Join />
 </Base>

@@ -5,8 +5,9 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { settings } from '../settings';
 
-interface Props { title: string; description: string; path: string; page?: 'home' | 'projects' | 'syllabus' }
-const { title, description, path, page } = Astro.props;
+/** `home` is the website itself. The only other page is 404.html, for a wrong address. */
+interface Props { title: string; description: string; home?: boolean }
+const { title, description, home } = Astro.props;
 const site = settings.siteUrl?.replace(/\/$/, '');
 ---
 <!doctype html>
@@ -24,8 +25,9 @@ const site = settings.siteUrl?.replace(/\/$/, '');
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content="NeuralVarsity" />
-    {site && <link rel="canonical" href={`${site}/${path}`} />}
-    {site && <meta property="og:url" content={`${site}/${path}`} />}
+    {!home && <meta name="robots" content="noindex" />}
+    {site && home && <link rel="canonical" href={`${site}/`} />}
+    {site && home && <meta property="og:url" content={`${site}/`} />}
     {site && <meta property="og:image" content={`${site}/images/share.png`} />}
     {site && <meta name="twitter:card" content="summary_large_image" />}
     <style is:inline>
@@ -43,9 +45,9 @@ const site = settings.siteUrl?.replace(/\/$/, '');
   </head>
   <body>
     <a class="skip" href="#main">Skip to the main content</a>
-    <Header page={page} />
+    <Header home={home} />
     <main id="main"><slot /></main>
-    <Footer page={page} />
+    <Footer home={home} />
     <script>
       import '../scripts/site';
     </script>

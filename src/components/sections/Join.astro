@@ -28,13 +28,12 @@ const facts: [string, string | null][] = [
             ? !stillSetting && <p class="big">Choose your place in the next group. It takes one short form.</p>
             : <p class="big">{stillSetting ? 'Until then, you can contact us with any question.' : 'Contact us, and we will help you join.'}</p>}
           <a class="btn" href={join.to}>{join.button}</a>
-          {ways.length > 0 && <p class="ways">{s.joinLink ? 'Questions first?' : 'Contact:'} {ways.map((w, i) => <Fragment>{i > 0 && ' or '}<a href={w.to}>{w.say}</a></Fragment>)}</p>}
+          {ways.length > 0 && <p class="ways">{s.joinLink ? 'Questions first?' : 'Contact:'} {ways.map((w, i) => <Fragment>{i > 0 && ' or '}<a href={w.to}><Text of={w.say} /></a></Fragment>)}</p>}
         </Fragment>
       ) : (
         <Fragment>
-          <p class="big">Until then, read the full plan. It shows every day and every project.</p>
-          <a class="btn" href="./neuralvarsity-4-week-plan.pdf" download>Download the <span class="nb">&nbsp;4-week&nbsp;</span> plan</a>
-          <p class="ways">It is a PDF file. You can also <a href="./syllabus.html">read the plan online</a>.</p>
+          <p class="big">Until then, read the full plan. It shows what you do on each of the 24 days.</p>
+          <a class="btn" href="./neuralvarsity-4-week-plan.pdf" download><span>Download the <span class="nb">4-week</span> plan (PDF)</span></a>
         </Fragment>
       )}
     </div>
@@ -51,7 +50,7 @@ const facts: [string, string | null][] = [
   .big { max-width: 26em; margin-top: 16px; font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem); line-height: 1.5; color: #dbe4f0; }
   .btn { margin-top: 28px; background: var(--white); color: var(--ink); }
   .ways { margin-top: 18px; color: #dbe4f0; font-size: 1.0625rem; }
-  .ways a { overflow-wrap: anywhere; }
+  .ways a { display: inline-block; max-width: 100%; overflow-wrap: anywhere; } /* a long email address goes to the next line as a whole */
   .card { padding: 26px 24px 14px; border-radius: 16px; background: var(--white); color: var(--ink); }
   dl { margin-top: 12px; }
   dl div { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 10px; padding-block: 13px; border-top: 1px solid var(--line); line-height: 1.4; }

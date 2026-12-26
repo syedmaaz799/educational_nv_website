@@ -1,23 +1,18 @@
 ---
+/* Not a part of the website that visitors look at: a web host shows it when someone opens a wrong address. */
 import { settings } from '../settings';
 import Base from '../layouts/Base.astro';
 ---
-<Base path="404.html" title="This page does not exist | NeuralVarsity" description="This page does not exist. Go to the home page, the projects or the syllabus.">
+<Base title="This page does not exist | NeuralVarsity" description="This page does not exist. Go to the home page of the AI Agents & Automation program.">
   <section class="wrap none">
     <h1>This page does not exist</h1>
-    <p class="lead">The link may be old, or there is a small mistake in the address. These pages can help you:</p>
-    <ul>
-      <li><a href="./index.html">Home: what the program is and how to join</a></li>
-      <li><a href="./projects.html">Projects: what you build</a></li>
-      <li><a href="./syllabus.html">Syllabus: what you learn on each of the 24 days</a></li>
-    </ul>
+    <p class="lead">The link may be old, or there is a small mistake in the address.</p>
+    <a class="btn" href="./index.html">Go to the home page</a>
   </section>
   {settings.siteUrl && <base slot="head" href={`${settings.siteUrl.replace(/\/$/, '')}/`} />}
 </Base>
 
 <style>
-  .none { padding-block: clamp(40px, 8vw, 110px) clamp(60px, 10vw, 130px); }
-  ul { margin-top: 26px; border-top: 1px solid var(--line); max-width: 40em; }
-  li { border-bottom: 1px solid var(--line); }
-  li a { display: block; padding-block: 18px; font-weight: 600; }
+  .none { padding-block: clamp(48px, 9vw, 130px) clamp(72px, 12vw, 170px); }
+  .btn { margin-top: 28px; }
 </style>
