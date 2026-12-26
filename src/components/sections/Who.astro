@@ -1,32 +1,165 @@
 ---
-import FirstDay from '../pictures/FirstDay.astro';
-import { settings as s } from '../../settings';
+/*
+ * Is it for me? What you don't need is crossed out while the visitor scrolls, and what you need gets marked.
+ * Under it: Day 1, live. Five small tasks that every student does with AI on the first day.
+ */
+import Icon from '../pictures/Icon.astro';
+import Logo from '../Logo.astro';
+import type { ToolName } from '../../data/tools';
+const tasks: { name: string; ask: string; answer: string[]; on: number }[] = [
+  { name: 'Explain', on: 0, ask: 'Explain what a budget is. Use simple words.', answer: ['A budget is a plan for your money. You write down what you get and what you spend. Then you see what is left.'] },
+  { name: 'Rewrite', on: 0, ask: 'Make this polite: Sara, send me the report today.', answer: ['Hello Sara, could you please send me the report today? Thank you very much.'] },
+  { name: 'Summarise', on: 1, ask: 'Make this short: The library is closed on Friday because of repairs. It opens again on Monday at 9 am. Please return your books on Monday.', answer: ['Closed on Friday for repairs.', 'Open again on Monday at 9 am.', 'Return your books on Monday.'] },
+  { name: 'Brainstorm', on: 1, ask: 'Give me three names for a small bakery.', answer: ['The Little Oven', 'Morning Bread', 'Warm Corner'] },
+  { name: 'Translate', on: 2, ask: 'Say this in French: Where is the train station?', answer: ['Où est la gare ?'] },
+];
+const chats: [ToolName, string][] = [['chatgpt', 'ChatGPT'], ['claude', 'Claude'], ['gemini', 'Gemini']];
+const long = 7;
+const t = (n: number) => n.toFixed(2);
+// The second at which each task starts, and when its question has been typed
+const plan = tasks.map((task, i) => {
+  const from = i * long;
+  const pace = Math.max(34, task.ask.length / 2);
+  const sent = from + 0.35 + task.ask.length / pace + 0.3;
+  return { ...task, from, to: from + long - 0.15, pace: Math.round(pace), sent };
+});
+const all = tasks.length * long;
+const shown = chats.map((_, c) => plan.filter((p) => p.on === c).map((p) => `${t(p.from)}-${t(p.from + long)}`).join(' '));
 ---
-<section class="section wrap who" id="who">
-  <div class="stage"><FirstDay /></div>
-  <div class="say-it">
+<section class="section who" id="who">
+  <div class="wrap">
     <h2>You can start from zero</h2>
-    <p class="lead">The program is designed for people without an IT background. It is for you if:</p>
-    <ul class="ticks">
-      <li>you are new to AI</li>
-      <li>you don’t know how to code</li>
-      <li>you want help with your studies, your job or a small business</li>
-    </ul>
-    <p class="need"><b>To start, you need</b> a web browser and an email address. {s.device && `${s.device} `}The tools you use are free or <span class="nb">low-cost</span>.</p>
-    <a class="go" href="#day-1">See what you do on Day 1</a>
+    <p class="lead">The program is made for people without an IT background. You want help with your studies, your job or a small business? Then it is for you.</p>
+    <div class="need">
+      <div>
+        <p>You don’t need</p>
+        <ul class="no">
+          <li><span data-cross>An IT background</span></li>
+          <li><span data-cross>Coding</span></li>
+          <li><span data-cross>Expensive tools</span></li>
+        </ul>
+      </div>
+      <div>
+        <p>You only need</p>
+        <ul class="yes">
+          <li><span data-mark>A web browser</span></li>
+          <li><span data-mark>An email address</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="first" data-chapters>
+      <div class="say-it">
+        <h3>This is Day 1</h3>
+        <p>You do five small tasks with AI. You need nothing more than your own words.</p>
+        <div class="tasks" role="group" aria-label="Tasks on Day 1">
+          {plan.map((p, i) => <button type="button" data-chapter={p.from} aria-pressed={i === 0 ? 'true' : 'false'}><span>{p.name}</span><i class="line"><i></i></i></button>)}
+        </div>
+      </div>
+      <div class="chatw film" data-film={all} data-first="1.5">
+        <div class="tabs" aria-hidden="true">{chats.map(([logo, name], c) => <span><i class:list={["on soft-in", { end: c === 0 }]} data-in={shown[c]}></i><Logo of={logo} /><b>{name}</b></span>)}</div>
+        <div class="talks">
+          {plan.map((p) => (
+            <div class="talk2" data-in={`${t(p.from)}-${t(p.to)}`}>
+              <p class="me bub" data-in={`${t(p.sent)}-${t(p.to)}`}>{p.ask}</p>
+              <div class="ans">
+                {p.answer.length === 1
+                  ? <p data-type={t(p.sent + 0.95)} data-pace="62" data-by="word">{p.answer[0]}</p>
+                  : <ul>{p.answer.map((line, k) => <li data-in={`${t(p.sent + 0.95 + k * 0.4)}-${t(p.to)}`}>{line}</li>)}</ul>}
+                <span class="wait" data-in={`${t(p.sent + 0.2)}-${t(p.sent + 0.95)}`} aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="write" aria-hidden="true">
+          <span class="box"><span class="hint">Write a message</span>{plan.map((p) => <span class="typed" data-in={`${t(p.from + 0.2)}-${t(p.sent)}`}><span data-type={t(p.from + 0.35)} data-pace={p.pace}>{p.ask}</span></span>)}</span>
+          <span class="go2"><Icon of="up" /></span>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
-  .who { display: grid; gap: 36px; }
-  .stage { display: grid; align-items: center; margin-inline: calc(var(--gutter) * -1); padding: 24px var(--gutter); background: var(--stage); }
-  .ticks { display: grid; gap: 13px; margin-top: 20px; }
-  .ticks li { position: relative; padding-left: 38px; }
-  .ticks li::before { content: ''; position: absolute; left: 0; top: 0.12em; width: 24px; height: 24px; border-radius: 50%; background: #e4f2ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b7a57' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.500 12.500l3 3 6-7'/%3E%3C/svg%3E") center / 100%; }
-  .need { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--soft); }
-  .need b { color: var(--ink); font-weight: 600; }
-  .go { display: inline-block; margin-top: 14px; padding-block: 8px; }
-  @media (max-width: 67.49em) { .stage { order: 2; } }
-  @media (min-width: 40em) { .stage { margin-inline: 0; padding: 36px 40px; border-radius: 24px; } }
-  @media (min-width: 67.5em) { .who { grid-template-columns: minmax(0, 688px) minmax(0, 1fr); gap: 72px; align-items: center; } }
+  .need { display: grid; gap: 28px; margin-top: 44px; }
+  .need p { margin-bottom: 8px; color: var(--soft); font-weight: 600; }
+  .need li { font-size: clamp(2rem, 1.1rem + 3.6vw, 4.5rem); line-height: 1.12; font-weight: 740; letter-spacing: -0.032em; }
+  /* The line that crosses a word out, and the marker, follow the scroll. Without the script they are complete. */
+  .no span { color: color-mix(in srgb, var(--ink) 46%, white); background: linear-gradient(var(--coral), var(--coral)) no-repeat 0 57% / 100% 0.085em; padding-inline: 0.06em; margin-inline: -0.06em; }
+  .yes span { background: linear-gradient(var(--gold), var(--gold)) no-repeat 0 82% / 100% 0.62em; padding-inline: 0.1em; margin-inline: -0.1em; }
+  :global(.live) .no span { transition: background-size 420ms var(--inout) var(--wait, 0ms), color 300ms ease calc(var(--wait, 0ms) + 200ms); }
+  :global(.live) .yes span { transition: background-size 560ms var(--inout) var(--wait, 0ms); }
+  :global(.live) .no span:not(:global(.drawn)) { background-size: 0 0.085em; color: var(--ink); transition: none; }
+  :global(.live) .yes span:not(:global(.drawn)) { background-size: 0 0.62em; transition: none; }
+
+  /* Day 1 */
+  .first { display: grid; gap: 26px; margin-top: clamp(64px, 8vw, 130px); margin-inline: calc(var(--gutter) * -1); padding: 34px var(--gutter) 40px; background: var(--gold); }
+  .first h3 { font-size: clamp(2.125rem, 1.4rem + 2.6vw, 4.25rem); letter-spacing: -0.034em; font-weight: 760; }
+  .say-it > p { max-width: 22em; margin-top: 12px; }
+  .tasks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .tasks button { position: relative; min-height: 46px; padding: 6px 17px; border-radius: 11px; background: color-mix(in srgb, var(--gold) 72%, white); font-weight: 680; font-size: 1.0625rem; overflow: hidden; touch-action: manipulation; transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--out); }
+  .tasks button:active { transform: scale(0.97); }
+  .tasks button[aria-pressed='true'] { background: var(--navy); color: var(--white); }
+  .tasks button span { position: relative; z-index: 1; }
+  .line { position: absolute; inset: 0; }
+  .line i { display: block; height: 100%; background: #2d4a80; transform: scaleX(0); transform-origin: 0 50%; }
+
+  .chatw { display: flex; flex-direction: column; border-radius: 20px; background: var(--white); box-shadow: 0 2px 6px rgba(80, 52, 0, 0.12), 0 40px 80px -24px rgba(80, 52, 0, 0.5); overflow: hidden; }
+  .tabs { display: flex; gap: 2px; padding: 9px 9px 0; background: #dfe6f0; font-size: 1rem; }
+  .tabs span { position: relative; isolation: isolate; display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 13px; }
+  .tabs .on { position: absolute; inset: 0; z-index: -1; border-radius: 12px 12px 0 0; background: var(--white); }
+  :global(.live) .film:not(:global(.done)) .on:not(:global(.in)) { opacity: 0; }
+  html:not(.live) .film .on:not(.end) { opacity: 0; }
+  .tabs :global(img) { width: auto; height: 19px; }
+  @media (max-width: 22.5em) { .tabs span { padding: 0 9px; gap: 7px; } }
+  .tabs b { font-weight: 640; }
+  .talks { display: grid; gap: 26px; padding: 24px 20px 8px; }
+  .talk2 { display: flex; flex-direction: column; gap: 18px; }
+  .me { align-self: flex-end; max-width: 88%; padding: 12px 18px; border-radius: 20px 20px 6px 20px; background: var(--navy); color: var(--white); }
+  .ans { position: relative; font-size: 1.1875rem; }
+  .ans li { position: relative; padding-left: 26px; }
+  .ans li + li { margin-top: 7px; }
+  .ans li::before { content: ''; position: absolute; left: 3px; top: 0.55em; width: 9px; height: 9px; border-radius: 50%; background: var(--gold-deep); }
+  .wait { position: absolute; left: 0; top: 6px; display: flex; gap: 7px; }
+  .wait i { width: 11px; height: 11px; border-radius: 50%; background: #7888a3; animation: think 1050ms ease-in-out infinite; }
+  .wait i:nth-child(2) { animation-delay: 150ms; }
+  .wait i:nth-child(3) { animation-delay: 300ms; }
+  @keyframes think { 0%, 55%, 100% { transform: none; opacity: 0.55; } 26% { transform: translateY(-42%); opacity: 1; } }
+  .write { display: none; align-items: center; gap: 12px; margin: 14px 14px 14px; padding: 7px 7px 7px 20px; border: 2px solid #c3cedd; border-radius: 30px; --caret: var(--gold-deep); }
+  .box { position: relative; flex: 1; min-width: 0; height: 1.5em; }
+  .hint { color: #66728a; }
+  .typed { position: absolute; inset: 0; display: flex; justify-content: flex-end; overflow: hidden; background: var(--white); white-space: nowrap; }
+  .typed > span { flex: 1 0 auto; }
+  :global(.live) .film .typed { transition: none; } /* like in a real chat: the line is empty at once when the message is sent */
+  .go2 { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--navy); color: var(--white); }
+  .go2 :global(svg) { width: 21px; height: 21px; }
+
+  /* While it plays, the five talks share one place. Without the script they stand under each other. */
+  :global(.live) .write { display: flex; }
+  :global(.live) .talks { gap: 0; }
+  :global(.live) .talk2 { grid-area: 1 / 1; }
+  html:not(.live) .tasks { display: none; }
+  html:not(.live) .talk2:nth-child(n) { display: flex !important; }
+  html:not(.live) .talk2 :is(.me, li) { display: block !important; }
+
+  @media (hover: hover) and (pointer: fine) { .tasks button:not([aria-pressed='true']):hover { background: var(--white); } }
+  @media (min-width: 40em) {
+    .first { margin-inline: 0; padding: clamp(28px, 4vw, 72px); border-radius: clamp(24px, 2.6vw, 44px); }
+    .talks { padding: 34px 38px 16px; }
+    .me, .ans { font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.625rem); }
+    .tabs { padding: 11px 14px 0; font-size: 1.125rem; }
+    .tabs span { height: 54px; padding: 0 24px 0 18px; gap: 11px; }
+    .tabs :global(img) { height: 23px; }
+    .write { margin: 18px 26px 26px; padding-left: 26px; font-size: 1.25rem; }
+  }
+  @media (min-width: 67.5em) {
+    .need { grid-template-columns: 1fr 1fr; gap: clamp(40px, 5vw, 96px); margin-top: clamp(52px, 5.2vw, 96px); }
+    .need p { margin-bottom: 12px; font-size: clamp(1.25rem, 1.6vw, 1.75rem); }
+    .need li { font-size: min(4.9vw, 6.125rem); }
+    .first { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: clamp(36px, 5vw, 96px); align-items: center; }
+    .say-it > p { font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.625rem); }
+    .tasks { display: grid; justify-items: start; gap: 6px; margin-top: 34px; }
+    .tasks button { min-height: 58px; padding: 8px 24px; border-radius: 14px; font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.75rem); background: transparent; }
+    .chatw { margin-right: calc(clamp(28px, 4vw, 72px) * -0.4); }
+  }
 </style>

@@ -1,7 +1,14 @@
 ---
+/*
+ * What visitors still want to know. The first question is the one behind the name of the program: what is an automation, and what is an AI agent?
+ * Two small films answer it side by side. The other questions open with a plus sign.
+ */
 import { settings as s } from '../../settings';
+import Icon from '../pictures/Icon.astro';
+import Logo from '../Logo.astro';
+import Text from '../Text.astro';
+
 const list: [string, string][] = [
-  ['What do “AI agent” and “automation” mean?', 'An automation is software that does repeated work for you. For example, a form comes in, and the software saves it in a sheet and sends a reply. An AI agent is an AI that can use tools, such as a web search or a sheet, before it answers.'],
   ['Do I need to know how to code?', 'No. You work in a web browser. You write in plain English and join boxes on a screen. When a project needs code, the AI writes it.'],
   ['Do I have to pay for the tools?', 'Most of the tools have a free version. For a few tools, such as n8n, you can choose a low-cost plan. Each project on this page shows what its tools cost.'],
   ['What if I get stuck?', 'You ask in the live class. The live classes are there for practice, for fixing problems and for your questions.'],
@@ -12,15 +19,80 @@ if (s.device) list.push(['Which device do I need?', s.device]);
 if (s.recordingAccess) list.push(['How long can I watch the recorded lessons?', s.recordingAccess]);
 if (s.certificate) list.push(['Do I get a certificate?', s.certificate]);
 if (s.refunds) list.push(['Can I get my money back?', s.refunds]);
+
+const t = (n: number) => String(Math.round(n * 100) / 100);
+const vars = (points: number[][], narrow: number[][]) => points.map(([x, y], i) => `--x${i}:${x};--y${i}:${y};--nx${i}:${narrow[i][0]};--ny${i}:${narrow[i][1]}`).join(';');
+
+// The automation: three people, and always the same three steps
+const people = ['Ana', 'Ben', 'Chloe'].map((name, i) => { const at = i * 4.4; return { name, at, on: [at + 0.3, at + 2.3, at + 4.2] }; });
+const last = 15.2;
+const at2 = (k: number) => people.map((p) => `${t(p.on[k])}-${t(p.at + 4.5)}`).join(' ');
+const legs = [
+  vars([[118, 128], [170, 128], [266, 128], [318, 128]], [[70, 66], [96, 66], [130, 66], [156, 66]]),
+  vars([[358, 128], [410, 128], [506, 128], [558, 128]], [[194, 66], [220, 66], [254, 66], [280, 66]]),
+];
+
+// The agent: every question needs another tool
+const round = 6.4;
+const asks = [
+  { ask: 'When is my next lesson?', tool: 2, answer: 'On Monday at 6 pm.' },
+  { ask: 'Will it rain in Rome tomorrow?', tool: 0, answer: 'Yes, in the afternoon. Take an umbrella.' },
+  { ask: 'Who has not paid yet?', tool: 1, answer: 'Only Chloe. Shall I write to her?' },
+].map((a, i) => { const at = i * round; const sent = at + 0.5 + a.ask.length / 34; return { ...a, at, sent, picks: sent + 0.75, back: sent + 1.75, to: at + round - 0.15 }; });
+const wires = [0, 1, 2].map((k) => ({
+  d: k === 1 ? 'M140 190H432' : `M140 190H268L284 ${k ? 206 : 174}V${k ? 288 : 92}L300 ${k ? 304 : 76}H432`,
+  n: k === 1 ? 'M80 150H166' : `M80 150H105L117 ${k ? 162 : 138}V${k ? 204 : 96}L129 ${k ? 216 : 84}H166`,
+}));
+const kit = ['Web search', 'My sheet', 'My calendar'];
 ---
-<section class="section mist" id="questions">
-  <div class="wrap grid">
+<section class="section qs" id="questions">
+  <div class="wrap">
     <h2>Questions before you join</h2>
-    <div data-folds>
+    <h3 class="first">What do “AI agent” and “automation” mean?</h3>
+    <div class="mean">
+      <div class="half">
+        <div class="pic film" data-film={last} data-first="2.6" role="img" aria-label="Example: three people fill in a form. For each of them the automation does the same steps: it takes the form, saves it in a sheet and sends a reply.">
+          <div style="--w:680;--h:400;--nh:262">
+            <svg class="net w" viewBox="0 0 680 400"><path d="M170 128H506" /></svg>
+            <svg class="net n" viewBox="0 0 350 262"><path d="M96 66H254" /></svg>
+            {[['New form', '--x:32;--s:140;--xn:8;--sn:92'], ['Save it', '--x:270;--s:140;--xn:129;--sn:92'], ['Send a reply', '--x:508;--s:140;--xn:250;--sn:92']].map(([say, place], k) => (
+              <div class="box at" style={`${place};--y:58;--yn:20`}><span><i class="ring" data-in={at2(k)}></i>{k === 0 ? <Icon of="form" /> : <Logo of={k === 1 ? 'sheets' : 'gmail'} />}</span>{say}</div>
+            ))}
+            {people.flatMap((p) => legs.map((leg, k) => <span class="parcel" data-in={`${t(p.on[k] + 0.05)}-${t(p.on[k] + 1.95)}`} style={leg}><b>{p.name}</b></span>))}
+            <ul class="names at" style="--x:32;--y:306;--s:616;--xn:8;--yn:198;--sn:334">{people.map((p) => <li>{p.name}<i class="tick2 pop" data-in={t(p.on[2])}></i></li>)}</ul>
+          </div>
+        </div>
+        <h4>An automation does the same steps every time</h4>
+        <p>For example, a form comes in. The software saves it in a sheet and sends a reply. Nobody has to do it by hand.</p>
+      </div>
+      <div class="half dark">
+        <div class="pic film" data-film={t(round * asks.length)} data-first="2.4" role="img" aria-label="Example: an AI agent gets three questions. For each question it chooses another tool: a calendar, a web search or a sheet. Then it answers.">
+          <div style="--w:680;--h:400;--nh:326">
+            {(['w', 'n'] as const).map((form) => (
+              <svg class={`net ${form}`} viewBox={form === 'w' ? '0 0 680 400' : '0 0 350 326'}>
+                {wires.map((w) => <path d={form === 'w' ? w.d : w.n} />)}
+                {wires.map((w, k) => { const mine = asks.filter((a) => a.tool === k); const d = form === 'w' ? w.d : w.n; return <g class:list={['wire', { end: asks[0].tool === k }]} data-in={mine.map((a) => `${t(a.sent + 0.3)}-${t(a.to)}`).join(' ')} data-back={mine.map((a) => t(a.picks + 0.35)).join(' ')}><path class="w1" pathLength="1" d={d} /><path class="w2" pathLength="1" d={d} /></g>; })}
+              </svg>
+            ))}
+            <div class="ask1 at" style="--x:0;--y:0;--s:440;--xn:0;--yn:0;--sn:350">{asks.map((a, i) => <p class:list={['bub', { end: i === 0 }]} data-in={`${t(a.at + 0.15)}-${t(a.to)}`}><span data-type={t(a.at + 0.35)} data-pace="34">{a.ask}</span></p>)}</div>
+            <div class="mind at" style="--x:30;--y:134;--s:112;--xn:0;--yn:110;--sn:80"><i class="ring" data-in={asks.map((a) => `${t(a.sent)}-${t(a.sent + 0.9)}`).join(' ')}></i>AI</div>
+            {kit.map((name, k) => (
+              <div class="tool at" style={`--x:430;--y:${38 + k * 114};--s:250;--xn:164;--yn:${57 + k * 66};--sn:186`} data-now={asks[0].tool === k ? 'on' : 'off'} data-do={`0:off ${asks.filter((a) => a.tool === k).map((a) => `${t(a.picks)}:on ${t(a.to)}:off`).join(' ')}`}>
+                {k === 0 ? <Icon of="search" /> : <Logo of={k === 1 ? 'sheets' : 'gcal'} />}{name}
+              </div>
+            ))}
+            <div class="ask2 at" style="--x:0;--y:290;--s:420;--xn:0;--yn:266;--sn:350">{asks.map((a, i) => <p class:list={['bub', { end: i === 0 }]} data-in={`${t(a.back)}-${t(a.to)}`}>{a.answer}</p>)}</div>
+          </div>
+        </div>
+        <h4>An AI agent decides what to do</h4>
+        <p>It is an AI that can use tools, such as a web search or a sheet, before it answers. For every question it chooses the right one.</p>
+      </div>
+    </div>
+    <div class="list" data-folds>
       {list.map(([q, a], i) => (
         <div class="fold">
           <h3><button type="button" aria-expanded="true" aria-controls={`q-${i}`}><span class="t">{q}</span><span class="sign"></span></button></h3>
-          <div class="body" id={`q-${i}`}><p class="in">{a}</p></div>
+          <div class="body" id={`q-${i}`}><p class="answer"><Text of={a} /></p></div>
         </div>
       ))}
     </div>
@@ -28,7 +100,73 @@ if (s.refunds) list.push(['Can I get my money back?', s.refunds]);
 </section>
 
 <style>
-  .grid { display: grid; gap: 28px; }
-  .in { max-width: 41em; }
-  @media (min-width: 67.5em) { .grid { grid-template-columns: 392px minmax(0, 1fr); gap: 56px; } }
+  .first { margin-top: 30px; }
+  .mean { display: grid; gap: 16px; margin-top: 24px; }
+  .half { padding: 28px 20px 30px; border-radius: 26px; background: var(--paper); }
+  .half.dark { background: var(--navy); }
+  .half h4 { margin-top: 24px; font-size: clamp(1.4375rem, 1.1rem + 1.1vw, 2.25rem); line-height: 1.1; letter-spacing: -0.026em; font-weight: 740; }
+  .half p { max-width: 34em; color: var(--soft); }
+  .half h4 + p { margin-top: 10px; }
+
+  /* The automation */
+  .half:not(.dark) .net path { stroke: #9fb0c8; stroke-width: 5; }
+  .box { z-index: 3; font-size: 23u; line-height: 1.2; font-weight: 680; text-align: center; }
+  .box > span { position: relative; display: grid; place-items: center; height: 140u; margin-bottom: 15u; border-radius: 34u; background: #fff; box-shadow: 0 0 0 1px #c3cfde, 0 18u 34u -14u rgba(10, 23, 46, 0.45); }
+  .box :global(:is(img, svg)) { width: 68u; height: 68u; object-fit: contain; }
+  .box .ring { box-shadow: 0 0 0 7u var(--gold); }
+  .half .parcel b { background: var(--navy); color: #fff; }
+  .names { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14u; }
+  .names li { display: flex; align-items: center; justify-content: space-between; height: 66u; padding: 0 16u 0 22u; border-radius: 17u; background: #fff; font-size: 23u; font-weight: 640; box-shadow: 0 0 0 1px #d3dce8; }
+  .names .tick2 { width: 32u; height: 32u; }
+
+  /* The agent */
+  .half.dark .net path { stroke-width: 4; }
+  .half.dark .net path:global(.w1) { stroke-width: 6; }
+  .half.dark .net path:global(.w2) { stroke-width: 11; }
+  .ask1, .ask2 { z-index: 2; display: grid; justify-items: start; align-items: start; }
+  .ask1 p, .ask2 p { grid-area: 1 / 1; max-width: 100%; padding: 14u 24u 16u; font-size: 26u; line-height: 1.26; }
+  .ask1 p { border-radius: 26u 26u 26u 7u; background: var(--gold); color: var(--navy); font-weight: 640; }
+  .ask2 p { border-radius: 7u 26u 26u 26u; background: #fff; color: var(--navy); }
+  .mind { z-index: 2; display: grid; place-items: center; height: 112u; border-radius: 30u; background: #fff; color: var(--navy); font-size: 50u; font-weight: 800; letter-spacing: -0.03em; }
+  .mind .ring { box-shadow: 0 0 0 7u var(--gold); }
+  .tool { z-index: 2; display: flex; align-items: center; gap: 17u; height: 76u; padding: 0 20u; border-radius: 21u; background: var(--rise); color: #fff; font-size: 24u; font-weight: 660; white-space: nowrap; }
+  :global(.live) .tool { transition: background-color 240ms ease, color 240ms ease, transform 420ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .tool :global(:is(img, svg)) { flex: none; width: 42u; height: 42u; padding: 6u; border-radius: 12u; background: #fff; color: var(--navy); object-fit: contain; }
+  .tool[data-now='on'] { background: var(--gold); color: var(--navy); transform: scale(1.04); }
+  @container (max-width: 500px) {
+    .half:not(.dark) .net path { stroke-width: 3; }
+    .box { font-size: 16.5u; }
+    .box > span { height: 92u; margin-bottom: 9u; border-radius: 24u; }
+    .box :global(:is(img, svg)) { width: 46u; height: 46u; }
+    .half .parcel { --x0: var(--nx0) !important; --x1: var(--nx1) !important; --x2: var(--nx2) !important; --x3: var(--nx3) !important; --y0: var(--ny0) !important; --y1: var(--ny1) !important; --y2: var(--ny2) !important; --y3: var(--ny3) !important; z-index: 4; }
+    .half .parcel b { padding: 4u 12u 5u; border-radius: 9u; font-size: 17u; }
+    .names { gap: 8u; }
+    .names li { height: 44u; padding: 0 10u 0 14u; border-radius: 13u; font-size: 17u; }
+    .names .tick2 { width: 22u; height: 22u; }
+    .half.dark .net path { stroke-width: 3; }
+    .half.dark .net path:global(.w1) { stroke-width: 4; }
+    .half.dark .net path:global(.w2) { stroke-width: 7; }
+    .ask1 p, .ask2 p { padding: 9u 16u 10u; font-size: 18.5u; border-radius: 19u 19u 19u 5u; }
+    .ask2 p { border-radius: 5u 19u 19u 19u; }
+    .mind { height: 80u; border-radius: 22u; font-size: 36u; }
+    .tool { height: 54u; gap: 11u; padding: 0 11u; border-radius: 16u; font-size: 18u; }
+    .tool :global(:is(img, svg)) { width: 32u; height: 32u; padding: 5u; border-radius: 9u; }
+  }
+
+  .list { margin-top: 44px; }
+  .list h3 { font-size: clamp(1.375rem, 1.1rem + 1vw, 2.125rem); font-weight: 680; }
+  .answer { max-width: 44em; padding-bottom: 26px; color: var(--soft); }
+
+  @media (min-width: 40em) { .half { padding: 36px; border-radius: 34px; } }
+  @media (min-width: 67.5em) {
+    .first { margin-top: 44px; }
+    .mean { grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
+    .half { padding: clamp(36px, 3.6vw, 72px); border-radius: 40px; }
+    .half h4 { margin-top: 36px; }
+    .list { margin-top: clamp(56px, 6vw, 110px); }
+    .list button { padding-block: 27px; }
+    .list .sign { width: 32px; height: 32px; }
+    .list .sign::before, .list .sign::after { left: 3px; top: 14px; width: 26px; height: 3px; }
+    .answer { padding: 0 90px 34px 0; font-size: clamp(1.1875rem, 1.35vw, 1.5rem); line-height: 1.46; }
+  }
 </style>

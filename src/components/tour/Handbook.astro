@@ -1,0 +1,94 @@
+---
+/* Hero, example 2: someone asks, the assistant finds the right line in a long document and answers with its source. */
+import Ghost from './Ghost.astro';
+import Icon from '../pictures/Icon.astro';
+---
+<div class="set" data-wires data-narrow="1100" role="img" aria-label="Example: a chat assistant that knows a staff handbook. Someone asks, How many days off do I get? It finds the line in the handbook and answers, You get 18 days of paid leave a year. Please ask two weeks before. It shows the source: staff handbook, page 4.">
+  <div class="lay far w">
+    <Ghost of="page" at={[-190, 60, 400, 560]} tilt={-7} />
+    <Ghost of="chat" at={[470, 330, 420, 360]} />
+    <Ghost of="page" at={[1210, 170, 400, 460]} tilt={6} />
+  </div>
+  <div class="lay mid">
+    <svg class="net" aria-hidden="true">
+      <g class="wire w" data-from="edge l .5" data-to="page l .43" data-in="0"></g>
+      <g class="wire w" data-from="chat l .46" data-to="ai r .5" data-in="2.2" data-run="5.95 9.3 10.9"></g>
+      <g class="wire w" data-from="ai l .5" data-to="page r .36" data-in="3.2" data-back="5.3 10.4" data-run="9.7"></g>
+      <g class="wire w" data-from="chat r .55" data-to="edge r .5" data-in="13.3"></g>
+      <g class="wire n" data-from="edge l .47" data-to="page l .8" data-in="0"></g>
+      <g class="wire n" data-from="page r .8" data-to="edge r .47" data-in="9.4"></g>
+    </svg>
+    <div class="node at w" style="--x:580;--y:146;--s:170">
+      <span class="b" data-part="ai"><span class="ai-w">AI</span><span class="ring" data-in="2.8-6.2 9.6-11.2"></span><span class="tick" data-in="6.2"></span></span>
+      <span class="t">AI agent</span>
+      <span class="doing swap"><span data-in="2.9-4.9">reads the handbook</span><span class="end" data-in="4.9">found the answer</span></span>
+    </div>
+  </div>
+  <div class="lay near">
+    <div class="paper p3 at w" style="--x:108;--y:18;--s:436"></div>
+    <div class="paper p2 at w" style="--x:92;--y:11;--s:436"></div>
+    <div class="paper page at" data-part="page" style="--x:74;--y:4;--s:438;--xn:32;--yn:6;--sn:326">
+      <p class="name">Staff handbook<span>Page 4</span></p>
+      <p class="big">Time off</p>
+      <p><mark data-in="4.6" data-in-n="3.2">Everyone who works full time gets 18 days of paid leave a year.</mark> Please ask your manager two weeks before the first day.</p>
+      <div class="w">
+        <p class="mid2">If you are ill</p>
+        <p><mark data-in="10-99">Tell your manager before 9&nbsp;am on the first day.</mark> After three days, please bring a note from your doctor.</p>
+        <p class="mid2">Public holidays</p>
+        <p>The office is closed on public holidays. They do not count as leave.</p>
+        <p class="mid2">Working from home</p>
+        <p>You can work from home two days a week. Please tell your team on Friday.</p>
+      </div>
+      <i class="scan" data-in="3.5-4.7" data-in-n="2.2-3.2"></i>
+    </div>
+  </div>
+  <div class="lay front">
+    <div class="win chat at" data-part="chat" style="--x:806;--y:12;--s:544;--xn:14;--yn:154;--sn:362">
+      <div class="head"><span class="face"><Icon of="book" /></span><span><b>Handbook assistant</b><small>Answers from the staff handbook</small></span></div>
+      <div class="talk"><div class="roll" data-do="0:first 8.9:second" data-do-n="0:first">
+        <p class="msg me bub" data-in="1.9" data-in-n="1.5">How many days off do I get?</p>
+        <div class="both">
+          <div class="msg ai bub" data-in="6.5" data-in-n="4.3"><span data-type="6.55" data-type-n="4.35" data-pace="46" data-by="word">You get 18 days of paid leave a year. Please ask two weeks before.</span><span class="src pop" data-in="8.4" data-in-n="6.2"><Icon of="doc" />Staff handbook, page 4</span></div>
+          <span class="msg ai dots" data-in="2.3-6.5" data-in-n="1.9-4.3"><i></i><i></i><i></i></span>
+        </div>
+        <p class="msg me bub w" data-in="9-99">And if I am ill?</p>
+        <div class="both w">
+          <div class="msg ai bub" data-in="11.2-99"><span data-type="11.25" data-pace="46" data-by="word">Tell your manager before 9&nbsp;am on the first day.</span><span class="src pop" data-in="12.4"><Icon of="doc" />Staff handbook, page 4</span></div>
+          <span class="msg ai dots" data-in="9.4-11.2"><i></i><i></i><i></i></span>
+        </div>
+      </div></div>
+      <div class="ask"><span class="swap"><span class="hint end" data-in="1.9-7.9 9" data-in-n="1.5">Ask a question</span><span class="w" data-in="7.9-9"><span data-type="8" data-pace="22">And if I am ill?</span></span><span data-in="0.2-1.9" data-in-n="0.1-1.5"><span data-type="0.3" data-type-n="0.2" data-pace="23">How many days off do I get?</span></span></span><span class="send end" data-in="1.75-7 8.85" data-in-n="1.4"><Icon of="up" /></span></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .paper { height: 640u; padding: 24u 30u; font-size: 18u; line-height: 1.5; }
+  .page { overflow: hidden; }
+  .p2 { transform: rotate(1.6deg); background: #dfe7f1; }
+  .p3 { transform: rotate(3.4deg); background: #c3cfdf; }
+  .name { display: flex; justify-content: space-between; padding-bottom: 11u; border-bottom: 1px solid #d5dde8; font-size: 15.5u; color: #56627a; }
+  .big { margin: 17u 0 6u; font-size: 32u; line-height: 1.15; font-weight: 720; letter-spacing: -0.02em; }
+  .mid2 { margin: 17u 0 3u; font-size: 19u; font-weight: 680; }
+  .scan { position: absolute; left: 0; right: 0; top: 0; height: 90u; border-bottom: 3u solid var(--gold-deep); background: linear-gradient(transparent, rgba(255, 200, 61, 0.32)); }
+  :global(.live .film) .scan.in { animation: scan 1.2s linear both; }
+  @keyframes scan { from { transform: translateY(20u); } to { transform: translateY(470u); } }
+  .talk { display: block; flex: none; height: 330u; padding-top: 22u; overflow: hidden; }
+  .roll { display: flex; flex-direction: column; gap: 14u; transition: transform 560ms var(--inout); }
+  :global(.film:not(.done)) .roll:global([data-now='second']) { transform: translateY(-76u); }
+  :global(.film.cut) .roll { transition: none; }
+  .msg { font-size: 21u; }
+  .src { font-size: 17u; }
+  .ask { font-size: 19u; min-height: 56u; }
+
+  @container stage (max-width: 1099.98px) {
+    .paper { height: 214u; padding: 15u 20u; font-size: 17u; line-height: 1.42; }
+    .big { margin: 9u 0 4u; font-size: 23u; }
+    .talk { height: auto; padding: 13u 14u; }
+    .roll { gap: 10u; }
+    .msg { font-size: 18.5u; padding: 9u 15u; }
+    .head { padding: 10u 16u; }
+    .ask { margin: 0 12u 12u; min-height: 46u; font-size: 17.5u; }
+    @keyframes scan { from { transform: translateY(0); } to { transform: translateY(100u); } }
+  }
+</style>

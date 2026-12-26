@@ -2,19 +2,53 @@
 
 Read `DESIGN.md` before changing how anything looks, moves or sounds. The rules there are strict, and the "No AI slop" list is the most important one.
 
+## The rules
+
 - The website is **one page**, `src/pages/index.astro`. Never add another page. New content becomes a part of this page, or a row that opens. `404.astro` is only the message for a wrong address.
-- Keep the page short: a summary first, and the details open in place. Say each thing once.
-- Astro, plain TypeScript and hand-written CSS. No UI library.
+- It must feel **live**. Every part shows real work that starts by itself, and every part has its own layout and its own idea of movement. Never replace a moving example with a still picture, and never make a part move without a reason.
+- Say each thing once. Everything important is on the page without a click. Plus signs are only for the syllabus and the questions.
+- Astro, plain TypeScript and hand-written CSS. No UI library and no animation library.
 - Facts come only from `src/data/program.ts` and `src/settings.ts`. Never invent a price, date, review, number, partner or badge. If something is unknown, leave it `null`: the page then hides it, and one friendly sentence in "How to join" covers what is missing.
 - Never publish trainer names, trainer scripts, lesson timings or planning notes.
 - Write simple, friendly English in short sentences. The everyday words come first, the technical name second.
-- One accent colour, and it means "next step" or "it worked". Weeks have no colours of their own.
 - The name NeuralVarsity is always `<span class="nv" translate="no">`. The crest is never changed, cropped or put in a box.
-- Put program text on a page with `<Text of={...} />`. It keeps words such as "low-cost" on one line.
-- Example pictures live in `src/components/pictures/` and use the unit `u` (see `src/styles/pictures.css`). Check the wide and the narrow form.
-- Anything that opens uses the same markup as the other rows: `data-folds`, `.fold`, a button in a heading, and `.body` (see `src/scripts/folds.ts`). Rows can lie inside a row, like the days in a week. Do not add a new kind of interaction.
-- Link to a place on the page with its id: `#projects`, `#syllabus`, `#questions`, `#join`, `#project-4`, `#week-2`, `#day-17`. The script opens what the link points to.
+- Put program text on a page with `<Text of={...} />`. It keeps words such as "low-cost" on one line. Inside a flex box, put a `<span>` around it.
+- Link to a place on the page with its id: `#projects`, `#project-4`, `#journey`, `#how`, `#tools`, `#syllabus`, `#week-2`, `#day-17`, `#questions`, `#join`. The script opens what the link points to.
 - After a click, the answer must be on the screen, and nothing else may jump.
-- Everything interactive starts in `src/scripts/site.ts`. Keep it as the only bundled script, so that the site still opens by double-clicking `dist/index.html`. Small shared scripts use `is:inline`.
-- Before you finish: `npm run check`, `npm run build`, `npm test`, and look at the result at 390px and 1440px wide.
-- After a change to the plan or to the top of the page, run `npm run files` to make the PDF and the link picture again. The PDF is the syllabus part of the page with the paper sizes from `scripts/plan.css`.
+
+## Before you finish
+
+1. `npm run check`, `npm run build`, `npm test`.
+2. Look at it at 390, 1440 and 1920px wide, **while it moves**. A still picture does not show an overlap that lasts for a moment. Record a video, or take many pictures one after the other.
+3. Look at the wide and the narrow form of every example you touched. They are designed separately.
+4. After a change to the plan or to the top of the page: `npm run build && npm run files`. It makes the PDF and the link picture again. The PDF is the syllabus part of the page with the paper sizes from `scripts/plan.css`.
+
+## How the examples work
+
+An example is a small film made of HTML. The HTML holds the **finished** picture. `src/scripts/film.ts` only says when each part appears, and `src/styles/pictures.css` says how a part looks before that. Both files explain their attributes at the top (`data-film`, `data-in`, `data-type`, `data-do`, `data-first`, and the `-n` forms for phones).
+
+- Sizes inside an example use the unit `u`: `14u` becomes `calc(14 * var(--u))`, so the whole example grows and shrinks like a photo. `.w` is only in the wide form, `.n` only in the narrow form.
+- Outside the examples, write `px` as it should look on a normal screen. The build turns it into `rem`, and on screens wider than 2000px everything grows. Lines up to 4px stay thin.
+- Wires are drawn by `src/scripts/wires.ts` from `data-from="chat r .4" data-to="agent l"`. They must not run through text.
+- No headings inside an example. It has `role="img"` and an `aria-label` that tells the whole story. When you change a word in the picture, change it there too.
+- All details in an example must agree: names, numbers, times and the order of the rows. Somebody will read them.
+
+## Traps
+
+These cost time before. Please don't step into them again.
+
+- **Three states.** `live` is on `<html>` only when the script runs and the visitor did not ask for less motion. `js` is there whenever the script runs. Every rule that hides something "before it starts" must begin with `.live`. Otherwise it stays hidden for people without JavaScript or with less motion.
+- **Scoped styles.** Inside the `<style>` of a component, write classes that a script sets with `:global()`: `:global(.live)`, `:global(.in)`, `:global(.done)`, `:global(.out)`.
+- **`:global()` at the end makes a rule weaker**, because Astro adds its own attribute only to the other parts. `.net :global(.w1)` loses against a rule that ends in an element. Write `.net path:global(.w1)`.
+- **The class `in` belongs to the films.** Don't use it for anything else.
+- **Old leaves before new arrives.** Put the delay on the thing that arrives. If both change at the same time, two texts lie on each other for a moment. `.swap` does this for texts in one place. Windows and paper are never half transparent for longer than about 90ms, or what is behind them shines through.
+- **What follows the scroll must finish by itself.** A visitor can stop anywhere. Use `itself()` in `scenes.ts`, or `between` in `scroll.ts`.
+- **The wall in the hero has its numbers in two files.** The places and the zoom in `Hero.astro` and in `tour.ts` must be the same.
+- **The calendar and the list of days belong together.** `calendar.ts` marks the day in the list, and `folds.ts` tells the calendar what a visitor opens.
+- **Pictures far from the screen are not drawn** (`content-visibility` in `pictures.css`), so the page starts fast. Nothing may stick out of a picture by more than 200px. A screenshot of the whole page shows empty places for the same reason: scroll through it instead.
+- **Read sizes first, change things afterwards.** A script that reads and writes in turns makes the page stutter.
+- **`translate` and `transform` make a box the anchor** of everything inside it that is placed with `position: absolute`.
+- Only `transform`, `opacity` and drawn lines may move. Never use `transition: all`.
+- Everything that moves or opens starts in `src/scripts/site.ts`. Keep it as the only bundled script, so that the site still opens by double-clicking `dist/index.html`. Small shared scripts use `is:inline`.
+- Rows that open use the same markup everywhere: `data-folds`, `.fold`, a button in a heading, and `.body` (see `src/scripts/folds.ts`).
+- The page on paper has its own rules in `src/styles/print.css`. A new part probably needs a line there.

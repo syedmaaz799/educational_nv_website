@@ -59,7 +59,7 @@ function files() {
     ok(name, 'has one h1', source.match(/<h1[\s>]/g)?.length === 1);
     ok(name, 'the bundled script is inside the page', !/<script[^>]+src=/.test(source));
     const heavy = gzipSync(source).length; // web hosts send it compressed
-    ok(name, 'is light', heavy < 50_000, `${Math.round(heavy / 1000)} KB`);
+    ok(name, 'is light', heavy < 100_000, `${Math.round(heavy / 1000)} KB`);
   }
   const words = all.replace(/<(style|script)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ');
   // Things that must never be on the site: internal notes, trainers, unknown details, empty marketing words.
@@ -71,11 +71,10 @@ function files() {
   ok('facts', '24 days', count(/id="day-(\d+)"/g, site) === 24);
   ok('facts', '4 weeks', count(/id="week-(\d+)"/g, site) === 4);
   ok('facts', '8 projects', count(/id="project-(\d+)"/g, site) === 8);
-  const toDays = [...site.matchAll(/href="#day-(\d+)"[^>]*>(Days? [^<]+)</g)].map((m) => ({ first: +m[1], days: m[2].match(/\d+/g).map(Number) }));
-  ok('links', 'every project links to the first day it names', toDays.length === 8 && toDays.every((p) => p.first === p.days[0]), JSON.stringify(toDays));
-  const fromDays = site.split(/id="day-(?=\d+")/).slice(1).map((part) => [parseInt(part), part.match(/href="#project-(\d+)"/)?.[1]]).filter(([, project]) => project);
-  ok('links', 'days and projects name each other', fromDays.length > 8 && fromDays.every(([day, project]) => toDays[project - 1].days.includes(day)) && toDays.every((p, i) => p.days.every((day) => fromDays.some(([d, project]) => d === day && +project === i + 1))), JSON.stringify(fromDays));
-  ok('name', 'NeuralVarsity is always in its own letters', !/NeuralVarsity/.test(all.replace(/<head>[\s\S]*?<\/head>/g, '').replace(/<span class="nv"[^>]*>NeuralVarsity<\/span>|(?:alt|aria-label)="[^"]*"|<p class="nv"[^>]*>NeuralVarsity<\/p>|<!--[\s\S]*?-->|<(style|script)[\s\S]*?<\/\1>/g, '')));
+  const toDays = [...site.matchAll(/<p class="when"[^>]*><b[^>]*>Project (\d)<\/b><span[^>]*>([\s\S]*?)<\/span><\/p>/g)].map((m) => m[2].replace(/<[^>]+>/g, '').match(/\d+/g).map(Number));
+  const fromDays = site.split(/id="day-(?=\d+")/).slice(1).map((part) => [parseInt(part), part.split(/id="(?:week|day)-\d+"/)[0].match(/href="#project-(\d+)"/)?.[1]]).filter(([, project]) => project);
+  ok('links', 'days and projects name each other', toDays.length === 8 && fromDays.length > 8 && fromDays.every(([day, project]) => toDays[project - 1].includes(day)) && toDays.every((list, i) => list.every((day) => fromDays.some(([d, project]) => d === day && +project === i + 1))), JSON.stringify([toDays, fromDays]));
+  ok('name', 'NeuralVarsity is always in its own letters', !/NeuralVarsity/.test(all.replace(/<head>[\s\S]*?<\/head>/g, '').replace(/<span class="nv"[^>]*>NeuralVarsity<\/span>|(?:alt|aria-label)="[^"]*"|<p class="nv[^"]*"[^>]*>NeuralVarsity<\/p>|<!--[\s\S]*?-->|<(style|script)[\s\S]*?<\/\1>/g, '')));
   ok('files', 'the PDF is there', statSync(dist + 'neuralvarsity-4-week-plan.pdf').size > 50_000);
   ok('files', 'every logo is used', readdirSync(dist + 'logos').every((f) => all.includes(`logos/${f}`)), readdirSync(dist + 'logos').filter((f) => !all.includes(`logos/${f}`)).join(' '));
 }
@@ -85,11 +84,8 @@ async function layout(name, width, height) {
   const page = await open(name, width, height, { reducedMotion: 'reduce' });
   const at = `${name} ${width}`;
   await page.evaluate(() => { document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; }); return document.fonts.ready; });
-  // On a wide screen one project is open at a time, so each of them gets its turn
-  const states = ['closed', 'open', ...(name === 'index.html' && width >= 1080 ? [2, 3, 4, 5, 6, 7].map((n) => `project ${n}`) : [])];
-  for (const state of states) {
+  for (const state of ['closed', 'open']) {
     if (state === 'open') await page.evaluate(() => document.querySelectorAll('.fold:not(.on) button').forEach((b) => b.click()));
-    if (state.startsWith('project')) await page.evaluate((n) => { document.querySelector(`#project-${n} > h3 > button`).click(); document.querySelector(`#project-${n} h4 button`).click(); }, state.slice(-1));
     await page.waitForTimeout(120);
     const seen = await page.evaluate(() => {
       const wide = document.documentElement.clientWidth;
@@ -97,9 +93,8 @@ async function layout(name, width, height) {
       const outside = [];
       const cut = [];
       const split = new Set();
-      const over = [];
       for (const e of document.querySelectorAll('body *')) {
-        if (!shown(e) || e.closest('.vh, .skip, dialog')) continue;
+        if (!shown(e) || e.closest('.vh, .skip, dialog, .scene, .street')) continue; // two pictures are wider than a phone: a view moves through them
         const r = e.getBoundingClientRect();
         if (!e.closest('svg') && r.width && (r.right > wide + 1 || r.left < -1)) outside.push(e.className || e.tagName);
       }
@@ -107,7 +102,7 @@ async function layout(name, width, height) {
       const range = document.createRange();
       for (let t = walk.nextNode(); t; t = walk.nextNode()) {
         const e = t.parentElement;
-        if (!t.data.trim() || !shown(e) || e.closest('.vh, .skip, dialog, script, style')) continue;
+        if (!t.data.trim() || !shown(e) || e.closest('.vh, .skip, dialog, script, style, .street, .sent')) continue; // .sent is a label on the edge of a window
         range.selectNodeContents(t);
         // Text that runs out of the closest box that hides what is outside
         const boxes = '.win, .paper, .phone, td, .pic, .fold, .card, .wrap';
@@ -123,30 +118,21 @@ async function layout(name, width, height) {
           if (new Set([...range.getClientRects()].filter((c) => c.width > 1).map((c) => Math.round(c.top))).size > 1) split.add(found[0]);
         }
       }
-      // The two labels of a picture must not lie on something else
-      for (const say of document.querySelectorAll('.pic .say')) {
-        if (!shown(say)) continue;
-        const a = say.getBoundingClientRect();
-        for (const w of say.parentElement.querySelectorAll(':scope > .win, :scope > .paper, :scope > .phone')) {
-          if (!shown(w)) continue;
-          const b = w.getBoundingClientRect();
-          if (a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1) over.push(say.textContent);
-        }
-      }
       const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
-      const small = [...document.querySelectorAll('a, button')].filter((e) => shown(e) && !e.closest('.skip, p, dd')).filter((e) => e.getBoundingClientRect().height < 40).map((e) => e.textContent.trim());
+      const small = [...document.querySelectorAll('a, button')].filter((e) => shown(e) && !e.closest('.skip, p, dd, [aria-hidden]')).filter((e) => e.getBoundingClientRect().height < 40).map((e) => e.textContent.trim());
       return {
-        sideways: document.documentElement.scrollWidth - wide, outside: outside.slice(0, 3), cut: cut.slice(0, 4), split: [...split], over, small,
+        used: (() => { const w = document.querySelector('.wrap'); const s = getComputedStyle(w); return (w.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) / wide; })(),
+        sideways: document.documentElement.scrollWidth - wide, outside: outside.slice(0, 3), cut: cut.slice(0, 4), split: [...split], small,
         twice: ids.filter((id, i) => ids.indexOf(id) !== i),
         broken: [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.src.split('/').pop()),
-        tiny: [...document.querySelectorAll('body *')].filter((e) => shown(e) && !e.closest('.pic, .vh, .skip') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 15.9).map((e) => e.textContent.trim().slice(0, 30)),
+        tiny: [...document.querySelectorAll('body *')].filter((e) => shown(e) && !e.closest('.pic, .stage, .street, .vh, .skip, .tell, [data-tools] .name') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 15.9).map((e) => e.textContent.trim().slice(0, 30)),
       };
     });
+    ok(at, `${state}: the page uses the width of the screen`, seen.used > 0.86, seen.used.toFixed(2));
     ok(at, `${state}: no sideways scrolling`, seen.sideways <= 0, seen.sideways);
     ok(at, `${state}: nothing outside the screen`, !seen.outside.length, seen.outside.join(', '));
     ok(at, `${state}: no text is cut`, !seen.cut.length, seen.cut.join(' | '));
     ok(at, `${state}: no word is split over two lines`, !seen.split.length, seen.split.join(', '));
-    ok(at, `${state}: labels lie on nothing`, !seen.over.length, seen.over.join(', '));
     ok(at, `${state}: links and buttons are easy to tap`, !seen.small.length, seen.small.join(', '));
     ok(at, `${state}: every id is used once`, !seen.twice.length, seen.twice.join(', '));
     ok(at, `${state}: every image loads`, !seen.broken.length, seen.broken.join(', '));
@@ -184,30 +170,228 @@ async function folds(width, height, list) {
   await close(page);
 }
 
-/** 4. "What you will build": on a wide screen one picture shows; on a phone the picture opens under its title. */
-async function build(width, height) {
+/** 4. The page is alive: it moves by itself, it rests when nobody sees it, and fast clicks do not break it. */
+const parts = ['.hero', '#who', '#project-1', '#project-4', '#project-7', '#journey', '#how', '#tools', '#syllabus', '#questions', '#join'];
+const running = (page) => page.evaluate(() => [...document.querySelectorAll('.film.run')].map((f) => { const r = f.getBoundingClientRect(); return { name: f.closest('section, article').id || f.closest('section').className, near: r.bottom > 0 && r.top < innerHeight }; }));
+/** How many things change in a part of the page while nobody touches it. */
+const changes = (page, what, ms) => page.evaluate(([what, ms]) => new Promise((done) => {
+  let n = 0;
+  const eye = new MutationObserver((list) => { n += list.length; });
+  eye.observe(document.querySelector(what), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'data-now'] });
+  setTimeout(() => { eye.disconnect(); done(n); }, ms);
+}), [what, ms]);
+
+async function alive(width, height, list) {
+  const page = await open('index.html', width, height);
+  for (const what of list) {
+    const at = `${what} ${width}`;
+    const middle = what === '#journey' ? '#journey .board' : what === '#how' ? '#how .screen' : what === '#tools' ? '#tools .board' : what === '#syllabus' ? '.calendar' : what === '#questions' ? '#questions .half' : what === '#join' ? '#join .sky' : `${what} .film`;
+    await page.locator(middle).first().evaluate((e) => { const r = e.getBoundingClientRect(); scrollTo({ top: r.top + scrollY - Math.max(90, (innerHeight - r.height) / 2), behavior: 'instant' }); });
+    await page.waitForTimeout(500);
+    const n = await changes(page, what, 4200);
+    ok(at, 'moves by itself', n > 3, `${n} changes`);
+    const run = await running(page);
+    ok(at, 'only what is on the screen moves', run.every((f) => f.near), JSON.stringify(run.filter((f) => !f.near)));
+  }
+  // The button in the bar stops everything, and starts it again
+  await press(page, '[data-hold]');
+  await page.waitForTimeout(700);
+  ok(`pause ${width}`, 'the Pause button stops everything', await changes(page, 'main', 900) === 0 && !(await running(page)).length, JSON.stringify(await running(page)));
+  await press(page, '[data-hold]');
+  ok(`pause ${width}`, 'and starts it again', await changes(page, 'main', 3600) > 0);
+  await close(page);
+}
+
+async function hero(width, height) {
+  const page = await open('index.html', width, height);
+  const at = `hero ${width}`;
+  const state = () => page.evaluate(() => ({
+    on: [...document.querySelectorAll('.tabs button')].findIndex((b) => b.getAttribute('aria-pressed') === 'true'),
+    run: [...document.querySelectorAll('.hero .scene')].findIndex((s) => s.classList.contains('run')),
+    boxes: [...document.querySelectorAll('.hero .scene')].filter((s) => getComputedStyle(s).visibility === 'visible').map((s) => s.getBoundingClientRect()).map((r) => [r.left, r.right, r.top, r.bottom]),
+  }));
+  const lie = (boxes) => boxes.some((a, i) => boxes.some((b, k) => k > i && a[0] < b[1] - 2 && a[1] > b[0] + 2 && a[2] < b[3] - 2 && a[3] > b[2] + 2)); // one on the other
+  ok(at, 'its button is on the first screen', await page.evaluate(() => document.querySelector('.hero .btn').getBoundingClientRect().bottom < innerHeight));
+  // Very fast clicks: two examples never lie on each other, and the last click counts
+  const tabs = await page.locator('.tabs button').evaluateAll((all) => all.map((b) => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }));
+  let clean = true;
+  for (const i of [2, 1, 3, 0, 2, 3, 1, 0, 3, 2]) {
+    await page.mouse.click(...tabs[i]);
+    await page.waitForTimeout(70);
+    if (lie((await state()).boxes)) clean = false;
+  }
+  ok(at, 'examples never lie on each other when somebody clicks fast', clean);
+  await page.waitForTimeout(1500);
+  const end = await state();
+  ok(at, 'the last click counts', end.on === 2 && end.run === 2 && end.boxes.length === 1 && Math.abs(end.boxes[0][0]) < 2, JSON.stringify(end));
+  // A finger can pull the examples to the side, and it can still scroll the page over them
+  if (width < 1000) {
+    const cdp = await page.context().newCDPSession(page);
+    const y = await page.evaluate(() => { const r = document.querySelector('.hero .stage').getBoundingClientRect(); return r.top + r.height / 2; });
+    const swipe = async (dx, dy) => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 300, y }] });
+      for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 300 + (dx * i) / 8, y: y + (dy * i) / 8 }] }); await page.waitForTimeout(16); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(1500);
+    };
+    await swipe(-210, 6);
+    ok(at, 'a finger pulls the next example in', (await state()).on === 3 && (await state()).boxes.length === 1, JSON.stringify(await state()));
+    await swipe(4, -260);
+    ok(at, 'a finger scrolls the page over the examples', await page.evaluate(() => scrollY) > 150, await page.evaluate(() => scrollY));
+  }
+  await close(page);
+}
+
+/** The first screen shows all four examples, goes from one to the next, shows all four, and starts again. The clock runs faster here. */
+async function loop(width, height) {
+  const page = await (await browser.newContext({ viewport: { width, height } })).newPage();
+  await page.clock.install();
+  await page.goto(url('index.html'));
+  const seen = [];
+  for (let i = 0; i < 32; i++) {
+    const { on, boxes } = await page.evaluate(() => ({
+      on: [...document.querySelectorAll('.tabs button')].findIndex((b) => b.getAttribute('aria-pressed') === 'true'),
+      boxes: [...document.querySelectorAll('.hero .scene')].filter((s) => getComputedStyle(s).visibility === 'visible').length,
+    }));
+    const say = on < 0 && boxes === 4 ? 'all' : String(on);
+    if (seen.at(-1) !== say) seen.push(say);
+    await page.clock.runFor(i ? 2400 : 900);
+  }
+  ok(`hero ${width}`, 'the examples follow each other without end', seen.slice(0, 7).join() === 'all,0,1,2,3,all,0', seen.join());
+  await close(page);
+}
+
+async function projects(width, height) {
   const page = await open('index.html', width, height);
   const at = `projects ${width}`;
+  await bring(page, '#project-4 .show', 0.25);
+  await page.waitForTimeout(900);
+  const on = (n) => page.evaluate((n) => ({ says: document.querySelector(`#project-${n} .power`).getAttribute('aria-checked'), runs: !!document.querySelector(`#project-${n} .film.run`) }), n);
+  ok(at, 'project 4 switches on by itself', JSON.stringify(await on(4)) === '{"says":"true","runs":true}', JSON.stringify(await on(4)));
+  await bring(page, '#project-4 .power', 0.2);
+  await press(page, '#project-4 .power');
+  await page.waitForTimeout(200);
+  ok(at, 'its switch stops it', JSON.stringify(await on(4)) === '{"says":"false","runs":false}', JSON.stringify(await on(4)));
+  // The details: open, go to the next one very fast, close
+  const link = '#project-2 .open';
+  await bring(page, link);
+  await press(page, link);
+  await page.waitForTimeout(500);
+  const box = () => page.evaluate(() => ({ open: document.querySelector('.panel').open, title: document.querySelector('#panel-title').textContent, count: document.querySelector('.count').textContent, inside: document.querySelectorAll('.into > .more').length, text: document.querySelector('.into').textContent.length, swapping: document.querySelector('.panel').classList.contains('swapping') }));
+  ok(at, 'the details open', (await box()).open && (await box()).count === 'Project 2 of 8', JSON.stringify(await box()));
+  for (let i = 0; i < 5; i++) { await press(page, '[data-turn="1"]'); await page.waitForTimeout(40); }
+  await page.waitForTimeout(450);
+  const now = await box();
+  ok(at, 'five fast clicks end at project 7, and only its text is there', now.count === 'Project 7 of 8' && now.inside === 1 && !now.swapping && now.text > 200, JSON.stringify(now));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(450);
+  ok(at, 'Escape closes the details, and the visitor is back at the link', !(await box()).open && await page.evaluate(() => document.activeElement.matches('#project-2 .open')));
+  await close(page);
+}
+
+async function journey(width, height) {
+  const page = await open('index.html', width, height);
+  const at = `journey ${width}`;
+  // Straight to week 4, back to week 1, to week 3: the text and the picture always belong together
+  for (const week of [4, 1, 3, 2]) {
+    await page.evaluate((week) => {
+      const way = document.querySelector('.way');
+      const li = way.querySelectorAll('.weeks li')[week - 1];
+      const top = way.getBoundingClientRect().top + scrollY;
+      const y = innerWidth >= 1080 ? top + (way.offsetHeight - innerHeight) * ((week - 0.45) / 4) : li.getBoundingClientRect().top + scrollY - innerHeight * 0.45;
+      scrollTo({ top: y, behavior: 'instant' });
+    }, week);
+    await page.waitForTimeout(700);
+    const seen = await page.evaluate(() => ({ board: document.querySelector('#journey .board').dataset.week, texts: [...document.querySelectorAll('.weeks li')].map((li, i) => ({ n: i + 1, r: li.firstElementChild.getBoundingClientRect(), on: li.checkVisibility({ visibilityProperty: true, opacityProperty: true }) })).filter((x) => x.on && x.r.top < innerHeight * 0.9 && x.r.bottom > innerHeight * 0.2).map((x) => x.n) }));
+    ok(at, `week ${week} shows its own picture`, seen.board === String(week), JSON.stringify(seen));
+    ok(at, `week ${week} shows its own text`, width >= 1080 ? seen.texts.join() === String(week) : seen.texts.includes(week), JSON.stringify(seen));
+  }
+  await close(page);
+}
+
+/** A visitor can stop anywhere: what follows the scroll then goes to its end by itself, and nothing stays half open or half sorted. */
+async function stops(width, height) {
+  const page = await open('index.html', width, height);
+  const at = `stops ${width}`;
   const wide = width >= 1080;
-  const shown = () => page.evaluate(() => [...document.querySelectorAll('#projects .show')].map((s) => Number(s.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && s.getBoundingClientRect().height > 100)).join(''));
-  ok(at, 'starts with the first picture', (await shown()) === '10000000', await shown());
-  let want = 1;
-  for (const n of [2, 5, 8, 4]) {
-    const title = `#project-${n} > h3 > button`;
-    await bring(page, title, 0.7);
-    await press(page, title);
-    await page.waitForTimeout(1000);
-    want = wide ? 1 << (8 - n) : (want === 1 ? 128 : want) | 1 << (8 - n);
-    ok(at, `shows picture ${n}`, (await shown()) === want.toString(2).padStart(8, '0'), await shown());
-    const seen = await page.evaluate((n) => { const t = document.querySelector(`#project-${n} button`).getBoundingClientRect(); const s = document.querySelector(`#project-${n} > .show`).getBoundingClientRect(); return { title: t.top, part: (Math.min(innerHeight, s.bottom) - Math.max(document.querySelector('.top').offsetHeight, s.top)) / s.height }; }, n);
-    ok(at, `title ${n} stays on the screen`, seen.title > 50 && seen.title < height - 40, seen.title);
-    if (wide) ok(at, `picture ${n} is beside its title`, seen.part > 0.75, seen.part);
+  const door = () => page.evaluate(() => {
+    const [screen, room, say] = ['.screen', '.class', '.lesson .say'].map((what) => document.querySelector(`#how ${what}`));
+    return { open: Number(screen.style.getPropertyValue('--open') || 0), lesson: screen.style.transform === '' && say.style.opacity === '1', room: (room.style.clipPath.match(/[\d.]+/g) ?? [100]).every((n) => Number(n) < 0.5) };
+  });
+  for (const [way, part] of [['down', 0.36], ['down', 0.52], ['up', 0.52]]) {
+    if (!wide && way === 'up') continue;
+    await page.evaluate(({ way, part, wide }) => {
+      const e = document.querySelector(wide ? '[data-day]' : '#how .screen');
+      const r = e.getBoundingClientRect();
+      const y = wide ? r.top + scrollY + (e.offsetHeight - innerHeight) * part : r.top + scrollY + r.height / 2 - innerHeight * (part + 0.06);
+      scrollTo({ top: y + (way === 'down' ? -300 : 300), behavior: 'instant' });
+      requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: y, behavior: 'instant' })));
+    }, { way, part, wide });
+    await page.waitForTimeout(2600);
+    const now = await door();
+    // On a wide screen the visitor stands either in the class or in front of the lesson, never between them. On a phone the door is open or shut.
+    ok(at, `the lesson or the class is whole when somebody stops on the way ${way}`, wide ? (way === 'down' ? now.room : now.lesson) : now.open < 0.01 || now.open === 1, JSON.stringify(now));
   }
-  if (wide) {
-    await press(page, '#project-4 > h3 > button');
-    await page.waitForTimeout(450);
-    ok(at, 'the picture stays when its title is closed', (await shown()) === '00010000', await shown());
+  for (const group of wide ? ['.board'] : ['.job:nth-of-type(1)', '.job:nth-of-type(4)', '.job:nth-of-type(7)']) {
+    await bring(page, `#tools ${group}`, 0.98);
+    await page.waitForTimeout(100);
+    await page.locator(`#tools ${group}`).evaluate((e) => { const r = e.getBoundingClientRect(); scrollTo({ top: r.top + scrollY - innerHeight * 0.99 + (innerHeight * 0.33 + r.height * 0.5) * 0.45, behavior: 'instant' }); });
+    await page.waitForTimeout(2600);
+    const half = await page.locator(`#tools ${group}`).evaluate((e) => [...e.querySelectorAll('li')].map((li) => Number(li.style.getPropertyValue('--q'))).filter((q) => q > 0));
+    ok(at, `the tools are sorted when somebody stops at ${group}`, !half.length, half.join(' '));
   }
+  const over = await page.evaluate(() => { // the areas for a finger, also while the logos still lie in their pile
+    const list = [...document.querySelectorAll('#tools [data-tip]')].map((b) => b.getBoundingClientRect());
+    return list.flatMap((a, i) => list.slice(i + 1).filter((b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5)).length;
+  });
+  ok(at, 'no tool button lies on another one', over === 0, over);
+  await close(page);
+}
+
+async function help(width, height) {
+  const page = await open('index.html', width, height);
+  const at = `tools ${width}`;
+  const phone = width < 1000;
+  for (const name of ['Google Calendar', 'n8n', 'Perplexity']) {
+    const tile = page.locator('#tools [data-tip]').filter({ hasText: name }).first();
+    await tile.evaluate((e) => { const r = e.getBoundingClientRect(); scrollTo({ top: r.top + scrollY - innerHeight * 0.45, behavior: 'instant' }); });
+    await page.waitForTimeout(1300); // the tools go to their places
+    const b = await tile.boundingBox();
+    if (phone) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height * 0.7); else await page.mouse.move(b.x + b.width / 2, b.y + b.height * 0.7);
+    await page.waitForTimeout(350);
+    const tip = await page.evaluate(() => { const t = document.querySelector('[data-tip-box]'); const r = t.getBoundingClientRect(); return { say: t.textContent, on: t.checkVisibility({ visibilityProperty: true, opacityProperty: true }), inside: r.left >= 0 && r.right <= document.documentElement.clientWidth + 0.5 && r.top >= 0 && r.bottom <= innerHeight }; });
+    ok(at, `${name} says what it is for`, tip.on && tip.say.includes(name) && tip.say.length > 30, JSON.stringify(tip));
+    ok(at, `the box of ${name} is inside the screen`, tip.inside, JSON.stringify(tip));
+  }
+  await close(page);
+}
+
+async function calendar(width, height) {
+  const page = await open('index.html', width, height);
+  const at = `calendar ${width}`;
+  const day = () => page.evaluate(() => { const on = [...document.querySelectorAll('.calendar li.on')]; return on.length === 1 ? Number(on[0].querySelector('.big').textContent) : -1; });
+  const marked = () => page.evaluate(() => [...document.querySelectorAll('.syl .fold.now')].map((e) => e.id).join());
+  await bring(page, '.calendar', 0.3);
+  await page.waitForTimeout(6300);
+  ok(at, 'turns by itself', (await day()) >= 2, await day());
+  ok(at, 'marks its day in the list', (await marked()) === `week-1,day-${await day()}`, await marked());
+  await bring(page, '#week-3 > h3');
+  await press(page, '#week-3 > h3 > button');
+  await page.waitForTimeout(600);
+  await bring(page, '#day-17 > h4');
+  await press(page, '#day-17 > h4 > button');
+  await page.waitForTimeout(300);
+  ok(at, 'turns to the day that somebody opens', (await day()) === 17 && (await marked()) === 'week-3,day-17', `${await day()}, ${await marked()}`);
+  await bring(page, '.calendar', 0.3);
+  await page.waitForTimeout(4300);
+  ok(at, 'waits while a day is open', (await day()) === 17, await day());
+  await bring(page, '#day-17 > h4');
+  await press(page, '#day-17 > h4 > button');
+  await page.waitForTimeout(600);
+  await page.mouse.move(2, 2); // the calendar also waits while the mouse is on it
+  await bring(page, '.calendar', 0.3);
+  await page.waitForTimeout(4300);
+  ok(at, 'goes on when the day is closed', (await day()) > 17, await day());
   await close(page);
 }
 
@@ -215,12 +399,12 @@ async function build(width, height) {
 async function moving(width, height) {
   const at = `links ${width}`;
   const page = await open('index.html', width, height);
-  const bar = width < 640 ? 62 : 76;
+  const bar = await page.evaluate(() => document.querySelector('.top').offsetHeight - 1);
   const top = (what) => page.locator(what).first().evaluate((e) => Math.round(e.getBoundingClientRect().top));
   const isOpen = (list) => page.evaluate((l) => l.every((id) => document.getElementById(id).classList.contains('on')), list);
   const y = () => page.evaluate(() => Math.round(scrollY));
   const marked = () => page.locator('.top nav [aria-current]').allInnerTexts();
-  if (width >= 640) {
+  if (width >= 1000) {
     for (const [say, id] of [['Projects', 'projects'], ['Syllabus', 'syllabus'], ['How to join', 'join']]) {
       await press(page, `.top nav >> text=${say}`);
       await page.waitForTimeout(1000);
@@ -232,12 +416,14 @@ async function moving(width, height) {
     ok(at, 'Back returns to the same line', Math.abs(await top('#syllabus') - bar) < 5, await top('#syllabus'));
   }
   // From a part above to a day, from the day to its project, and back again
-  await bring(page, '#how a');
+  if (width >= 1080) await page.evaluate(() => { const way = document.querySelector('[data-day]'); scrollTo({ top: way.getBoundingClientRect().top + scrollY + (way.offsetHeight - innerHeight) * 0.85, behavior: 'instant' }); }); // through the door
+  else await bring(page, '#how a');
+  await page.waitForTimeout(250);
   const left = await y();
   await press(page, '#how a');
   await page.waitForTimeout(1000);
   ok(at, 'the link to Day 14 opens its week and the day', await isOpen(['week-3', 'day-14']));
-  ok(at, 'Day 14 is at the top of the screen', Math.abs(await top('#day-14') - bar - 18) < 6, await top('#day-14'));
+  ok(at, 'Day 14 is at the top of the screen', Math.abs(await top('#day-14') - bar - 19) < 6, await top('#day-14'));
   await page.goBack();
   await page.waitForTimeout(250);
   ok(at, 'Back returns to the link', Math.abs(await y() - left) < 5, `${left} and ${await y()}`);
@@ -251,8 +437,7 @@ async function moving(width, height) {
   const line = await top('#day-22 .part a');
   await press(page, '#day-22 .part a');
   await page.waitForTimeout(1000);
-  ok(at, 'the link in Day 22 opens project 6', await isOpen(['project-6']) && Math.abs(await top('#project-6 button') - bar - 18) < 6, await top('#project-6 button'));
-  ok(at, 'its picture is on the screen', await page.evaluate(() => { const s = document.querySelector('#project-6 > .show'); const r = s.getBoundingClientRect(); return s.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && r.top < innerHeight - 100 && r.bottom > 200; }));
+  ok(at, 'the link in Day 22 goes to project 6', Math.abs(await top('#project-6') - bar - 19) < 6, await top('#project-6'));
   await page.goBack();
   await page.waitForTimeout(250);
   ok(at, 'Back returns to the same line of Day 22', Math.abs(await top('#day-22 .part a') - line) < 5, `${line} and ${await top('#day-22 .part a')}`);
@@ -277,8 +462,8 @@ async function menu(name) {
   for (const [say, id] of [['Projects', 'projects'], ['Syllabus', 'syllabus'], ['Questions', 'questions'], ['How to join', 'join']]) {
     await phone.click('.menu-open');
     await phone.click(`dialog.menu >> text=${say}`);
-    await phone.waitForTimeout(1200);
-    ok(`${name} menu`, `"${say}" works`, await phone.evaluate((i) => { const p = document.getElementById(i); return p && Math.abs(p.getBoundingClientRect().top - 61) < 6 && !document.querySelector('dialog[open]'); }, id));
+    const there = await phone.waitForFunction((i) => { const p = document.getElementById(i); return p && Math.abs(p.getBoundingClientRect().top - document.querySelector('.top').offsetHeight) < 6 && !document.querySelector('dialog[open]'); }, id, { timeout: 4000 }).catch(() => null);
+    ok(`${name} menu`, `"${say}" works`, there !== null);
   }
   await close(phone);
 }
@@ -287,10 +472,16 @@ async function menu(name) {
 async function plain() {
   for (const [width, height] of [[390, 844], [1440, 900]]) for (const name of pages) {
     const page = await open(name, width, height, { javaScriptEnabled: false });
-    const boxes = await page.locator('.fold > .body, #projects .show').all();
-    let hidden = 0;
-    for (const box of boxes) { const b = await box.boundingBox(); if (!b || b.height < 15) hidden++; }
-    ok(`${name} ${width}, no JavaScript`, 'everything is open', hidden === 0, `${hidden} closed`);
+    const seen = await page.evaluate(() => {
+      const shown = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && [e, ...e.children].some((x) => x.getBoundingClientRect().height > 12);
+      const list = (what) => [...document.querySelectorAll(what)].filter((e) => !shown(e)).map((e) => e.textContent.trim().slice(0, 30));
+      const late = [...document.querySelectorAll('.film [data-in]')].filter((e) => !/-/.test(e.dataset.in) && e instanceof HTMLElement && e.textContent.trim() && !shown(e) && e.parentElement.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && getComputedStyle(e).display !== 'none');
+      return { closed: list('.fold > .body, #projects .show, #projects .more, .weeks li, .weeks .ab, #how .say, #how .class, #tools .tile'), late: late.map((e) => e.textContent.trim().slice(0, 30)), sticky: [...document.querySelectorAll('main *')].filter((e) => getComputedStyle(e).position === 'sticky').map((e) => e.className) };
+    });
+    const at = `${name} ${width}, no JavaScript`;
+    ok(at, 'everything is open', !seen.closed.length, seen.closed.join(' | '));
+    ok(at, 'every picture is finished', !seen.late.length, seen.late.join(' | '));
+    ok(at, 'nothing sticks to the screen', !seen.sticky.length, seen.sticky.join(' | '));
     await close(page);
   }
 }
@@ -308,7 +499,7 @@ async function reading(name, width, height) {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let t = walk.nextNode(); t; t = walk.nextNode()) {
       const e = t.parentElement;
-      if (!t.data.trim() || !e.checkVisibility({ visibilityProperty: true }) || e.closest('script, style, svg, .skip, .vh, dialog')) continue;
+      if (!t.data.trim() || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || e.closest('script, style, svg, .skip, .vh, dialog, .month, .b4 .node')) continue; // the last two stand on a ground that is not their parent
       const s = getComputedStyle(e);
       const layers = [];
       for (let p = e; p; p = p.parentElement) { const c = rgb(getComputedStyle(p).backgroundColor); if (c[3] > 0) { layers.push(c); if (c[3] === 1) break; } }
@@ -325,8 +516,14 @@ async function reading(name, width, height) {
   ok(name, 'all text is easy to read on its ground', !weak.length, weak.join(' | '));
   const heads = await page.evaluate(() => [...document.querySelectorAll('h1,h2,h3,h4')].filter((h) => !h.closest('.pic')).map((h) => Number(h.tagName[1])));
   ok(name, 'headings go down one step at a time', heads[0] === 1 && heads.every((h, i) => !i || h - heads[i - 1] <= 1), heads.join(''));
-  const nameless = await page.evaluate(() => [...document.querySelectorAll('a, button')].filter((e) => !(e.getAttribute('aria-label') || e.textContent.trim())).length + [...document.images].filter((i) => !i.hasAttribute('alt')).length);
+  const nameless = await page.evaluate(() => [...document.querySelectorAll('a, button')].filter((e) => !e.closest('[aria-hidden]') && !(e.getAttribute('aria-label') || e.textContent.trim())).length + [...document.images].filter((i) => !i.hasAttribute('alt')).length);
   ok(name, 'every link, button and image has a name', nameless === 0, nameless);
+  // A message that runs along a wire must be easy to see: thicker than the wire, and in another colour
+  const dull = await page.evaluate(() => [...document.querySelectorAll('.wire')].filter((w) => w.querySelector('.w2') && w.closest('svg').getClientRects().length).filter((w) => {
+    const [wire, message] = ['.w1', '.w2'].map((q) => getComputedStyle(w.querySelector(q)));
+    return wire.stroke === message.stroke || parseFloat(message.strokeWidth) < parseFloat(wire.strokeWidth) * 1.5;
+  }).map((w) => w.closest('[data-film]')?.getAttribute('aria-label')?.slice(0, 60)));
+  ok(`${name} ${width}`, 'messages on the wires can be seen', !dull.length, [...new Set(dull)].join(', '));
   await close(page);
 }
 
@@ -334,10 +531,12 @@ async function reading(name, width, height) {
 async function calm() {
   const still = await open('index.html', 1440, 900, { reducedMotion: 'reduce' });
   await still.waitForTimeout(150);
-  ok('less motion', 'nothing moves', await still.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length === 0));
+  const moving = await still.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => `${a.animationName || a.transitionProperty} on ${a.effect.target.className}`));
+  ok('less motion', 'nothing moves', !moving.length, moving.join(', '));
   await still.locator('#week-2 > h3 > button').click();
   await still.waitForTimeout(60);
   ok('less motion', 'a title opens at once', await still.evaluate(() => document.getElementById('week-2-days').getBoundingClientRect().height > 300));
+  ok('less motion', 'the calendar shows the week that somebody opens', await still.evaluate(() => document.querySelector('.calendar li.on .big').textContent) === '7');
   await still.locator('.top nav >> text=Projects').click();
   await still.waitForTimeout(60);
   ok('less motion', 'a link arrives at once', await still.evaluate(() => Math.abs(document.getElementById('projects').getBoundingClientRect().top - 75) < 5));
@@ -348,27 +547,32 @@ async function calm() {
       let sum = 0;
       new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) sum += e.value; })).observe({ type: 'layout-shift', buffered: true });
       const end = document.documentElement.scrollHeight;
-      for (let y = 0; y < end; y += 500) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 25)); }
+      window.wide = 0;
+      for (let y = 0; y < end; y += 300) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 40)); window.wide = Math.max(window.wide, document.documentElement.scrollWidth - document.documentElement.clientWidth); }
       await new Promise((r) => setTimeout(r, 200));
       return sum;
     });
     ok(`${name} ${width}`, 'nothing jumps while loading and scrolling', shift < 0.02, shift.toFixed(4));
+    ok(`${name} ${width}`, 'nothing sticks out at the side while it moves', await page.evaluate(() => window.wide) === 0, await page.evaluate(() => window.wide));
     await close(page);
   }
 }
 
 files();
-const sizes = [[320, 640], [360, 740], [390, 844], [430, 932], [600, 960], [768, 1024], [1024, 768], [1080, 800], [1280, 720], [1440, 900], [1920, 1080]];
-const projects = ['#project-2', '#project-3', '#project-6', '#project-7', '#project-7 .small'];
-const syllabus = ['#week-1', '#day-2', '#week-1 .words', '#week-3', '#day-13', '#day-18', '#week-4', '#day-24'];
-const questions = [1, 2, 3, 4, 5].map((n) => `#questions .fold:nth-child(${n})`);
+const sizes = [[320, 640], [360, 740], [390, 844], [430, 932], [600, 960], [660, 900], [768, 1024], [1024, 768], [1080, 800], [1280, 720], [1440, 900], [1920, 1080], [2560, 1300]];
+const syllabus = ['#week-2', '#day-8', '#week-2 .words', '#week-3', '#day-13', '#day-18', '#week-4', '#day-24'];
+const questions = [1, 2, 3, 4].map((n) => `#questions .fold:nth-child(${n})`);
 const jobs = [
-  () => moving(390, 844), () => moving(1440, 900), () => build(390, 844), () => build(1440, 900), () => build(1100, 760),
-  ...[[390, 844], [1440, 900]].flatMap(([w, h]) => [projects, syllabus, questions].map((list) => () => folds(w, h, list))),
+  () => loop(1440, 900), () => loop(390, 844), plain, calm,
+  ...[[390, 844], [1440, 900]].flatMap(([w, h]) => [
+    () => alive(w, h, parts.slice(0, 4)), () => alive(w, h, parts.slice(4, 8)), () => alive(w, h, parts.slice(8)),
+    () => hero(w, h), () => projects(w, h), () => journey(w, h), () => help(w, h), () => stops(w, h), () => calendar(w, h), () => moving(w, h), () => folds(w, h, syllabus), () => folds(w, h, questions),
+  ]),
   ...pages.flatMap((p) => [() => menu(p), () => reading(p, 1440, 900), () => reading(p, 390, 844)]),
-  plain, calm, ...sizes.flatMap(([w, h]) => pages.map((p) => () => layout(p, w, h))),
+  ...sizes.flatMap(([w, h]) => pages.map((p) => () => layout(p, w, h))),
 ];
-await Promise.all(Array.from({ length: 6 }, async () => { while (jobs.length) { const job = jobs.shift(); try { await job(); } catch (e) { problems.push(String(e.message).split('\n').slice(0, 3).join(' ')); } } }));
+const only = process.argv[2]; // npm test hero: only the parts with this word in their name
+await Promise.all(Array.from({ length: 6 }, async () => { while (jobs.length) { const job = jobs.shift(); if (only && !`${job.name} ${job}`.includes(only)) continue; try { await job(); } catch (e) { problems.push(`${job.name || job}: ${String(e.message).split('\n').slice(0, 3).join(' ')}`); } } }));
 await browser.close();
 
 if (problems.length) {

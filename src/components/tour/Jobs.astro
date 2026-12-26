@@ -1,0 +1,100 @@
+---
+/* Hero, example 3: one message in Telegram. The assistant searches, fills a sheet and answers. */
+import Ghost from './Ghost.astro';
+import Icon from '../pictures/Icon.astro';
+import Logo from '../Logo.astro';
+const rows: [string, string, string, boolean?][] = [
+  ['Shop assistant', 'Retail', 'City centre'], ['Junior data analyst', 'Data', 'From home', true], ['Office helper', 'Admin', 'Old town'], ['Data entry assistant', 'Data', 'From home', true],
+  ['Reporting assistant', 'Data', 'City centre', true], ['Graphic designer', 'Design', 'From home'], ['Data support', 'Data', 'Old town', true], ['Warehouse helper', 'Logistics', 'Airport'],
+  ['Cafe manager', 'Food', 'City centre'], ['Delivery driver', 'Logistics', 'Old town'], ['Front desk', 'Hotel', 'Airport'], ['Library helper', 'Admin', 'City centre'],
+];
+---
+<div class="set" data-wires data-narrow="1100" role="img" aria-label="Example: someone writes, Find jobs, to a job finder in Telegram. An AI agent searches, saves 12 new jobs in a Google Sheet and answers, I found 12 new jobs and saved them in your sheet. Someone asks, Any data jobs? It answers, Yes, four of them, and marks them in the sheet.">
+  <div class="lay far w">
+    <Ghost of="sheet" at={[-160, 170, 400, 420]} />
+    <Ghost of="chat" at={[430, 120, 400, 420]} />
+    <Ghost of="page" at={[1250, -40, 380, 420]} tilt={5} />
+  </div>
+  <div class="lay mid">
+    <svg class="net" aria-hidden="true">
+      <g class="wire w" data-from="edge l .5" data-to="phone l .42" data-in="0"></g>
+      <g class="wire w" data-from="phone r .26" data-to="ai l .5" data-in="1.4" data-back="5.8" data-run="8.4"></g>
+      <g class="wire w" data-from="ai b .5" data-to="search t .5" data-in="2.3" data-back="3.3"></g>
+      <g class="wire w" data-from="ai r .5" data-to="sheet l .27" data-in="3.8" data-run="8.9"></g>
+      <g class="wire w" data-from="sheet r .5" data-to="edge r .5" data-in="11.4"></g>
+      <g class="wire n" data-from="edge l .47" data-to="phone l .85" data-in="0"></g>
+      <g class="wire n" data-from="phone r .85" data-to="edge r .47" data-in="9.6"></g>
+    </svg>
+    <div class="node at w" style="--x:524;--y:66;--s:170">
+      <span class="b" data-part="ai"><span class="ai-w">AI</span><span class="ring" data-in="2-6.2 9-9.6"></span><span class="tick" data-in="6.2"></span></span>
+      <span class="t side">AI agent</span>
+    </div>
+    <div class="node at w" style="--x:524;--y:296;--s:170">
+      <span class="b" data-part="search"><Icon of="search" /><span class="ring" data-in="2.9-3.9"></span><span class="tick" data-in="3.9"></span></span>
+      <span class="t">Job search</span>
+      <span class="doing" data-in="4">12 new jobs</span>
+    </div>
+  </div>
+  <div class="lay near">
+    <div class="win sheet at" data-part="sheet" style="--x:772;--y:14;--s:600;--xn:14;--yn:270;--sn:362">
+      <div class="cap"><Logo of="sheets" now />My jobs</div>
+      <table role="none">
+        <tr class="h"><td>1</td><td>Job</td><td class="c2">Type</td><td class="c3 w">Where</td></tr>
+        {rows.map((r, i) => <tr class:list={['new', { data: r[3], n4: i > 3 }]} data-in={(4.35 + i * 0.12).toFixed(2)} data-in-n={(3.3 + i * 0.12).toFixed(2)}><td>{i + 2}</td><td>{r[0]}{r[3] && <i data-in="9.5" data-in-n="7.3"></i>}</td><td>{r[1]}</td><td class="w">{r[2]}</td></tr>)}
+      </table>
+    </div>
+  </div>
+  <div class="lay front">
+    <div class="phone at" data-part="phone" style="--x:100;--y:4;--s:346;--xn:14;--yn:4;--sn:362">
+      <div class="scr">
+        <div class="hd"><Logo of="telegram" now /><span><b>Job finder</b><small>bot</small></span></div>
+        <div class="tk">
+          <p class="tg me bub" data-in="1.2" data-in-n="0.9">Find jobs</p>
+          <div class="both">
+            <p class="tg bub" data-in="6.4" data-in-n="4.9">I found 12 new jobs and saved them in your sheet.</p>
+            <span class="tg dots" data-in="1.7-6.4" data-in-n="1.3-4.9"><i></i><i></i><i></i></span>
+          </div>
+          <p class="tg me bub" data-in="8.1" data-in-n="6.2">Any data jobs?</p>
+          <p class="tg bub" data-in="9.4" data-in-n="7.2"><span class="w">Yes, four of them. I marked them in your sheet.</span><span class="n" style="--as:inline">Yes, four. I marked them.</span></p>
+        </div>
+        <div class="wr w"><span class="swap"><span class="hint end" data-in="1.2-7.1 8.1">Message</span><span data-in="0.2-1.2"><span data-type="0.4" data-pace="15">Find jobs</span></span><span data-in="7.1-8.1"><span data-type="7.2" data-pace="22">Any data jobs?</span></span></span><i class="send end" data-in="1.1-7 8"><Icon of="up" /></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .c2 { width: 124u; } .c3 { width: 136u; }
+  .sheet td { font-size: 17u; }
+  /* A new row lights up and calms down. The four data jobs stay marked. */
+  .sheet .new td { background: #fff; font-weight: 400; }
+  .sheet .data td { background: #ffe7a0; font-weight: 640; }
+  :global(.live .film:not(.done)) .data:not(:has(i:global(.in))) td { background: #fff; font-weight: 400; }
+  .sheet td i { display: inline-block; width: 13u; height: 13u; margin-left: 9u; border-radius: 50%; background: var(--ok); }
+  .side { position: absolute; left: 0; right: 0; top: -47u; }
+  .phone { padding: 10u 10u 0; border-radius: 50u 50u 0 0; background: #050c1b; box-shadow: 0 0 0 2u #40587f, 0 34u 70u -14u rgba(3, 9, 22, 0.8); }
+  .scr { display: flex; flex-direction: column; height: 620u; border-radius: 41u 41u 0 0; background: #cfdfec; overflow: hidden; }
+  .hd { display: flex; align-items: center; gap: 13u; padding: 20u 22u 13u; background: #fff; }
+  .hd :global(img) { width: 42u; height: 42u; }
+  .hd b { display: block; font-size: 18.5u; line-height: 1.2; font-weight: 680; }
+  .hd small { display: block; font-size: 15u; line-height: 1.3; color: #5b6b82; }
+  .tk { display: flex; flex-direction: column; gap: 10u; padding: 16u 13u; height: 372u; }
+  .tg { align-self: flex-start; max-width: 88%; padding: 9u 15u; border-radius: 19u; border-bottom-left-radius: 6u; background: #fff; font-size: 19u; line-height: 1.34; }
+  .tg.me { align-self: flex-end; background: #d9f7c0; border-radius: 19u; border-bottom-right-radius: 6u; }
+  .tg.dots { padding: 16u 17u; }
+  .wr { display: flex; align-items: center; gap: 10u; margin: 0 13u; padding: 5u 5u 5u 18u; border-radius: 26u; background: #fff; font-size: 18u; --caret: #2a9fd8; }
+  .wr .hint { color: #66728a; }
+  .wr .send { background: #2a9fd8; }
+  @container stage (max-width: 1099.98px) {
+    .phone { padding: 0; border-radius: 20u; background: none; box-shadow: 0 34u 70u -14u rgba(3, 9, 22, 0.8); }
+    .scr { height: auto; border-radius: 20u; }
+    .hd { padding: 9u 15u; }
+    .hd :global(img) { width: 34u; height: 34u; }
+    .hd b { font-size: 17u; } .hd small { font-size: 14u; }
+    .tk { gap: 7u; height: 202u; padding: 11u 12u; }
+    .tg { padding: 6u 14u; font-size: 18u; line-height: 1.3; }
+    .c2 { width: 92u; }
+    .sheet .cap { height: 42u; }
+    .sheet td { padding-block: 6u; font-size: 16.5u; }
+  }
+</style>

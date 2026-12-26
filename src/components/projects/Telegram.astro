@@ -1,0 +1,82 @@
+---
+/* Project 6. Every morning the chat helper has already looked for new jobs. You ask, it answers and marks them in the sheet. */
+import Icon from '../pictures/Icon.astro';
+import Logo from '../Logo.astro';
+const rows: [string, string, number?, boolean?][] = [['Office helper', 'Old town'], ['Shop assistant', 'City centre'], ['Junior data analyst', 'From home', 1.1, true], ['Cafe manager', 'City centre', 1.35], ['Data entry assistant', 'From home', 1.6, true]];
+---
+<div class="pic film" data-film="14" data-first="4.3" role="img" aria-label="Example: it is 8 o’clock in the morning. A chat helper on Telegram writes, Good morning, I found 3 new jobs for you. Someone asks, Which ones can I do from home? It answers, Two of them: junior data analyst and data entry assistant. Shall I mark them? The person says yes, and the helper marks both jobs in a Google Sheet.">
+  <div style="--w:700;--h:600;--nh:662">
+    <div class="win sheet at" style="--x:262;--y:152;--s:438;--yn:456;--sn:350">
+      <div class="cap"><Logo of="sheets" />My jobs</div>
+      <table role="none">
+        <tr class="h"><td>1</td><td>Job</td><td>Where</td><td></td></tr>
+        {rows.map((r, i) => <tr class:list={{ w: i < 2 }} data-in={r[2]}><td>{i + 2}</td><td>{r[0]}</td><td>{r[1]}</td><td>{r[3] && <span class="star pop" data-in={(10.6 + (i - 2) * 0.15).toFixed(2)}><svg viewBox="0 0 20 20"><path fill="currentColor" d="M10 1.5l2.600 5.5 6 .8-4.4 4.2 1.1 6L10 15.1 4.7 18l1.100-6L1.400 7.8l6-.8z" /></svg></span>}</td></tr>)}
+      </table>
+    </div>
+    <div class="clock at w" style="--x:352;--y:52;--s:320"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="20" cy="20" r="17" /><path d="M20 20V9" class="m" /><path d="M20 20l-6.5 4" /></svg><b>Every morning at 8</b></div>
+    <div class="phone at" style="--x:0;--y:0;--s:318;--sn:350">
+      <div class="scr">
+        <div class="hd"><Logo of="telegram" /><span><b>Job finder</b><small>bot</small></span></div>
+        <div class="tk">
+          <p class="day">8:00 in the morning</p>
+          <p class="tg bub" data-in="0.7">Good morning. I found 3 new jobs for you.</p>
+          <p class="tg me bub" data-in="4.2">Which ones can I do from home?</p>
+          <div class="both">
+            <p class="tg bub" data-in="5.9">Two of them: junior data analyst and data entry assistant. Shall I mark them?</p>
+            <span class="tg dots" data-in="4.6-5.9"><i></i><i></i><i></i></span>
+          </div>
+          <p class="tg me bub" data-in="9.6">Yes, please.</p>
+          <p class="tg bub w" data-in="10.9">Done. You will find them in your sheet.</p>
+        </div>
+        <div class="wr"><span class="swap"><span class="hint end" data-in="0-2 4.2-7.6 9.6">Message</span><span data-in="2-4.2"><span data-type="2.1" data-pace="17">Which ones can I do from home?</span></span><span data-in="7.6-9.6"><span data-type="8.4" data-pace="16">Yes, please.</span></span></span><i class="send end" data-in="4-7 9.4"><Icon of="up" /></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .phone { height: 600u; padding: 10u; border-radius: 46u; background: #0b1322; box-shadow: 0 0 0 1.5u #3b4a66, 0 40u 70u -20u rgba(9, 18, 36, 0.6); }
+  .scr { display: flex; flex-direction: column; height: 100%; border-radius: 37u; background: #cbdceb; overflow: hidden; }
+  .hd { display: flex; align-items: center; gap: 13u; padding: 20u 20u 13u; background: #fff; }
+  .hd :global(img) { width: 44u; height: 44u; }
+  .hd b { display: block; font-size: 19u; line-height: 1.2; font-weight: 700; }
+  .hd small { display: block; font-size: 15u; line-height: 1.3; color: #56627a; }
+  .tk { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 9u; padding: 13u 12u; }
+  .day { align-self: center; padding: 3u 13u; border-radius: 14u; background: rgba(15, 31, 58, 0.13); font-size: 14u; font-weight: 600; }
+  .tg { align-self: flex-start; max-width: 90%; padding: 9u 14u; border-radius: 18u 18u 18u 5u; background: #fff; font-size: 17.5u; line-height: 1.34; }
+  .tg.me { align-self: flex-end; background: #d9f7be; border-radius: 18u 18u 5u 18u; }
+  .tg.dots { padding: 16u 17u; }
+  .wr, .hd { flex: none; }
+  .wr { display: flex; align-items: center; gap: 9u; padding: 9u 11u 16u; background: #fff; }
+  .wr > .swap { flex: 1; align-items: center; height: 42u; padding: 0 15u; border: 1.5px solid #c9d5e3; border-radius: 21u; font-size: 16u; overflow: hidden; white-space: nowrap; --caret: #2a9fd8; }
+  .wr .hint { color: #66728a; }
+  .wr .send { width: 42u; height: 42u; background: #2a9fd8; }
+  .clock { color: var(--white); display: flex; align-items: center; gap: 15u; }
+  .clock svg { width: 52u; height: 52u; }
+  .clock b { font-size: 25u; line-height: 1.15; font-weight: 740; letter-spacing: -0.02em; }
+  .m { transform-origin: 20px 20px; animation: turn 14s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  .sheet { padding-left: 62u; }
+  .sheet .cap { font-size: 18u; }
+  .sheet table { font-size: 17u; }
+  .sheet td { padding: 13u 9u; }
+  .sheet td:nth-child(3) { width: 111u; }
+  .sheet td:last-child { width: 40u; padding: 0; }
+  .star { display: grid; place-items: center; color: var(--gold-deep); }
+  .star svg { width: 24u; height: 24u; }
+  /* On a phone, the chat needs no phone around it. */
+  @container (max-width: 500px) {
+    .phone { height: 442u; padding: 0; border-radius: 18u; background: none; box-shadow: 0 0 0 1px rgba(15, 31, 58, 0.1), 0 30u 50u -20u rgba(15, 31, 58, 0.45); }
+    .scr { border-radius: 18u; }
+    .hd { padding: 11u 15u; }
+    .hd :global(img) { width: 38u; height: 38u; }
+    .tk { gap: 7u; padding: 9u 11u; }
+    .wr { padding: 8u 10u; }
+    .sheet { padding-left: 0; }
+    .sheet .cap { height: 44u; font-size: 16.5u; }
+    .sheet table { font-size: 16.5u; }
+    .sheet td { padding: 9u 10u; }
+    .sheet td:nth-child(3) { width: 106u; }
+    .sheet td:last-child { width: 40u; }
+  }
+</style>

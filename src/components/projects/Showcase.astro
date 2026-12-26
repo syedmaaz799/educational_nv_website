@@ -1,0 +1,87 @@
+---
+/* Project 8. The last day: everyone shows a project. Then the light goes to you. */
+import Icon from '../pictures/Icon.astro';
+import Logo from '../Logo.astro';
+const people = [['L', 'Lina', '#ffc83d', '0.1-4.6'], ['O', 'Omar', '#9fd8b9', '4.6-9.2'], ['B', 'Bilal', '#b9d0ee', ''], ['S', 'Sara', '#f6b5a2', ''], ['Y', 'You', '#ffffff', '9.2-99']];
+---
+<div class="pic film" data-film="15" data-first="1.7" role="img" aria-label="Example: the last day of the program, in a video call. Lina shows an assistant for a clinic. It answers a question about the opening hours. Omar shows an automation that sends a reminder to a sports club every Friday. Then it is your turn to show your own project.">
+  <div style="--w:860;--h:584;--nh:470">
+    <div class="call at" style="--x:0;--y:0;--s:860;--sn:350">
+      <div class="shared">
+        <div class="swap show2">
+          <div class="chat one" data-in="0-4.5">
+            <div class="head"><span class="face"><Icon of="question" /></span><span><b>Clinic assistant</b><small>Answers from the clinic’s own page</small></span></div>
+            <div class="talk">
+              <p class="msg me bub" data-in="0.7-4.5">Are you open on Saturday?</p>
+              <div class="both"><div class="msg ai bub" data-in="1.8-4.5"><span data-type="1.85" data-pace="44" data-by="word">Yes, from 9&nbsp;am to 1&nbsp;pm. Please call before you come.</span></div><span class="msg ai dots" data-in="1-1.8"><i></i><i></i><i></i></span></div>
+            </div>
+          </div>
+          <div class="canvas two" data-in="4.7-9.1" data-wires data-narrow="350">
+            <svg class="net" aria-hidden="true"><g class="wire" data-from="a r" data-to="b l" data-in="5.7-9.1" data-run="7.5"></g><g class="wire" data-from="b r" data-to="c l" data-in="6.6-9.1" data-run="8.1"></g></svg>
+            <div class="node"><span class="b" data-part="a"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h26v23H7zM7 17h26M14 6v7M26 6v7" /></svg><i class="tick" data-in="5.5-9.1"></i></span><span class="t">Every Friday</span></div>
+            <div class="node"><span class="b" data-part="b"><Logo of="sheets" /><i class="tick" data-in="6.4-9.1"></i></span><span class="t">Read the team list</span></div>
+            <div class="node"><span class="b" data-part="c"><Logo of="telegram" /><i class="tick" data-in="7.3-9.1"></i></span><span class="t">Send a reminder</span></div>
+          </div>
+          <div class="you end" data-in="9.4-99">
+            <p class="q">What do you want to build?</p>
+            <p class="a" data-type="10.2" data-pace="22">Something that helps my own work.</p>
+            <ul><li class="pop" data-in="11.9">An automation</li><li class="pop" data-in="12.15">An assistant for your documents</li><li class="pop" data-in="12.4">A website or an app</li><li class="pop" data-in="12.65">A big job for Claude</li></ul>
+          </div>
+        </div>
+      </div>
+      <p class="now swap"><span data-in="0-4.6">Lina is showing a project</span><span data-in="4.6-9.2">Omar is showing a project</span><span class="end" data-in="9.2-99">Now it is your turn</span></p>
+      <ul class="people">{people.map(([l, name, c, on]) => <li>{on && <i class:list={['spot', { end: name === 'You' }]} data-in={on}></i>}<i class="who" style={`background:${c}`}>{l}</i>{name}</li>)}</ul>
+    </div>
+  </div>
+</div>
+
+<style>
+  .call { height: 584u; padding: 18u; border-radius: 26u; background: var(--navy); color: #fff; box-shadow: 0 40u 80u -24u rgba(80, 52, 0, 0.6); }
+  .shared { height: 396u; border-radius: 14u; background: #fff; color: var(--ink); overflow: hidden; --soft: #44516a; }
+  .show2 { height: 100%; }
+  .show2 > * { min-height: 0; }
+  .chat .head { padding: 17u 26u; }
+  .chat .head b { font-size: 21u; }
+  .chat .head small { font-size: 17u; }
+  .chat .talk { padding: 28u; gap: 17u; }
+  .chat .msg { font-size: 23u; }
+  .two { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; }
+  .two .net { --wire: #b9c7da; }
+  .two .node { width: auto; }
+  .two .b { width: 112u; height: 112u; border-radius: 26u; box-shadow: 0 0 0 2u #c3cfde, 0 12u 26u -8u rgba(10, 23, 46, 0.35); }
+  .two .b > :is(:global(img), svg) { width: 54u; height: 54u; }
+  .two .tick { width: 32u; height: 32u; }
+  .two .t { color: var(--ink); font-size: 20u; margin-top: 15u; }
+  .you { display: flex; flex-direction: column; justify-content: center; padding: 0 46u; --caret: var(--gold-deep); }
+  .q { font-size: 23u; color: #44516a; }
+  .a { margin-top: 5u; font-size: 46u; line-height: 1.04; font-weight: 760; letter-spacing: -0.035em; text-wrap: balance; }
+  .you ul { display: flex; flex-wrap: wrap; gap: 9u; margin-top: 26u; }
+  .you li { padding: 9u 17u; border-radius: 22u; background: #e6edf6; font-size: 18.5u; font-weight: 640; }
+  .now { margin: 15u 6u 13u; font-size: 19u; font-weight: 600; color: #fff; }
+  .people { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12u; }
+  .people li { position: relative; display: flex; align-items: center; justify-content: center; gap: 12u; height: 92u; border-radius: 14u; background: var(--rise); font-size: 19u; font-weight: 620; }
+  .who { font-style: normal; display: grid; place-items: center; width: 48u; height: 48u; border-radius: 50%; color: var(--navy); font-size: 21u; font-weight: 760; }
+  .spot { position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 4u var(--gold); }
+  @container (max-width: 500px) {
+    .call { height: 470u; padding: 10u; border-radius: 20u; }
+    .shared { height: 316u; border-radius: 12u; }
+    .chat .head { padding: 11u 15u; }
+    .chat .head b { font-size: 17.5u; }
+    .chat .head small { font-size: 14.5u; }
+    .chat .talk { padding: 17u 14u; gap: 12u; }
+    .chat .msg { font-size: 18.5u; }
+    .two .b { width: 68u; height: 68u; border-radius: 18u; }
+    .two .b > :is(:global(img), svg) { width: 34u; height: 34u; }
+    .two .tick { width: 24u; height: 24u; }
+    .two .t { font-size: 15.5u; }
+    .you { padding: 0 18u; }
+    .q { font-size: 17.5u; }
+    .a { font-size: 29u; }
+    .you ul { gap: 6u; margin-top: 15u; }
+    .you li { padding: 5u 12u; font-size: 15.5u; }
+    .now { margin: 11u 4u 10u; font-size: 16.5u; }
+    .people { gap: 6u; }
+    .people li { flex-direction: column; gap: 5u; height: 82u; font-size: 14.5u; border-radius: 11u; }
+    .who { width: 38u; height: 38u; font-size: 17u; }
+  }
+</style>

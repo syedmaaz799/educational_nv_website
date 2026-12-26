@@ -1,64 +1,74 @@
 ---
+/*
+ * How do I join? The text and the button stand at the left, and a street of eight projects grows from there to the right (pictures/Skyline.astro).
+ * Details that are not known yet come from src/settings.ts, and one friendly sentence says what is still missing.
+ * With three details or more, they stand at the right, above the tall houses.
+ */
 import { settings as s } from '../../settings';
 import { join, stillSetting, ways } from '../../data/contact';
+import Skyline from '../pictures/Skyline.astro';
 import Text from '../Text.astro';
-const facts: [string, string | null][] = [
-  ['Length', '4 weeks, 24 learning days'],
+const facts = ([
   ['Start', s.startDate],
   ['Class times', s.classTimes],
-  ['Where', 'Online'],
-  ['How', 'Recorded lessons, then live classes'],
-  ['Level', 'Complete beginner, no coding'],
-  ['Group', s.classSize],
-  ['You make', '8 projects of your own'],
-  ['Language', s.language],
-  ['Certificate', s.certificate],
   ['Price', s.price],
   ['Payment', s.paymentOptions],
-];
+  ['Language', s.language],
+  ['Group', s.classSize],
+  ['Certificate', s.certificate],
+] as [string, string | null][]).filter(([, v]) => v);
 ---
-<section class="join" id="join">
-  <div class="wrap grid">
-    <div class="say-it">
+<section class="section dark join" id="join">
+  <div class="wrap">
+    <div class:list={['ask2', { many: facts.length > 2 }]}>
       <h2>How to join</h2>
-      {stillSetting && <p class="big">{stillSetting}</p>}
-      {join ? (
-        <Fragment>
-          {s.joinLink
-            ? !stillSetting && <p class="big">Choose your place in the next group. It takes one short form.</p>
-            : <p class="big">{stillSetting ? 'Until then, you can contact us with any question.' : 'Contact us, and we will help you join.'}</p>}
-          <a class="btn" href={join.to}>{join.button}</a>
-          {ways.length > 0 && <p class="ways">{s.joinLink ? 'Questions first?' : 'Contact:'} {ways.map((w, i) => <Fragment>{i > 0 && ' or '}<a href={w.to}><Text of={w.say} /></a></Fragment>)}</p>}
-        </Fragment>
-      ) : (
-        <Fragment>
-          <p class="big">Until then, read the full plan. It shows what you do on each of the 24 days.</p>
-          <a class="btn" href="./neuralvarsity-4-week-plan.pdf" download><span>Download the <span class="nb">4-week</span> plan (PDF)</span></a>
-        </Fragment>
-      )}
+      {stillSetting && <p class="lead">{stillSetting}</p>}
+      {join
+        ? s.joinLink
+          ? !stillSetting && <p class="lead">Choose your place in the next group. It takes one short form.</p>
+          : <p class="lead">{stillSetting ? 'Until then, you can contact us with any question.' : 'Contact us, and we will help you join.'}</p>
+        : <p class="lead">Until then, read the full plan. It shows what you do on each of the 24 days.</p>}
+      {facts.length > 0 && <dl class="facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd><Text of={v!} /></dd></div>)}</dl>}
+      {join
+        ? <a class="btn" href={join.to}>{join.button}</a>
+        : <a class="btn" href="./neuralvarsity-4-week-plan.pdf" download><span>Download the <span class="nb">4-week</span> plan (PDF)</span></a>}
+      {join && ways.length > 0 && <p class="ways">{s.joinLink ? 'Questions first?' : 'Contact:'} {ways.map((w, i) => <Fragment>{i > 0 && ' or '}<a href={w.to}><Text of={w.say} /></a></Fragment>)}</p>}
     </div>
-    <div class="card">
-      <h3>The program at a glance</h3>
-      <dl>{facts.filter(([, v]) => v).map(([k, v]) => <div><dt>{k}</dt><dd><Text of={v!} /></dd></div>)}</dl>
-    </div>
+    <Skyline />
   </div>
 </section>
 
 <style>
-  .join { padding-block: var(--space); background: var(--ink); color: var(--white); }
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .big { max-width: 26em; margin-top: 16px; font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem); line-height: 1.5; color: #dbe4f0; }
-  .btn { margin-top: 28px; background: var(--white); color: var(--ink); }
-  .ways { margin-top: 18px; color: #dbe4f0; font-size: 1.0625rem; }
+  /* The street stands on the edge of the footer */
+  .join { position: relative; z-index: 1; padding-bottom: 0; }
+  .join h2 { font-size: clamp(2.75rem, 1.6rem + 5.2vw, 8.5rem); white-space: nowrap; }
+  .lead + .lead { margin-top: 0.5em; }
+  .btn { margin-top: 28px; }
+  .ways { margin-top: 18px; color: var(--steel); }
   .ways a { display: inline-block; max-width: 100%; overflow-wrap: anywhere; } /* a long email address goes to the next line as a whole */
-  .card { padding: 26px 24px 14px; border-radius: 16px; background: var(--white); color: var(--ink); }
-  dl { margin-top: 12px; }
-  dl div { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 10px; padding-block: 13px; border-top: 1px solid var(--line); line-height: 1.4; }
-  dt { color: var(--soft); }
-  dd { font-weight: 600; }
-  :focus-visible { outline-color: var(--white); }
-  @media (hover: hover) and (pointer: fine) { .btn:hover { background: #e4f2ec; } }
-  @media (max-width: 39.99em) { .btn { width: 100%; } }
-  @media (min-width: 67.5em) { .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 72px; align-items: center; } .card { padding: 34px 38px 20px; } }
-  @media (min-width: 30em) { dl div { grid-template-columns: 7.2em minmax(0, 1fr); gap: 12px; } }
+  .facts { display: grid; gap: 0 32px; margin-top: 26px; }
+  .facts div { padding-block: 12px; border-top: 1px solid var(--edge); }
+  .facts dt { color: var(--steel); font-size: 1rem; }
+  .facts dd { margin-top: 2px; font-size: 1.25rem; line-height: 1.35; font-weight: 640; }
+  .ask2 + :global(.sky) { margin-top: 64px; }
+  @media (max-width: 39.99em) {
+    .btn { width: 100%; padding-inline: 16px; }
+    .ask2 + :global(.sky) { margin-inline: calc(var(--gutter) * -1); }
+  }
+  @media (min-width: 40em) {
+    .facts { grid-template-columns: 1fr 1fr; }
+    .facts div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @media (min-width: 67.5em) {
+    .join { padding-top: clamp(72px, 6.4vw, 130px); }
+    .wrap { display: grid; container-type: inline-size; }
+    .ask2, .ask2 + :global(.sky) { grid-area: 1 / 1; margin-top: 0; }
+    .ask2 { position: relative; z-index: 1; width: 40%; padding-bottom: calc(17cqw + 86px); } /* over the first four houses */
+    .ask2 + :global(.sky) { align-self: end; }
+    .many { display: grid; grid-template-columns: 40cqw 1fr; column-gap: 6cqw; align-content: start; justify-items: start; width: auto; }
+    .many > * { grid-column: 1; }
+    .many .facts { grid-area: 1 / 2 / span 6; justify-self: stretch; margin-block: 12px calc(34cqw - 30px); } /* over the tallest house */
+    .many .facts div { padding-block: 16px 20px; }
+    .many .facts dd { font-size: 1.375rem; }
+  }
 </style>

@@ -1,0 +1,93 @@
+---
+/* Hero, example 4: one sentence, and a website builds itself and goes online. */
+import Ghost from './Ghost.astro';
+import Icon from '../pictures/Icon.astro';
+import Logo from '../Logo.astro';
+import Work from '../pictures/Work.astro';
+---
+<div class="set" data-wires data-narrow="1100" role="img" aria-label="Example: someone writes to Lovable, Build a clean one-page portfolio for a student named Sara, with About, Projects and Contact sections. The website is built step by step: a menu, a title, a button and three projects. Then it goes online with its own address.">
+  <div class="lay far w">
+    <Ghost of="page" at={[-110, -70, 420, 300]} tilt={-4} />
+    <Ghost of="chat" at={[60, 330, 460, 380]} />
+    <Ghost of="site" at={[1190, 90, 460, 480]} tilt={4} />
+  </div>
+  <div class="lay mid">
+    <svg class="net" aria-hidden="true">
+      <g class="wire w" data-from="edge l .5" data-to="write l .5" data-in="0"></g>
+      <g class="wire w" data-from="write r .5" data-to="site l .4" data-in="3.5" data-run="7.6"></g>
+      <g class="wire w" data-from="site r .45" data-to="edge r .5" data-in="11.2"></g>
+      <g class="wire n" data-from="edge l .47" data-to="site l .25" data-in="0"></g>
+      <g class="wire n" data-from="write b .5" data-to="site t .5" data-in="2.9"></g>
+      <g class="wire n" data-from="site r .25" data-to="edge r .47" data-in="9.4"></g>
+    </svg>
+  </div>
+  <div class="lay near">
+    <div class="win site at" data-part="site" style="--x:560;--y:4;--s:800;--xn:14;--yn:164;--sn:362">
+      <div class="bar"><i></i><i></i><i></i><span class="url"><span data-type="8.2" data-type-n="7" data-pace="26">your-name.lovable.app</span></span><b class="on pop" data-in="8.9" data-in-n="7.7">Online</b></div>
+      <div class="view">
+        <i class="bone b1" data-in="3.6-4.6" data-in-n="2.9-3.8"></i><i class="bone b2" data-in="3.7-5" data-in-n="3-4.2"></i><i class="bone b3" data-in="3.8-6.2" data-in-n="3.1-5.2"></i>
+        <div class="menu soft-in" data-in="4.5" data-in-n="3.7"><b>Sara</b><span>About</span><span>Projects</span><span>Contact</span></div>
+        <div class="hi soft-in" data-in="4.9" data-in-n="4.1"><strong>I build small AI helpers for shops and schools.</strong><span class="see pop" data-in="5.8" data-in-n="4.9">See my projects</span></div>
+        <div class="three">
+          <div class="up" data-in="6.2" data-in-n="5.2"><Work of="chat" />Handbook assistant</div>
+          <div class="up" data-in="6.5" data-in-n="5.45"><Work of="flow" />Request automation</div>
+          <div class="up" data-in="6.8" data-in-n="5.7"><Work of="kit" />Bakery launch kit</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="lay front">
+    <div class="win write at" data-part="write" style="--x:54;--y:104;--s:524;--xn:14;--yn:4;--sn:362">
+      <p class="cap2"><Logo of="lovable" now />Lovable</p>
+      <p class="say" data-type="0.4" data-pace="42">Build a clean one-page portfolio for a student named Sara, with About, Projects and Contact sections.</p>
+      <p class="acts"><span class="note swap"><span class="end" data-in="7.4" data-in-n="6.3">Your site is ready.</span><span data-in="3.5-7.4" data-in-n="2.8-6.3">Building your site</span></span><span class="send" data-in="3.2" data-in-n="2.6"><Icon of="up" /></span></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .write { padding: 22u 24u 20u 28u; --caret: var(--gold-deep); }
+  .cap2 { display: flex; align-items: center; gap: 12u; margin-bottom: 12u; font-size: 19u; font-weight: 680; }
+  .cap2 :global(img) { height: 27u; width: auto; }
+  .say { font-size: 27u; line-height: 1.3; letter-spacing: -0.01em; }
+  .acts { display: flex; align-items: center; margin-top: 12u; }
+  .note { font-size: 19u; font-weight: 600; color: var(--soft); }
+  .site { color: #12372c; border-radius: 16u 16u 0 0; }
+  .bar { display: flex; align-items: center; gap: 8u; height: 50u; padding: 0 18u; background: #e6ecf4; }
+  .bar > i { width: 13u; height: 13u; border-radius: 50%; background: #b5c0d0; }
+  .url { flex: 1; height: 32u; margin: 0 14u; padding: 0 16u; border-radius: 9u; background: #fff; font-size: 16.5u; line-height: 32u; color: var(--ink); --caret: var(--gold-deep); }
+  .on { padding: 4u 14u; border-radius: 20u; background: var(--go); color: #fff; font-size: 15.5u; }
+  .view { position: relative; height: 580u; }
+  .menu { display: flex; align-items: center; gap: 30u; padding: 17u 40u; font-size: 17u; font-weight: 560; }
+  .menu b { margin-right: auto; font-size: 23u; font-weight: 780; }
+  .hi { margin: 0 14u; padding: 38u 28u 34u; border-radius: 16u; background: #bfe8d1; }
+  .hi strong { display: block; max-width: 13.2em; font-size: 46u; line-height: 1.06; letter-spacing: -0.03em; font-weight: 740; }
+  .see { display: inline-block; margin-top: 20u; padding: 11u 22u; border-radius: 26u; background: #12372c; color: #fff; font-size: 17.5u; font-weight: 640; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18u; padding: 22u 40u; font-size: 16.5u; line-height: 1.3; font-weight: 640; }
+  .three :global(svg) { width: 100%; height: auto; margin-bottom: 9u; border-radius: 12u; }
+  .bone { position: absolute; left: 40u; right: 40u; top: 18u; height: 26u; border-radius: 8u; background: #e3e9f1; }
+  .b2 { left: 14u; right: 14u; top: 62u; height: 236u; border-radius: 16u; }
+  .b3 { top: 320u; height: 140u; border-radius: 12u; }
+  :global(.live .film) .soft-in { transition: clip-path 520ms var(--inout) !important; clip-path: inset(0 0 0 0); }
+  :global(.live .film:not(.done)) .menu:not(.in) { clip-path: inset(0 100% 0 0); }
+  :global(.live .film:not(.done)) .hi:not(.in) { clip-path: inset(0 14u 100% 14u); }
+  @container stage (max-width: 1099.98px) {
+    .write { padding: 11u 14u 11u 17u; }
+    .cap2 { margin-bottom: 5u; font-size: 16u; }
+    .say { font-size: 18u; line-height: 1.3; }
+    .acts { margin-top: 4u; }
+    .bar { height: 42u; padding: 0 12u; gap: 6u; }
+    .bar > i { width: 10u; height: 10u; }
+    .url { height: 28u; margin: 0 5u; padding: 0 11u; font-size: 15.5u; line-height: 28u; }
+    .on { padding: 3u 11u; font-size: 15u; }
+    .menu { gap: 14u; padding: 10u 20u; font-size: 15.5u; }
+    .menu b { font-size: 19u; }
+    .hi { margin: 0 9u; padding: 15u 15u 15u; border-radius: 13u; }
+    .hi strong { font-size: 27u; }
+    .see { margin-top: 11u; padding: 8u 17u; font-size: 16u; }
+    .three { gap: 9u; padding: 12u 12u; font-size: 14.5u; }
+    .bone { left: 20u; right: 20u; top: 11u; height: 20u; }
+    .b2 { left: 9u; right: 9u; top: 42u; height: 128u; }
+    .b3 { top: 182u; height: 90u; }
+  }
+</style>

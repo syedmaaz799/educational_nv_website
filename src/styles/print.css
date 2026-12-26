@@ -1,0 +1,50 @@
+/*
+ * When a visitor prints the page: the words of the page on white paper, without the moving examples.
+ * Every question is open, and every week shows the titles of its days. The full plan for paper is the PDF, see scripts/make-files.mjs.
+ */
+@media print {
+  @page { margin: 13mm 15mm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root:root { --steel: #44516a; font-size: 11pt !important; }
+  body { font-size: 10pt; line-height: 1.42; }
+
+  /* Only words */
+  .top :is(nav, .hold, .menu-open), .skip, .foot, .menu, .btn:not([href^='http']), .go, .sign, .noprint, .film, .tabs, .stage, .track, .power, .tasks, .trunk, .branch, .panel, .more, .mini,
+  #tools, .syl .lead, .fold .fold > .body, .fold .fold.words { display: none !important; }
+
+  /* On white, one thing after the other */
+  .top, main, main :is(section, article, div, ol, li, p):not([data-cross], [data-mark]) { position: static !important; height: auto !important; min-height: 0 !important; transform: none !important; translate: none !important; opacity: 1 !important; visibility: visible !important; content-visibility: visible !important; clip-path: none !important; background: none !important; box-shadow: none !important; }
+  .dark, .week { color: var(--ink) !important; --soft: #44516a; --line: #d3dce8; }
+  main :is(section, article, div, ol, li, p) { margin: 0 !important; padding: 0 !important; border-radius: 0 !important; }
+  .wrap { max-width: none; }
+  main > section { padding-top: 6mm !important; }
+  main .lead { margin-top: 1mm !important; }
+  .toolrow { margin-top: 1.5mm !important; }
+  main > .hero { display: block; padding-top: 4mm !important; }
+  .top .brand { color: var(--ink); }
+  .dark b, .dark .prog b { color: inherit !important; }
+
+  h1 { font-size: 25pt !important; }
+  h2 { max-width: none !important; margin-bottom: 1.5mm !important; font-size: 17pt !important; line-height: 1.1; }
+  h3 { margin: 0 !important; font-size: 12pt !important; line-height: 1.25 !important; letter-spacing: -0.01em !important; }
+  h4 { font-size: 10.5pt !important; }
+  main :is(p, li, dd, .lead) { max-width: none !important; font-size: 10pt !important; line-height: 1.42 !important; }
+  h2, h3, h4 { break-after: avoid; }
+  article, .weeks li, .week, .half, .need > div { break-inside: avoid; }
+
+  .need, .floor, .weeks, .two .pin, .mean { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 4mm 10mm !important; margin-top: 3mm !important; }
+  .weeks li, .weeks li > div { display: block !important; }
+  .weeks .num { display: none !important; } /* the plan below has the numbers */
+  .syl .grid [data-folds]:not(.panel [data-folds]) { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 10mm; margin-top: 3mm !important; }
+  .week > h3 > button { padding: 0 !important; }
+  .week .ready, .week .panel { margin-top: 1mm !important; }
+  .week .panel { display: block !important; }
+  .week .tech { display: none; }
+  .day { border: 0 !important; }
+  .day h4 button { padding: 0.5mm 0 !important; font-weight: 500; }
+  .day .name { display: grid; grid-template-columns: 15mm 1fr; padding: 0 !important; }
+  .first { margin-top: 3mm !important; }
+  .list { margin-top: 3mm !important; }
+  .list .fold { padding-block: 2mm !important; }
+  .list .fold button { padding: 0 !important; }
+}

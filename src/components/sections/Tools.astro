@@ -1,0 +1,288 @@
+---
+/*
+ * What do I work with? 24 logos fly from a pile into their places, sorted by job, while the page scrolls (src/scripts/scenes.ts, toolboard).
+ * Then work runs between them by itself: three tools do one job together, five different jobs in a row.
+ * Wide screens: two shelves with a dark channel between them, and the work runs through the channel.
+ * Phones: a dark stage with only the three tools that work, and the sorted tools under it.
+ * A tap or a pointer on a tool says what it is for (src/scripts/tip.ts).
+ */
+import { days, saySpans } from '../../data/program';
+import { tools, toolsIn, type ToolName } from '../../data/tools';
+import Logo from '../Logo.astro';
+
+interface Job { say: string; tools: [ToolName, string][] }
+const shelves: Job[][] = [
+  [
+    { say: 'Ask, write and search', tools: [
+      ['chatgpt', 'An AI assistant. You ask, and it writes, explains and plans.'],
+      ['claude', 'An AI assistant that is good with long texts and whole tasks.'],
+      ['gemini', 'The AI assistant from Google.'],
+      ['copilot', 'The AI assistant from Microsoft.'],
+      ['perplexity', 'It searches the web and shows you where each answer comes from.'],
+    ] },
+    { say: 'Make pictures and voices', tools: [
+      ['canva', 'You make posts, posters and slides with it.'],
+      ['ideogram', 'You describe a picture, and it makes the picture.'],
+      ['elevenlabs', 'It turns a text into a natural voice.'],
+    ] },
+    { say: 'Save and plan', tools: [
+      ['docs', 'You write and share documents in it.'],
+      ['sheets', 'A table online. Your automations save their work in it.'],
+      ['gdrive', 'It keeps your files, so that other tools can use them.'],
+      ['gcal', 'It keeps your dates. An automation can add new ones.'],
+    ] },
+  ],
+  [
+    { say: 'Send messages', tools: [
+      ['gmail', 'Your automations can read and send emails with it.'],
+      ['slack', 'A chat for teams. Your automation can write to the team there.'],
+      ['telegram', 'A chat app. People can write to your own assistant in it.'],
+    ] },
+    { say: 'Connect apps, so work runs by itself', tools: [
+      ['n8n', 'You join boxes on a screen. Then n8n does the steps for you.'],
+      ['zapier', 'It connects two apps: when something happens in one, the other reacts.'],
+      ['make', 'It connects apps too, and draws every step for you.'],
+      ['dify', 'You build an AI assistant from ready parts.'],
+    ] },
+    { say: 'Search for your AI', tools: [
+      ['tavily', 'It searches the web for your AI.'],
+      ['pinecone', 'It finds the right place in your documents for your AI.'],
+    ] },
+    { say: 'Build websites and apps', tools: [
+      ['lovable', 'You describe a website or an app, and it builds it.'],
+      ['cursor', 'You say what you want, and an AI writes the code.'],
+      ['antigravity', 'AI agents build an app here from your words.'],
+    ] },
+  ],
+];
+const daysOf = (tool: ToolName) => days.filter((d) => toolsIn(d.tools).includes(tool)).map((d) => d.n);
+
+/* Three tools do one job together. `say` is what each of them does, `parcel` is what goes to the next one. */
+const works: { stops: [ToolName, string][]; parcel: [string, string] }[] = [
+  { parcel: ['New form', 'Reply'], stops: [['n8n', 'starts when someone fills in a form.'], ['sheets', 'saves the name and the question.'], ['gmail', 'sends a friendly reply.']] },
+  { parcel: ['Five sources', 'Short text'], stops: [['perplexity', 'finds good sources.'], ['chatgpt', 'turns them into a short text.'], ['elevenlabs', 'reads the text aloud.']] },
+  { parcel: ['New jobs?', 'Three jobs'], stops: [['telegram', 'brings your question: are there new jobs?'], ['n8n', 'looks for jobs and sends you the answer.'], ['sheets', 'saves them for next time.']] },
+  { parcel: ['Texts', 'Next steps'], stops: [['claude', 'writes the texts for a new product.'], ['docs', 'keeps them on one clean page.'], ['sheets', 'shows what is done and what is next.']] },
+  { parcel: ['Picture', 'Poster'], stops: [['ideogram', 'makes a picture from your words.'], ['canva', 'turns it into a poster.'], ['lovable', 'puts it on your own website.']] },
+];
+
+const t = (n: number) => String(Math.round(n * 100) / 100);
+const long = 8;
+const when = (i: number) => { const s = i * long; return { from: s, on: [s + 0.4, s + 2.7, s + 5.2], wire: [s + 0.6, s + 3.1], go: [s + 0.9, s + 3.4], to: s + 7.6 }; };
+
+/* The wide board, in units */
+const size = { w: 1296, h: 486, tile: 88, step: 104, top: 168, low: 318 };
+const spot = {} as Record<ToolName, { x: number; low: boolean }>;
+const board = shelves.map((shelf, row) => {
+  const count = shelf.reduce((n, j) => n + j.tools.length, 0);
+  const gap = (size.w - count * size.step + (size.step - size.tile)) / (shelf.length - 1);
+  let x = 0;
+  return shelf.map((job) => {
+    const from = x;
+    job.tools.forEach(([tool], i) => { spot[tool] = { x: from + i * size.step, low: row === 1 }; });
+    x += job.tools.length * size.step + gap;
+    return { ...job, x: from };
+  });
+});
+const cut = 15;
+/** The way of a parcel from one tool to the next, through the channel. */
+function way(a: ToolName, b: ToolName, second: boolean) {
+  const from = { x: spot[a].x + 44 + (second ? 13 : 0), y: spot[a].low ? size.low : size.top };
+  const to = { x: spot[b].x + 44 - (second ? 0 : 13), y: spot[b].low ? size.low : size.top };
+  const lane = (size.top + size.low) / 2 + (second ? 24 : -24);
+  const [sx, sa, sb] = [Math.sign(to.x - from.x), Math.sign(lane - from.y), Math.sign(to.y - lane)];
+  return {
+    d: `M${t(from.x)} ${from.y}V${lane - sa * cut}L${t(from.x + sx * cut)} ${lane}H${t(to.x - sx * cut)}L${t(to.x)} ${lane + sb * cut}V${to.y}`,
+    points: [[from.x, from.y], [from.x, lane], [to.x, lane], [to.x, to.y]],
+  };
+}
+/** The same on the small stage: three tools in a row on a tablet, in a triangle on a phone. */
+const small = [
+  { d: 'M136 98H302', n: 'M94 60H256', points: [[120, 98], [170, 98], [268, 98], [318, 98]], narrow: [[76, 60], [118, 60], [232, 60], [274, 60]] },
+  { d: 'M398 98H564', n: 'M292 96V169L277 184H211', points: [[382, 98], [432, 98], [530, 98], [580, 98]], narrow: [[292, 76], [292, 108], [286, 182], [196, 184]] },
+];
+const vars = (points: number[][], narrow: number[][] = points) => points.map(([x, y], i) => `--x${i}:${t(x)};--y${i}:${t(y)};--nx${i}:${narrow[i][0]};--ny${i}:${narrow[i][1]}`).join(';');
+
+/* Where a tool lies in the pile before it flies to its place: always the same, but without a pattern */
+const chance = (n: number) => { const x = Math.sin(n * 127.1 + 31.7) * 43758.5453; return x - Math.floor(x); };
+let nth = 0;
+const pile = () => { nth++; return `--fx:${Math.round((chance(nth) - 0.5) * 620)};--fy:${Math.round((chance(nth + 50) - 0.32) * 340)};--fr:${Math.round((chance(nth + 90) - 0.5) * 84)}`; };
+
+const doing = (tool: ToolName) => works.flatMap((w, i) => w.stops.map(([s], k) => (s === tool ? `${t(when(i).on[k])}:on ${t(when(i).to)}:off` : ''))).filter(Boolean).join(' ');
+const done = (tool: ToolName) => works.map((w, i) => (w.stops[2][0] === tool ? `${t(when(i).on[2] + 0.2)}-${t(when(i).to)}` : '')).filter(Boolean).join(' ');
+---
+<section class="section tools" id="tools">
+  <div class="wrap intro">
+    <h2>You learn which tool does which job</h2>
+    <p class="lead">Some tools write. Others draw, save or connect. Together they get real work done.</p>
+  </div>
+
+  <div class="wrap film" data-film={works.length * long} data-tools>
+    <div class="pic small noprint" aria-hidden="true">
+      <div style="--w:700;--h:196;--nh:244">
+        {(['w', 'n'] as const).map((form) => (
+          <svg class={`net ${form}`} viewBox={form === 'w' ? '0 0 700 196' : '0 0 350 244'}>
+            {small.map((s, k) => <g class="wire end" data-in={works.map((_, i) => `${t(when(i).wire[k])}-${t(when(i).to)}`).join(' ')}><path class="w0" pathLength="1" d={form === 'w' ? s.d : s.n} /><path class="w1" pathLength="1" d={form === 'w' ? s.d : s.n} /></g>)}
+          </svg>
+        ))}
+        {[0, 1, 2].map((k) => (
+          <div class={`spot s${k} swap`} data-do={works.map((_, i) => `${t(when(i).from)}:off ${t(when(i).on[k])}:on ${t(when(i).to)}:off`).join(' ')}>
+            {works.map((w, i) => <span class:list={{ end: i === 0 }} data-in={`${t(when(i).from)}-${t(when(i).to + 0.2)}`}><Logo of={w.stops[k][0]} /></span>)}
+            {k === 2 && <i class="tick end" data-in={works.map((_, i) => `${t(when(i).on[2] + 0.2)}-${t(when(i).to)}`).join(' ')}></i>}
+          </div>
+        ))}
+        {works.flatMap((w, i) => w.parcel.map((say, k) => <span class="parcel" data-in={`${t(when(i).go[k])}-${t(when(i).go[k] + 1.9)}`} style={vars(small[k].points, small[k].narrow)}><b>{say}</b></span>))}
+      </div>
+    </div>
+
+    <div class="pic board">
+      <div style={`--w:${size.w};--h:${size.h}`}>
+        <i class="channel"></i>
+        <svg class="net" viewBox={`0 0 ${size.w} ${size.h}`} aria-hidden="true">
+          {works.flatMap((w, i) => [0, 1].map((k) => { const { d } = way(w.stops[k][0], w.stops[k + 1][0], k === 1); return <g class="wire" data-in={`${t(when(i).wire[k])}-${t(when(i).to)}`}><path class="w1" pathLength="1" d={d} /></g>; }))}
+        </svg>
+        {works.flatMap((w, i) => w.parcel.map((say, k) => <span class="parcel" aria-hidden="true" data-in={`${t(when(i).go[k])}-${t(when(i).go[k] + 1.9)}`} style={vars(way(w.stops[k][0], w.stops[k + 1][0], k === 1).points)}><b>{say}</b></span>))}
+        {board.map((shelf, row) => shelf.map((job) => (
+          <div class:list={['job', { low: row === 1, five: job.tools.length > 4 }]} style={`--x:${t(job.x)};--n:${job.tools.length}`}>
+            <h3>{job.say}</h3>
+            <ul>
+              {job.tools.map(([tool, use]) => (
+                <li style={pile()}>
+                  <button type="button" data-tip={use} data-days={saySpans(daysOf(tool))}>
+                    <span class="tile" data-do={`0:off ${doing(tool)}`.trim()}><Logo of={tool} />{done(tool) && <i class="tick" data-in={done(tool)}></i>}</span>
+                    <span class="name">{tools[tool]}</span>
+                    <span class="vh">. {use}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )))}
+      </div>
+    </div>
+
+    <ul class="tell">
+      {works.map((w, i) => (
+        <li class:list={{ end: i === 0 }} data-in={`${t(when(i).from)}-${t(when(i).to + 0.2)}`} data-do={`0:0 ${when(i).on.map((at, k) => `${t(at)}:${k + 1}`).join(' ')}`}>
+          {w.stops.map(([tool, say]) => <p><Logo of={tool} /><span><b>{tools[tool]}</b> {say}</span></p>)}
+        </li>
+      ))}
+    </ul>
+    <p class="hint noprint"><span class="touch">Tap a tool to see what it is for.</span><span class="point">Point at a tool to see what it is for.</span></p>
+    <div class="tip" data-tip-box aria-hidden="true"><b></b><p></p><small></small></div>
+  </div>
+</section>
+
+<style>
+  .tools { overflow-x: clip; }
+  .film { position: relative; display: grid; margin-top: 36px; }
+  .channel { display: none; }
+  h3 { font-size: 1.1875rem; line-height: 1.25; letter-spacing: -0.012em; font-weight: 700; }
+
+  /* A tool in its place. The empty place is always there, so the pile knows where to go. */
+  .job ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 6px; margin-top: 14px; }
+  @media (min-width: 23.75em) and (max-width: 74.99em) { .job.five ul { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 3px; } .job.five .name { font-size: 14px; letter-spacing: -0.022em; } }
+  .job li { position: relative; }
+  .job li::before { content: ''; position: absolute; left: 50%; top: 0; width: 68u; height: 68u; margin-left: -34u; border-radius: 19u; box-shadow: inset 0 0 0 2px var(--line); }
+  .job button { position: relative; display: grid; justify-items: center; width: 100%; text-align: center; touch-action: manipulation; }
+  .tile { position: relative; display: grid; place-items: center; width: 68u; height: 68u; border-radius: 19u; background: #fff; box-shadow: 0 0 0 1px #cdd8e6, 0 8u 18u -8u rgba(10, 23, 46, 0.4); }
+  .tile :global(img) { width: 38u; height: 38u; object-fit: contain; }
+  .name { margin-top: 9px; font-size: 14.5px; line-height: 1.2; font-weight: 620; }
+  @media (max-width: 23.74em) { .name { font-size: 13.5px; letter-spacing: -0.02em; } }
+  .tick { width: 30u; height: 30u; right: -11u; top: -11u; }
+  :global(.live) .tile { transition: transform 420ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 200ms ease; }
+  .tile[data-now='on'] { box-shadow: 0 0 0 5u var(--gold), 0 14u 30u -8u rgba(10, 23, 46, 0.5); transform: scale(1.1); }
+  /* In the pile, only the picture is away: the button itself already stands in its place, so the click areas never lie on each other */
+  :global(.live) .tile { translate: calc(var(--fx) * var(--q, 1) * 0.34px) calc(var(--fy) * var(--q, 1) * 0.5px); rotate: calc(var(--fr) * var(--q, 1) * 1deg); }
+  :global(.live) :is(.name, .job h3) { opacity: calc(1 - var(--q, 1) * 2.4); }
+  .job button:active .tile { transform: scale(0.94); }
+
+  /* The small stage of phones and tablets */
+  .small { order: -2; background: var(--navy); border-radius: 26px; }
+  .small .net path { stroke-width: 4; }
+  .small .net path:global(.w1) { stroke-width: 6; }
+  .spot { position: absolute; z-index: 3; width: 96u; height: 96u; top: 50u; border-radius: 27u; background: #fff; }
+  .spot > span { display: grid; place-items: center; }
+  .spot :global(img) { width: 56u; height: 56u; object-fit: contain; }
+  :global(.live) .spot { transition: transform 420ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 200ms ease; }
+  .spot[data-now='on'] { box-shadow: 0 0 0 6u var(--gold); transform: scale(1.07); }
+  .s0 { left: 40u; } .s1 { left: 302u; } .s2 { left: 564u; }
+  .spot .tick { grid-area: auto; }
+  @container (max-width: 500px) {
+    .spot { width: 76u; height: 76u; top: 22u; border-radius: 22u; }
+    .spot :global(img) { width: 44u; height: 44u; }
+    .s0 { left: 20u; } .s1 { left: 254u; } .s2 { left: 137u; top: 146u; }
+    .small .parcel { --x0: var(--nx0) !important; --x1: var(--nx1) !important; --x2: var(--nx2) !important; --x3: var(--nx3) !important; --y0: var(--ny0) !important; --y1: var(--ny1) !important; --y2: var(--ny2) !important; --y3: var(--ny3) !important; }
+    .small .parcel b { padding: 6u 13u 7u; font-size: 18.5u; }
+  }
+
+  /* What happens, in words */
+  .tell { order: -1; display: grid; margin-top: 20px; }
+  :global(.live) .tell > li { grid-area: 1 / 1; transition: opacity 160ms ease, transform 0s !important; }
+  :global(.live) .tell > li:global(.in) { transition: opacity 260ms ease 170ms !important; }
+  .tell li { display: grid; gap: 12px; align-content: start; }
+  .tell p { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 13px; align-items: start; line-height: 1.35; }
+  .tell :global(img) { width: 28px; height: 28px; margin-top: -1px; object-fit: contain; }
+  .tell b { font-weight: 700; }
+  :global(.live) .tell p { color: #5f6c84; transition: color 260ms ease; }
+  :global(.live) .tell p :global(img) { opacity: 0.55; transition: opacity 260ms ease; }
+  :global(.live) .tell :is([data-now='1'] p:nth-child(1), [data-now='2'] p:nth-child(-n + 2), [data-now='3'] p) { color: var(--ink); }
+  :global(.live) .tell :is([data-now='1'] p:nth-child(1), [data-now='2'] p:nth-child(-n + 2), [data-now='3'] p) :global(img) { opacity: 1; }
+  html:not(.live) .tell { gap: 26px; }
+  html:not(.live) .tell > li { display: grid !important; }
+  html:not(.js) :is(.hint, .tip) { display: none; }
+
+  .board { margin-top: 48px; }
+  .hint { margin-top: 26px; color: var(--soft); font-size: 1.0625rem; }
+  .hint .point { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .hint .touch { display: none; }
+    .hint .point { display: inline; }
+    .job button:hover .tile { transform: scale(1.1); }
+  }
+
+  /* The answer when a visitor points at a tool */
+  .tip { position: absolute; left: 0; top: 0; z-index: 6; width: min(340px, 100vw - 2 * var(--gutter)); padding: 16px 20px 18px; border-radius: 16px; background: var(--gold); color: var(--navy); pointer-events: none; visibility: hidden; opacity: 0; transform: translateY(8px) scale(0.96); transform-origin: var(--from, 50%) 0; transition: opacity 120ms ease, transform 160ms var(--out), visibility 0s 160ms; box-shadow: 0 26px 50px -16px rgba(10, 23, 46, 0.55); }
+  .tip.up { transform-origin: var(--from, 50%) 100%; }
+  .tip.on { visibility: visible; opacity: 1; transform: none; transition: opacity 140ms ease, transform 220ms var(--out); }
+  .tip b { font-size: 1.1875rem; font-weight: 740; letter-spacing: -0.015em; }
+  .tip p { margin-top: 3px; font-size: 1.0625rem; line-height: 1.38; }
+  .tip small { display: block; margin-top: 8px; font-size: 1rem; font-weight: 640; }
+  .tip small:empty { display: none; }
+
+  /* Below the wide board: the tools stand in a grid, in normal pixels */
+  @media (max-width: 74.99em) {
+    .board > div { --u: 1px; width: auto; height: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 36px 48px; }
+    .board > div > .net, .board > div > .parcel { display: none; }
+  }
+
+  @media (min-width: 67.5em) { .intro { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: clamp(40px, 5vw, 100px); align-items: end; } }
+
+  /* Two shelves and the channel between them */
+  @media (min-width: 75em) {
+    .film { margin-top: clamp(40px, 4.4vw, 76px); }
+    .small { display: none; }
+    .board { margin-top: 0; }
+    .board > div { --most: 2px; }
+    .channel { display: block; position: absolute; left: 50%; top: 124u; width: 100vw; height: 238u; margin-left: -50vw; background: var(--navy); }
+    .job { position: absolute; left: calc(var(--x) * var(--u)); top: 0; width: calc((var(--n) * 104 - 16) * var(--u)); }
+    .job.low { top: 318u; }
+    .job h3 { position: absolute; left: 0; right: 0; top: 0; height: 26u; font-size: 19.5u; line-height: 26u; white-space: nowrap; }
+    .job.low h3 { top: 142u; }
+    .job ul { position: absolute; left: 0; top: 80u; display: flex; gap: 16u; margin: 0; }
+    .job.low ul { top: 0; }
+    .job li, .job li::before { width: 88u; }
+    .job li::before { left: 0; margin: 0; height: 88u; border-radius: 24u; box-shadow: inset 0 0 0 2px #c3cfde; }
+    .tile { width: 88u; height: 88u; border-radius: 24u; }
+    .tile :global(img) { width: 50u; height: 50u; }
+    .name { position: absolute; left: -8u; right: -8u; bottom: calc(100% + 9u); margin: 0; font-size: 16.5u; }
+    .job.low .name { bottom: auto; top: calc(100% + 9u); }
+    :global(.live) .tile { translate: calc(var(--fx) * var(--q, 1) * var(--u)) calc(var(--fy) * var(--q, 1) * var(--u)); scale: calc(1 + var(--q, 1) * 0.5); }
+    .net :global(.w1) { stroke-width: 5; }
+    .tell { order: 0; margin-top: clamp(30px, 3vw, 54px); }
+    .tell li { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 80px); }
+    .tell p { grid-template-columns: 42px minmax(0, 1fr); gap: 16px; font-size: clamp(1.25rem, 1.5vw, 1.75rem); letter-spacing: -0.012em; }
+    .tell :global(img) { width: 40px; height: 40px; }
+    .hint { margin-top: 34px; }
+  }
+</style>

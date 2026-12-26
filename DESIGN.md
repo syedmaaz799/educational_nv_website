@@ -9,29 +9,31 @@ Read this before changing how anything looks, moves or sounds.
 
 **Visitor:** a beginner who does not write code, often on a phone. Also working people and parents.
 
-**Main job:** within 5 seconds a visitor can say what the program is, who it is for, what they will be able to do and what to click next.
+**Main job:** within 5 seconds a visitor knows what the program is, who it is for and what to click next. A little later they say: "I want to build that."
 
-## The idea: show the real thing
+## The idea: the workshop is running
 
-The site is calm and light. The colour and the detail are in the pictures, because the pictures show what students build: an automation with its boxes, the chat that people use, the sheet it fills, the website that goes online.
+The program teaches AI agents and automation, so the website shows them at work. Messages arrive, an AI types its answer, data runs from app to app, tasks get done, a website goes online. **Every movement on the page is real work by a real example.** If something moves and does no work, it does not belong here.
 
-A beginner can't imagine an "AI agent". A beginner understands two windows side by side: **what you build** and **what people see and use**. This pair is the one memorable thing on the site. It comes back in most of the pictures. Everything around it stays quiet.
+The look comes from the crest: its navy, and its circuit lines. The lines became **wires**: straight, with 45-degree corners. Gold means that something is alive in them.
 
 ## Colours
 
 | Name | Value | Used for |
 | --- | --- | --- |
-| Navy (`--ink`) | `#0F1F3A` | Headings and text, and the "How to join" part. Taken from the crest |
-| Soft navy (`--soft`) | `#44516A` | Second text |
-| White | `#FFFFFF` | The page |
-| Mist (`--mist`) | `#F4F7FB` | Every second section, so that sections are easy to tell apart |
-| Stage (`--stage`) | `#E2E9F2` | The ground behind every picture, and nothing else |
-| Line (`--line`) | `#DCE3EC` | Thin lines between rows |
-| Green (`--go`) | `#0B7A57` | The one accent: the next step, and a step that worked |
+| Navy (`--navy`, `--ink`) | `#0F1F3A` | Dark parts, headings and text |
+| Deep (`--deep`) | `#0A172E` | The darkest ground: the four weeks and the footer |
+| Rise, Edge, Steel | `#1A2F55` `#34507F` `#B7C5DB` | On navy only: something that lies on it, lines, second text |
+| Paper (`--paper`) | `#E9EEF6` | Light ground: the learning day, the syllabus, some of the projects |
+| White | `#FFFFFF` | Light parts and the windows in the examples |
+| Gold (`--gold`) | `#FFC83D` | What is alive: moving data, the next step, a marked line |
+| Green (`--ok`, `--go`) | `#1F9D66` `#0B7A57` | A step that worked |
+| Coral (`--coral`) | `#EE6546` | Something is crossed out, new, or needs help |
 
-- Green is for the "How to join" button, the part of the page you are in, week numbers, and ticks. Do not use it as decoration.
-- Weeks do not have their own colours. Never use a coloured background for a section.
-- Other colours appear only inside the pictures and in the real tool logos.
+- Gold is a signal, not decoration. The gold button is always the next step. Two large gold areas are allowed: "This is Day 1" and project 8, the student's own project.
+- White text on green needs `--go`, not `--ok`. Text on gold is navy.
+- Dark and light parts take turns, so the page has a rhythm. Two parts beside each other never have the same ground.
+- The other colours come from the example apps and the real tool logos.
 
 ## Type
 
@@ -40,50 +42,63 @@ A beginner can't imagine an "AI agent". A beginner understands two windows side 
 | Poppins ExtraBold | The name NeuralVarsity, nowhere else | Brand rule |
 | Schibsted Grotesk | Everything else | A clear newspaper face. Its capital I has bars, so "AI" can't be read as "Al" |
 
-- Main title 37 to 56px, section titles 30 to 40px, row titles 19 to 21px, text 17px on phones and 18px on computers.
-- Nothing outside the pictures is smaller than 16px.
+- Large and tight. The main title grows to 104px, titles of parts from 38 to 92px, titles of projects to about 64px.
+- Text is 18px on phones and up to 22px on large screens. In the examples, words that visitors should read are about as large as the text around them.
 - Words with a hyphen, "Day 17", "8:30 pm" and prices stay on one line. Program text goes through `<Text of={...} />`, which takes care of this.
 
 ## Layout
 
 - **The website is one page.** The menu and the links go to a part of it. Never move the projects, the syllabus or anything else to a page of its own.
-- One page with everything in it can easily feel long. So it shows a summary, and the details open in place: a project opens its example, a week opens its days, a day opens its details.
-- Left aligned, at most 1216px wide. On a computer there are two columns: 392px for the title and its button, and the rest for the content.
-- In "What you will build" the list is on the left and the example of the open project stays beside it. On a smaller screen the example is under its title.
-- The two-column layout starts at 1080px (`67.5em`). Below that, parts stand one under the other. Other steps are 640px (`40em`), 768px (`48em`) and 1280px (`80em`).
-- A list is rows with thin lines, not a grid of cards.
-- The page answers questions in this order: What is it? Is it for me? What will I be able to do? What will I build? How does it work? What will I learn? How do I join?
-- One message and one main action for each section. Say each thing once. A project and the days on which students build it link to each other, so neither repeats the other.
+- Parts use the full width, up to 1760px plus the margins. On screens wider than 2000px everything grows with the screen, so nothing looks small or lost.
+- Every part has its own layout and its own idea of movement. Two parts never share one.
+- A plus sign stands only in the syllabus and in the questions. Everything else is on the page without a click.
+- Say each thing once. A project and the days on which students build it link to each other, so neither repeats the other.
+- Layouts change at 640px (`40em`), 736px (`46em`, the full menu), 768px (`48em`, the hero), 1080px (`67.5em`, the computer layout) and 1200px (`75em`, the wide board of tools).
 
-## The pictures
+### The parts, in the order of a visitor's questions
+
+| Part | Ground | What moves by itself | What the scroll does |
+| --- | --- | --- | --- |
+| The top: what is this? | Navy | Four examples run in one large room. The view travels along the wire from one to the next, steps back, shows all four and starts again. It never ends | |
+| You can start from zero: is it for me? | White, gold | Day 1: five small tasks in a real chat | Crosses out what nobody needs and marks what you need |
+| What you will build | Mixed | All eight projects run. Each has its own film | A wire runs down beside the projects and switches each one on |
+| From beginner to builder | Deep | One board, where the visitor's own work grows | The week changes, and the board grows with it |
+| Every learning day has two parts | Paper, then navy | The lesson, then the class where a student fixes a mistake | The door of the lesson opens, and the page goes through it into the class |
+| You learn which tool does which job | White, navy | Tools work together in three small jobs | A pile of 24 tools sorts itself |
+| All 24 days | Paper | A page-a-day calendar turns and marks the day in the list | |
+| Questions | White, navy | An automation and an AI agent work side by side | |
+| How to join | Navy | "You" walks past eight projects that grow like houses in a street | |
+| The end | Deep | | The name, as wide as the page |
+
+## The hero
+
+- It fills the first screen. The live examples are the star. They are large, they run off the edges of the screen, and they have three depths: far shapes, the windows and near details, which move at different speeds.
+- Title, program name, who it is for and the gold button stand above the examples, all in view. No layout with text on the left and a small picture on the right.
+- The page opens with all four finished examples, like a wall of screens. Then the view goes into the first one.
+- The names above the examples are buttons. A finger or the mouse can also pull the examples to the side.
+- The view only travels to a neighbour, so two examples can never lie on each other, however fast somebody clicks.
+
+## The examples
 
 They are made of HTML, not image files, so they stay sharp, light and easy to correct. The system is in `src/styles/pictures.css`.
 
-- Sizes inside a picture use the unit `u`, for example `14u`. The builder changes it, so the whole picture grows and shrinks like a photo.
-- Every picture has a wide form and a narrow form (350 units) in which the windows stand one under the other. Check both.
-- Use the shared parts: `.win` (a window), `.canvas` and `.node` (an automation), `.chat`, `.msg` and `.src` (a chat), `.sheet` (a table), `.phone`.
-- One or two short labels (`.say`) tell a beginner what they see, such as "You write this" and "You get this". A label never lies on a window.
-- Use small, believable examples: a staff handbook, a plant shop, a student's home page. People have first names only. Every number in one picture must agree with the others.
-- Give the picture `role="img"` and an `aria-label` that starts with "Example:" and describes it.
+- Each project is a small story with a beginning and an end: somebody asks, the AI works, there is a result.
+- Every example has a wide form and a narrow form for phones. The narrow form is **designed on its own**: fewer windows, one thing at a time, larger text. It is not a smaller copy.
+- Use small, believable examples: a staff handbook, a plant shop, a swimming school. People have first names only. All numbers in one example must agree.
+- Give an example `role="img"` and an `aria-label` that starts with "Example:" and tells the whole story.
 - The footer says that people, messages and documents are examples. Never show an example as a real student or a real result.
 
-## Interaction: one pattern
+## Movement
 
-There is one thing to learn: **a row with a plus opens when you click its title.** The projects, the weeks, the days and the questions all work like this.
-
-- Three groups on the page: projects, syllabus, questions. Do not add a fourth. No typing, dragging or guessing.
-- Visitors who open nothing must still understand everything. The titles say what each thing is, and each week has one sentence that is always visible.
-- The title that was clicked stays where it is, and the answer is on the screen.
-- A link to something closed opens it, and the Back button returns to the line the visitor was reading.
-- The browser's own search (Ctrl+F) also finds text in closed rows and opens them, in browsers that can do this.
-- Without JavaScript, everything is open.
-
-## Motion
-
-- The picture at the top tells its story once: a question comes in, the assistant reads, the answer goes out. It is the only movement that starts by itself. The picture of project 4 does the same when a visitor opens it.
-- Everything else is an answer to a click, takes less than 0.35 seconds and only shows what changed.
-- Sections do not fade in. Rows and pictures do not lift on hover.
-- Visitors who ask their device for less motion see the finished state at once.
+- **It starts by itself.** Every part shows meaningful movement without a click. A click only gives more control: it chooses an example, a week or a day, or switches a project off.
+- **It loops.** At the end everything fades together, and the example starts again. The first picture is never empty (`data-first`).
+- **Old leaves first.** When something changes in one place, the old thing is gone before the new one arrives: about 0.2 seconds out, then in. The delay is always on the thing that arrives. Two texts never lie on each other.
+- **The scroll starts things, but never holds the page.** A visitor can stop anywhere. What the scroll started then goes to its end by itself, so nobody meets a half open door.
+- Only `transform`, `opacity` and drawn lines move, so it stays smooth. Answers to a click take less than 0.3 seconds. Movements start fast and end softly (`--out`), never the other way round. A button gives in a little when it is pressed.
+- Hover effects are only for a mouse. A finger gets an answer when it presses.
+- Sections do not fade in. Cards do not lift on hover.
+- An example rests when it is off the screen. The button with the two lines in the bar stops all movement.
+- Visitors who ask their device for less motion see the finished pictures at once, and nothing moves. Without JavaScript, everything is there too, and everything is open.
 
 ## Words
 
@@ -95,13 +110,13 @@ There is one thing to learn: **a row with a plus opens when you click its title.
 ## Brand
 
 - The name is always `<span class="nv" translate="no">NeuralVarsity</span>`.
-- The crest is never changed, cropped, recoloured or put in a box.
+- The crest is never changed, cropped or put in a box. It is white and lies directly on navy.
 
 ## No AI slop
 
 Do not add any of these:
 
-- purple or blue gradients, gradient text, neon glow, glass effects or floating blobs
+- purple or blue gradients, gradient text, neon glow, glass effects, floating blobs, random particles or pictures of robots
 - rows of identical rounded cards with icons, or emojis as icons
 - small capital-letter labels above titles, dots between words, arrows after links, or 01 / 02 / 03 on things that have no order
 - one coloured or italic word in a title
@@ -110,5 +125,6 @@ Do not add any of these:
 
 ## What did not work before
 
-- **The first version** had a big "NV" with 24 dots, a paper colour for each week, huge letters, thick black lines and a different exercise in every section. The 24 days were repeated many times. It felt like a workbook and visitors had to work it out. Do not bring any of that back.
+- **The first version** had a big "NV" with 24 dots, a paper colour for each week, thick black lines and a different exercise in every section. The 24 days were repeated many times. It felt like a workbook and visitors had to work it out.
 - **The second version** had the projects and the syllabus on pages of their own. The website must be one page.
+- **The third version** was calm and clear, but it did not feel alive. One small animation played once. The content was narrow, the examples were small, everything was white and pale blue, and projects, days and questions were all lists with plus signs.

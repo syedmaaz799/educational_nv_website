@@ -1,0 +1,195 @@
+---
+/*
+ * The end of the page: the eight projects as a street at night. "You" walk along the 24 days, and behind you the lights go on,
+ * one project after another, each one taller than the last. The last house is the student's own idea, and "You" end up on its roof.
+ * On a phone the houses are as large as on a computer, and the picture travels along the street with "You".
+ *
+ * A house: day, then x, width and height in units for the wide form (the street is 1400 units long) and for a phone (the screen is 390 units wide).
+ */
+import Icon from './Icon.astro';
+import Logo from '../Logo.astro';
+import Plant from './Plant.astro';
+import { projects } from '../../data/program';
+import type { ToolName } from '../../data/tools';
+const day = (n: number) => projects[n - 1].days.at(-1);
+const wide: [number, number][] = [[128, 128], [138, 158], [148, 194], [160, 236], [176, 330], [190, 428], [206, 526], [218, 632]];
+const phone: [number, number][] = [[150, 212], [152, 236], [156, 262], [160, 290], [166, 320], [172, 352], [178, 386], [190, 420]];
+const row = (list: [number, number][], from: number, gap: number) => list.map(([w, h], i) => ({ w, h, x: from + list.slice(0, i).reduce((sum, [b]) => sum + b + gap, 0) }));
+const W = row(wide, 0, (1400 - wide.reduce((sum, [w]) => sum + w, 0)) / 7);
+const N = row(phone, 20, 8);
+const end = N[7].x + N[7].w + 20 - 390;
+const r = (n: number) => String(Math.round(n * 10) / 10);
+// Where "You" stand at each step, and how far the picture has travelled on a phone. Step 0 is the start of the street, step 9 is the roof.
+const at = [22, ...W.map((b) => b.x + b.w / 2)];
+const atN = [40, ...N.map((b) => b.x + b.w / 2)];
+const cam = atN.map((x) => Math.min(end, Math.max(0, x - 195)));
+const places = [...at.map((x, i) => `--a${i}:${r(x)}`), ...atN.map((x, i) => `--b${i}:${r(x)}`), ...cam.map((x, i) => `--m${i}:${r(x)}`)].join(';');
+const step = 1.12;
+const t = (n: number) => String(Math.round(n * 100) / 100);
+const when = (i: number) => 0.7 + i * step; // "You" start walking to house i
+const steps = ['0:0', ...W.map((_, i) => `${t(when(i))}:${i + 1}`), `${t(when(8) + 0.5)}:9`].join(' ');
+const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
+---
+<div class="sky film" data-film="16.5" data-first="2.3" role="img" aria-label="Picture: your eight projects stand in a street, like houses, from small to tall. The first is ready on Day 6. The last and tallest is your own idea, on Day 24. You stand on its roof.">
+  <p class="cap3" aria-hidden="true">Your eight projects, day by day</p>
+  <div class="street" data-do={steps} style={places} aria-hidden="true">
+    <ol>
+      {W.map((b, i) => (
+        <li class={`h${i + 1}`} style={`--i:${i};--x:${r(b.x)};--w:${b.w};--h:${b.h};--xn:${r(N[i].x)};--wn:${N[i].w};--hn:${N[i].h}`}>
+          <b class="sign">Day {day(i + 1)}</b>
+          <div class="lit" data-in={t(when(i) + 0.38)}>
+            <b class="sign">Day {day(i + 1)}</b>
+            {i === 0 && <div class="kit">{five.map((l) => <p><Logo of={l} /><i></i></p>)}</div>}
+            {i === 1 && <div class="lines">{[52, 78, 44, 66].map((w) => <p><b style={`width:${w}%`}></b><i></i><i></i></p>)}</div>}
+            {i === 2 && <div class="launch">
+              <svg viewBox="28 14 190 78"><path fill="#fff" d="M34 44h92l-7 40H41z" /><path fill="#efe6d8" d="M34 44h92v8H34z" /><path fill="#c97b2e" d="M46 44c0-16 12-24 28-24 14 0 22 8 24 24z" /><path fill="none" stroke="#9c5d20" stroke-width="3" d="M58 42c0-10 4-16 9-20M74 42c-1-9 1-15 4-21M88 43c-2-7-1-11 0-16" /><path fill="#ee6546" d="M150 40h44v28a16 16 0 0 1-16 16h-12a16 16 0 0 1-16-16z" /><path fill="none" stroke="#ee6546" stroke-width="6" d="M194 48h8a9 9 0 0 1 0 18h-8" /></svg>
+              <p><b></b><i></i><i></i></p><span></span><span></span><span></span>
+            </div>}
+            {i === 3 && <div class="auto"><span><Icon of="form" /></span><span class="ai-w">AI</span><span><Logo of="sheets" /></span><span><Logo of="gmail" /></span></div>}
+            {i === 4 && <div class="book"><b>Time off</b><i></i><i class="m"></i><i class="m"></i><i></i><i></i><p class="q">How many days off do I get?</p><p>18 days.<small><Icon of="doc" />Page 4</small></p></div>}
+            {i === 5 && <div class="tele"><header><Logo of="telegram" />Job finder</header><p class="q">Find jobs</p><p>I found 12 new jobs.</p><p class="q">Any data jobs?</p><p>Yes, four of them.</p><p class="q">Thank you!</p><p class="think"><i></i><i></i><i></i></p></div>}
+            {i === 6 && <div class="shop"><header><i></i>Online</header><div><strong>Plants for small rooms</strong><em>Ask a question</em><Plant ground="#b5dfc8" /></div><Plant of="cactus" ground="#f7dfae" /><Plant of="fern" ground="#bcd8ec" /></div>}
+            {i === 7 && <div class="own"><strong data-type={t(when(8) + 1.7)} data-pace="16">Your own idea</strong><svg viewBox="0 0 180 420"><path d="M4 4h172v86H4zM4 112h80v64H4zM98 112h78v64H98zM4 198h172v40H4zM4 260h112v30H4zM4 312h172v104H4z" /></svg></div>}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <span class="walk" data-in="0"><b><i></i>You</b></span>
+  </div>
+</div>
+
+<style>
+  .sky { container-type: inline-size; position: relative; }
+  .street { --u: calc(100cqw / 1400); --at: var(--a8); --up: 1; position: relative; height: 711u; color: var(--ink); line-height: 1.3; text-wrap: wrap; -webkit-user-select: none; user-select: none; }
+  .cap3 { position: absolute; left: 0; bottom: calc(100cqw * 262 / 1400); font-size: clamp(1.1875rem, 1.5vw, 1.625rem); font-weight: 680; }
+  .street ol { position: absolute; inset: 0; }
+  .street li { --W: var(--w); position: absolute; left: calc(var(--x) * var(--u)); bottom: 0; width: calc(var(--W) * var(--u)); height: calc(var(--h) * var(--u)); border-radius: 13u 13u 0 0; background: var(--rise); overflow: clip; }
+  .lit { position: absolute; inset: 0; display: flex; flex-direction: column; border-radius: inherit; background: #fff; overflow: hidden; font-size: calc(var(--W) * var(--u) / 10); }
+  .h5 .lit, .h6 .lit, .h7 .lit { font-size: max(14px, var(--W) * var(--u) / 10); } /* houses with words */
+  .sign { flex: none; display: flex; align-items: center; justify-content: center; height: max(30px, 34u); background: #dfe6f0; font-size: max(1rem, 17u); line-height: 1; font-weight: 720; letter-spacing: -0.01em; white-space: nowrap; }
+  li > .sign { background: #223a66; color: var(--steel); }
+  .h8 .lit .sign { background: var(--go); color: #fff; }
+
+  /* "You": the line behind you is the way you have come */
+  .walk { position: absolute; left: 0; bottom: 0; z-index: 2; width: 0; height: 0; transform: translateX(calc(var(--at) * var(--u))); }
+  .street::after, .walk::before { content: ''; position: absolute; bottom: -2px; width: calc(100vw + 1500u); height: 5px; background: var(--gold); }
+  .street::after { left: -50vw; background: var(--edge); }
+  .walk::before { right: 0; transform: translateX(calc(var(--up) * 100vw)); }
+  .walk > b { position: absolute; left: -37u; bottom: -37u; display: grid; place-items: center; width: 74u; height: 74u; border-radius: 50%; background: var(--gold); font-size: 25u; font-weight: 780; letter-spacing: -0.03em; box-shadow: 0 0 0 5u var(--navy); transform: translateY(calc(var(--up) * -1 * 674 * var(--u))); }
+  .walk i { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 3px var(--gold); opacity: 0; }
+
+  /* While it plays */
+  :global(.live) .street:global([data-now='0']) { --at: var(--a0); --cam: var(--m0); }
+  :global(.live) .street:global([data-now='1']) { --at: var(--a1); --cam: var(--m1); }
+  :global(.live) .street:global([data-now='2']) { --at: var(--a2); --cam: var(--m2); }
+  :global(.live) .street:global([data-now='3']) { --at: var(--a3); --cam: var(--m3); }
+  :global(.live) .street:global([data-now='4']) { --at: var(--a4); --cam: var(--m4); }
+  :global(.live) .street:global([data-now='5']) { --at: var(--a5); --cam: var(--m5); }
+  :global(.live) .street:global([data-now='6']) { --at: var(--a6); --cam: var(--m6); }
+  :global(.live) .street:global([data-now='7']) { --at: var(--a7); --cam: var(--m7); }
+  :global(.live) .street:global([data-now]:not([data-now='9'])) { --up: 0; }
+  :global(.live) .sky .walk { transition: transform 640ms cubic-bezier(0.6, 0, 0.3, 1), opacity 320ms ease; }
+  :global(.live) .walk > b { transition: transform 820ms cubic-bezier(0.6, 0, 0.25, 1); }
+  :global(.live) .walk::before { transition: transform 700ms cubic-bezier(0.5, 0, 0.3, 1); }
+  :global(.live) .sky .lit { transition: transform 760ms cubic-bezier(0.22, 0.9, 0.28, 1), opacity 60ms linear; }
+  :global(.live) .sky:not(:global(.done)) .lit:not(:global(.in)) { transform: translateY(101%); }
+  :global(.live) .street:global([data-now='9']) .walk i { animation: call 2.2s cubic-bezier(0.2, 0.6, 0.4, 1) 900ms infinite; }
+  @keyframes call { 0% { transform: scale(1); opacity: 1; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
+
+  /* ---------- Inside the houses. 1em is a tenth of the width of a house ---------- */
+  .lit i { display: block; height: 0.5em; border-radius: 0.25em; background: #d6e0ec; }
+  .kit { display: grid; gap: 0.75em; padding: 0.95em 1em; }
+  .kit p { display: grid; grid-template-columns: 1.7em 1fr; gap: 0.9em; align-items: center; }
+  .kit :global(img) { width: 1.7em; height: 1.7em; object-fit: contain; }
+  .kit p:nth-child(even) i { width: 72%; }
+
+  .h2 .lit { background: #f4f7fb; }
+  .lines { display: grid; gap: 1em; padding: 1em; }
+  .lines p { display: grid; gap: 0.5em; }
+  .lines b { height: 1.05em; background: var(--gold); }
+  .lines i + i { width: 62%; }
+
+  .launch { position: relative; flex: 1; }
+  .launch > svg { width: 100%; height: 4.6em; padding: 0.5em 0.6em 0; background: var(--gold); }
+  .launch p { display: grid; gap: 0.55em; padding: 0.9em 1em; }
+  .launch p b { width: 72%; height: 0.85em; border-radius: 0.2em; background: var(--navy); }
+  .launch p i + i { width: 60%; }
+  .launch span { position: absolute; width: 3.7em; height: 4.4em; border-radius: 0.5em; background: var(--navy); left: 0.7em; top: 8.7em; rotate: -4deg; }
+  .launch span + span { background: #f7846a; left: 3.3em; top: 9em; rotate: 3deg; }
+  .launch span + span + span { background: #cdebdb; left: 6em; top: 8.7em; rotate: 0deg; }
+
+  .h4 .lit { background: #f5f8fc radial-gradient(#c7d2e1 0.1em, transparent 0.12em) 0 0 / 1.4em 1.4em; }
+  .auto { position: relative; flex: 1; }
+  .auto::before { content: ''; position: absolute; left: 5em; top: 2em; width: 0.28em; height: 7.4em; margin-left: -0.14em; background: var(--gold); }
+  .auto::after { content: ''; position: absolute; left: 2.55em; right: 2.55em; top: 9.2em; height: 1.6em; border: 0.28em solid var(--gold); border-bottom: 0; border-radius: 0.5em 0.5em 0 0; }
+  .auto span { position: absolute; z-index: 1; left: 3.35em; top: 0.9em; display: grid; place-items: center; width: 3.3em; height: 3.3em; border-radius: 0.8em; background: #fff; box-shadow: 0 0 0 0.12em #c3cfde, 0 0.5em 1em -0.3em rgba(10, 23, 46, 0.3); }
+  .auto span:nth-child(2) { top: 5.3em; box-shadow: 0 0 0 0.24em var(--gold), 0 0.5em 1em -0.3em rgba(10, 23, 46, 0.3); font-size: 1em; }
+  .auto .ai-w { font-size: 1em; line-height: 1; text-indent: 0; }
+  .auto span:nth-child(3) { left: 1em; top: 10.2em; }
+  .auto span:nth-child(4) { left: 5.7em; top: 10.2em; }
+  .auto :global(:is(img, svg)) { width: 1.7em; height: 1.7em; object-fit: contain; }
+
+  .book { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.62em; padding: 1em; }
+  .book > b { font-size: 1.35em; line-height: 1.1; font-weight: 760; letter-spacing: -0.02em; }
+  .book .m { height: 0.95em; border-radius: 0; background: var(--gold); }
+  .book .m + .m { width: 58%; }
+  .book i:nth-of-type(5) { width: 74%; }
+  .lit p { font-weight: 560; }
+  .book p, .tele p { width: max-content; max-width: 94%; padding: 0.5em 0.8em 0.6em; border-radius: 0.9em 0.9em 0.9em 0.3em; background: #e3ebf5; font-size: 1em; line-height: 1.28; }
+  .book .q, .tele .q { justify-self: end; border-radius: 0.9em 0.9em 0.3em 0.9em; background: var(--navy); color: #fff; }
+  .book .q { margin-top: 0.7em; }
+  .book small { display: flex; align-items: center; gap: 0.3em; margin-top: 0.35em; font-size: 0.95em; font-weight: 640; color: #096749; }
+  .book small :global(svg) { width: 1.1em; height: 1.1em; }
+
+  .h6 .lit { background: #cbdceb; }
+  .tele { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6em; padding: 0 0.7em; }
+  .tele header { display: flex; align-items: center; gap: 0.55em; margin: 0 -0.7em 0.3em; padding: 0.6em 0.8em; background: #fff; font-size: 1.05em; font-weight: 720; }
+  .tele header :global(img) { width: 1.8em; height: 1.8em; }
+  .tele p { background: #fff; }
+  .tele .q { background: #d9f7be; color: var(--ink); }
+  .think { display: flex; gap: 0.4em; padding-block: 0.85em !important; }
+  .think i { width: 0.55em; height: 0.55em; background: #7888a3; animation: think 1050ms ease-in-out infinite; }
+  .think i:nth-child(2) { animation-delay: 150ms; }
+  .think i:nth-child(3) { animation-delay: 300ms; }
+
+  .shop header { display: flex; align-items: center; gap: 0.6em; padding: 0.55em 0.7em; font-size: 0.9em; font-weight: 700; color: var(--go); }
+  .shop header i { flex: 1; height: 1.1em; background: #e6ecf4; border-radius: 0.55em; }
+  .shop > div { padding: 1em 0.9em 0; background: #cdebdb; color: #12372c; }
+  .shop strong { display: block; font-size: 1.62em; line-height: 1.05; font-weight: 780; letter-spacing: -0.03em; }
+  .shop em { display: inline-block; margin-top: 0.8em; padding: 0.5em 0.9em; border-radius: 1.2em; background: #12372c; color: #fff; font-size: 0.84em; font-style: normal; font-weight: 680; white-space: nowrap; }
+  .shop :global(svg) { display: block; width: 100%; }
+  .shop > div :global(svg) { width: calc(100% + 1.8em); max-width: none; margin: 0.7em -0.9em 0; }
+  .shop > :global(svg) { border-top: 0.5em solid #fff; }
+
+  .h8 .lit { background: var(--gold); }
+  .own { display: grid; gap: 1.2em; padding: 1.1em 0.9em 0; }
+  .own strong { min-height: 2.1em; font-size: 2em; line-height: 1.04; font-weight: 790; letter-spacing: -0.035em; --caret: var(--navy); }
+  .own svg { width: 100%; }
+  .own path { fill: none; stroke: #b27f00; stroke-width: 2.6; stroke-dasharray: 7 6; }
+
+  /* The main button and the street belong together: a wave goes through the houses */
+  @media (hover: hover) and (pointer: fine) {
+    :global(.live) .street li { transition: transform 380ms var(--out) calc(var(--i) * 34ms); }
+    :global(.live) :global(.join:has(.btn:hover)) .street li { transform: translateY(-11u); }
+  }
+
+  /* A phone: the picture travels along the street */
+  @container (max-width: 500px) {
+    .cap3 { position: static; padding: 0 20px 18px; }
+    .street { --u: calc(100cqw / 390); --at: var(--b8); --cam: var(--m8); height: 492u; overflow-x: clip; overflow-y: visible; }
+    .street li { --W: var(--wn); left: calc(var(--xn) * var(--u)); height: calc(var(--hn) * var(--u)); }
+    .street ol, .walk { translate: calc(var(--cam) * -1 * var(--u)); }
+    .walk > b { left: -30u; bottom: -30u; width: 60u; height: 60u; font-size: 21u; box-shadow: 0 0 0 4u var(--navy); }
+    .walk > b { transform: translateY(calc(var(--up) * -454 * var(--u))); }
+    :global(.live) .street ol { transition: translate 640ms cubic-bezier(0.6, 0, 0.3, 1); }
+    :global(.live) .sky .walk { transition: transform 640ms cubic-bezier(0.6, 0, 0.3, 1), translate 640ms cubic-bezier(0.6, 0, 0.3, 1), opacity 320ms ease; }
+    :global(.live) .street:global([data-now='0']) { --at: var(--b0); }
+    :global(.live) .street:global([data-now='1']) { --at: var(--b1); }
+    :global(.live) .street:global([data-now='2']) { --at: var(--b2); }
+    :global(.live) .street:global([data-now='3']) { --at: var(--b3); }
+    :global(.live) .street:global([data-now='4']) { --at: var(--b4); }
+    :global(.live) .street:global([data-now='5']) { --at: var(--b5); }
+    :global(.live) .street:global([data-now='6']) { --at: var(--b6); }
+    :global(.live) .street:global([data-now='7']) { --at: var(--b7); }
+  }
+</style>

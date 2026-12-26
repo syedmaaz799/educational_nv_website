@@ -1,0 +1,130 @@
+---
+/* Project 4. Three people write to a tuition centre. The automation reads each message, decides how important it is and does the rest. */
+import Icon from '../pictures/Icon.astro';
+import Logo from '../Logo.astro';
+const people = [
+  { name: 'Bilal', say: 'Can you send me your price list?', needs: 'Asked for the price list', short: 'Price list', level: 'Low', mail: 'Hello Bilal, here is our price list.', from: 0, pace: 28 },
+  { name: 'Lina', say: 'I want to learn English, one hour a week.', needs: 'English, one hour a week', short: 'English', level: 'Medium', mail: 'Hello Lina, we have two free places.', from: 5, pace: 30 },
+  { name: 'Omar', say: 'My daughter has a maths exam in June. Can we start this week?', needs: 'Maths for the June exam', short: 'Maths, June exam', level: 'High', mail: 'Hello Omar, can we talk on Thursday?', from: 10, pace: 36 },
+].map((p) => { const sent = p.from + 0.5 + p.say.length / p.pace + 0.35; return { ...p, sent, read: sent + 0.75, out: sent + 1.6, next: p.from + 5 }; });
+const [b, l, o] = people;
+const at = (...n: number[]) => n.map((x) => x.toFixed(2)).join(' ');
+const during = (a: number, z: number) => `${a.toFixed(2)}-${z.toFixed(2)}`;
+const long = 18.5;
+---
+<div class="pic film" data-film={long} data-first="4.9" role="img" aria-label="Example: three people write to a tuition centre through a form. An AI agent reads each message. It gives Bilal a low, Lina a medium and Omar a high priority. The automation saves everyone in Google Sheets, answers them with Gmail, books a call with Omar in Google Calendar and tells the team in Slack.">
+  <div style="--w:1320;--h:640;--nh:600" data-wires>
+    <div class="win board at w" style="--x:0;--y:0;--s:1320"><div class="cap"><Logo of="n8n" />New student requests<span class="switch">Active<i></i></span></div><div class="canvas"></div></div>
+    <svg class="net" aria-hidden="true">
+      <g class="wire" data-from="form r .5" data-to="ai l" data-from-n="form b .5" data-to-n="ai t" data-in={at(b.sent + 0.1)} data-run={at(l.sent + 0.1, o.sent + 0.1)}></g>
+      <g class="wire" data-from="ai r" data-to="sheet l .55" data-from-n="ai b" data-to-n="sheet t" data-in={at(b.out)} data-run={at(l.out, o.out)}></g>
+      <g class="wire" data-from="ai r" data-to="mail l .5" data-from-n="none l" data-in={at(b.out + 0.35)} data-run={at(l.out + 0.35, o.out + 0.35)}></g>
+      <g class="wire" data-from="ai-box b" data-to="alert t .66" data-from-n="none l" data-in={at(o.out + 1.2)}></g>
+    </svg>
+
+    <div class="win form at" data-part="form" style="--x:40;--y:158;--s:372;--sn:350">
+      <div class="cap"><Icon of="form" /><span class="w">Form on your website</span><span class="n" style="--as:inline">A message from your website</span></div>
+      <div class="swap">
+        {people.map((p, i) => (
+          <div class:list={['one', { end: i === 2 }]} data-in={i === 2 ? during(p.from + 0.1, 99) : during(p.from + 0.1, p.next)}>
+            <b>{p.name}</b>
+            <p data-type={(p.from + 0.5).toFixed(2)} data-pace={p.pace}>{p.say}</p>
+            <span class="swap w"><span class="do" data-in={during(p.from + 0.1, p.sent)}>Send</span><span class="do ok end" data-in={i === 2 ? during(p.sent, 99) : during(p.sent, p.next)}><Icon of="tick" />Sent</span></span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="node at w" data-part="ai-box" style="--x:508;--y:232;--s:150">
+      <span class="b" data-part="ai"><span class="ai-w">AI</span>{people.map((p) => <i class="ring" data-in={during(p.read - 0.15, p.out - 0.1)}></i>)}</span>
+      <span class="t">AI agent</span>
+      <span class="swap level">{people.map((p, i) => <span class={`l${i}`} class:list={{ end: i === 2 }} data-in={during(p.out - 0.15, i === 2 ? 99 : p.next + 1.6)}>{p.level} priority</span>)}</span>
+    </div>
+    <div class="pill at n" data-part="ai" style="--as:flex;--xn:75;--yn:196;--sn:200"><b>AI</b><span class="swap"><span class="end" data-in={during(0, b.out - 0.15)}>AI agent</span>{people.map((p, i) => <span class:list={{ end: false }} data-in={during(p.out - 0.15, i === 2 ? 99 : p.next + 1.6)}>{p.level} priority</span>)}</span>{people.map((p) => <i class="ring" data-in={during(p.read - 0.15, p.out - 0.1)}></i>)}</div>
+
+    <div class="win sheet at" data-part="sheet" style="--x:744;--y:84;--s:540;--yn:272;--sn:350">
+      <div class="cap"><Logo of="sheets" />Student requests</div>
+      <table role="none">
+        <tr class="h"><td>1</td><td>Name</td><td>Needs</td><td>Priority</td></tr>
+        {people.map((p, i) => <tr data-in={(p.out + 0.45).toFixed(2)}><td>{i + 2}</td><td>{p.name}</td><td><span class="w">{p.needs}</span><span class="n" style="--as:inline">{p.short}</span></td><td><b class={`tag t${i}`}>{p.level}</b></td></tr>)}
+      </table>
+    </div>
+
+    <div class="win mails at" data-part="mail" style="--x:702;--y:374;--s:372;--yn:478;--sn:350">
+      <div class="cap w"><Logo of="gmail" />Answers</div>
+      <ul class="w">{people.map((p) => <li class="up" data-in={(p.out + 0.8).toFixed(2)}><span>{p.mail}</span><i class="tick2"></i></li>)}</ul>
+      <div class="row n" style="--as:flex"><Logo of="gmail" /><span class="swap">{people.map((p, i) => <span class:list={{ end: i === 2 }} data-in={during(p.out + 0.8, i === 2 ? 99 : p.next + 2.4)}><b>Answered {p.name}</b><small>{p.mail.split(', ')[1].replace(/^./, (c) => c.toUpperCase())}</small></span>)}</span></div>
+    </div>
+
+    <div class="win cal at drop" data-in={(o.out + 1.1).toFixed(2)} style="--x:1086;--y:352;--s:204;--yn:542;--sn:350">
+      <div class="w">
+        <div class="cap"><Logo of="gcal" />Thursday</div>
+        <ul class="hours"><li><span>5 pm</span></li><li><span>6 pm</span></li></ul>
+        <p class="ev from-l" data-in={(o.out + 1.6).toFixed(2)}><b>Call with Omar</b>5:00 to 5:30 pm</p>
+      </div>
+      <div class="row n" style="--as:flex"><Logo of="gcal" /><span><b>Call with Omar</b><small>Thursday, 5:00 to 5:30 pm</small></span><i class="tick2"></i></div>
+    </div>
+
+    <div class="win alert at pop w" data-part="alert" data-in={(o.out + 1.7).toFixed(2)} style="--x:393;--y:528;--s:288">
+      <Logo of="slack" /><span><b>Message to the team</b>Omar wants to start this week.</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .board { height: calc(640 * var(--u)); border-radius: 20u; }
+  .board .cap { height: 56u; font-size: 19u; padding: 0 24u; }
+  .board .switch { font-size: 17u; }
+  .board .canvas { height: 584u; }
+  .net { --wire: #b9c7da; --msg: var(--navy); }
+  .win:not(.board, .alert) { box-shadow: 0 0 0 1px rgba(15, 31, 58, 0.12), 0 4u 10u rgba(10, 23, 46, 0.08), 0 26u 50u -18u rgba(10, 23, 46, 0.36); }
+  .form { height: 312u; }
+  .form .cap, .sheet .cap, .mails .cap, .cal .cap { font-size: 18u; }
+  .form .cap :global(svg) { width: 25u; height: 25u; }
+  .one { padding: 20u 22u; }
+  .one b { font-size: 23u; line-height: 1.2; font-weight: 740; }
+  .one p { min-height: 88u; margin: 6u 0 18u; font-size: 21u; line-height: 1.38; --caret: var(--gold-deep); }
+  .do { display: flex; align-items: center; justify-content: center; gap: 8u; height: 56u; border-radius: 12u; background: var(--navy); color: #fff; font-size: 19u; font-weight: 680; }
+  .do.ok { background: var(--go); }
+  .do :global(svg) { width: 21u; height: 21u; }
+  .node .b { width: 108u; height: 108u; border-radius: 26u; box-shadow: 0 0 0 2u var(--navy), 0 18u 34u -10u rgba(10, 23, 46, 0.5); }
+  .node .ai-w { font-size: 39u; }
+  .node { padding-bottom: 20u; }
+  .node .t { margin-top: 13u; font-size: 19u; color: var(--ink); }
+  .level { font-size: 18u; font-weight: 680; line-height: 1.3; }
+  .l0 { color: #4d5c76; } .l1 { color: #7a5600; } .l2 { color: #b63a1c; }
+  .sheet td { font-size: 18u; padding: 10u 13u; }
+  .sheet td:nth-child(2) { width: 92u; }
+  .sheet td:last-child { width: 118u; }
+  .tag { padding: 3u 11u; border-radius: 12u; font-size: 16.5u; font-weight: 680; }
+  .t0 { background: #e3eaf4; } .t1 { background: #ffedb8; } .t2 { background: #ffd9cd; color: #8f2a10; }
+  :global(.live) .film:not(:global(.done)) tr:not(:global(.in), .h) .tag { background: none; color: transparent; }
+  .mails { height: 236u; }
+  .mails ul { display: grid; }
+  .mails li { display: flex; align-items: center; gap: 10u; height: 61u; padding: 0 18u; border-top: 1px solid #e6ecf4; font-size: 17.5u; line-height: 1.25; }
+  .mails li:first-child { border-top: 0; }
+  .cal { height: 262u; }
+  .hours li { position: absolute; left: 56u; right: 0; top: 80u; border-top: 1px solid #dbe3ed; }
+  .hours li:last-child { top: 230u; }
+  .hours span { position: absolute; left: -50u; top: -12u; font-size: 15.5u; color: #5a6880; white-space: nowrap; }
+  .ev { position: absolute; left: 62u; right: 8u; top: 80u; height: 75u; padding: 7u 11u; border-radius: 9u; /* half an hour */ background: #2f6fe4; color: #fff; font-size: 15.5u; line-height: 1.3; }
+  .ev b { display: block; font-size: 15.5u; font-weight: 700; }
+  .alert { display: flex; align-items: center; gap: 13u; padding: 13u 17u; font-size: 17u; line-height: 1.3; box-shadow: 0 0 0 3u var(--gold), 0 24u 50u -14u rgba(10, 23, 46, 0.5) !important; }
+  .alert :global(img) { width: 34u; height: 34u; }
+  .alert b { display: block; font-weight: 700; }
+
+  @container (max-width: 500px) {
+    .net { --wire: var(--edge); --msg: #fff; }
+    .form { height: 176u; }
+    .one { padding: 13u 18u; }
+    .one b { font-size: 18u; }
+    .one p { min-height: 0; margin: 2u 0 0; font-size: 18.5u; }
+    .form .cap, .sheet .cap { height: 44u; font-size: 16.5u; }
+    .sheet td { font-size: 16u; padding: 8u 9u; }
+    .sheet td:nth-child(2) { width: 62u; }
+    .sheet td:last-child { width: 97u; }
+    .tag { font-size: 15u; padding: 2u 9u; }
+    .mails, .cal { height: auto; }
+    .mails .swap { flex: 1; min-height: 44u; }
+  }
+</style>

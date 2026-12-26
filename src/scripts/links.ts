@@ -37,11 +37,10 @@ function go(hash: string, clicked = true) {
 }
 
 export default function start() {
-  const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
   document.addEventListener('click', (e) => {
     const link = (e.target as Element).closest?.('a[href*="#"]') as HTMLAnchorElement | null;
     if (!link || link.href.split('#')[0] !== location.href.split('#')[0] || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    if (menu?.open) menu.close();
+    document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
     if (go(link.hash)) e.preventDefault();
   });
   addEventListener('popstate', (e) => {
@@ -58,6 +57,7 @@ export default function start() {
   const parts = [...document.querySelectorAll<HTMLAnchorElement>('.top nav a[href^="#"]:not(.btn)')].map((link) => ({ link, part: document.getElementById(link.hash.slice(1))! }));
   const mark = () => {
     document.documentElement.classList.toggle('scrolled', scrollY > 6);
+    document.documentElement.classList.toggle('past', scrollY > innerHeight * 0.6);
     const line = innerHeight * 0.4;
     parts.forEach(({ link, part }) => {
       const { top, bottom } = part.getBoundingClientRect();

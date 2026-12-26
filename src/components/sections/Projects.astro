@@ -1,120 +1,190 @@
 ---
 /*
- * All eight projects. The first one is open.
- * On a wide screen one project is open at a time, and its picture stands beside the list.
- * On a small screen the picture opens under its title.
+ * What will I build? Eight projects, from easy to hard. Every one has its own place and its own size, and it runs.
+ * A wire comes down beside them. It fills with the scroll, and when it reaches a project, the project switches on (src/scripts/circuit.ts).
+ * The details of a project open in a panel (src/scripts/panel.ts). Without JavaScript they stand under the project.
  */
+import { projects, sayDays } from '../../data/program';
+import Icon from '../pictures/Icon.astro';
 import Text from '../Text.astro';
 import ToolRow from '../ToolRow.astro';
-import Toolkit from '../pictures/Toolkit.astro';
-import Prompts from '../pictures/Prompts.astro';
-import LaunchKit from '../pictures/LaunchKit.astro';
-import Lead from '../pictures/Lead.astro';
-import Documents from '../pictures/Documents.astro';
-import Telegram from '../pictures/Telegram.astro';
-import Website from '../pictures/Website.astro';
-import Final from '../pictures/Final.astro';
-import { projects, sayDays } from '../../data/program';
-const pictures = [Toolkit, Prompts, LaunchKit, Lead, Documents, Telegram, Website, Final];
+import Toolkit from '../projects/Toolkit.astro';
+import Prompts from '../projects/Prompts.astro';
+import LaunchKit from '../projects/LaunchKit.astro';
+import Requests from '../projects/Requests.astro';
+import Handbook from '../projects/Handbook.astro';
+import Telegram from '../projects/Telegram.astro';
+import Website from '../projects/Website.astro';
+import Showcase from '../projects/Showcase.astro';
+const pictures = [Toolkit, Prompts, LaunchKit, Requests, Handbook, Telegram, Website, Showcase];
+const dark = [2, 4, 6];
 ---
-<section class="section wrap" id="projects">
-  <h2>What you will build</h2>
-  <p class="lead">You finish the program with eight projects of your own. The first ones are easy. Open a project to see an example.</p>
-  <div class="in">
-    <div class="list" data-folds="one">
+<section class="section proj" id="projects">
+  <div class="wrap">
+    <div class="intro">
+      <h2>What you will build</h2>
+      <p class="lead">Eight projects that really work, from easy to hard. Here they are, running.</p>
+    </div>
+    <div class="floor" data-circuit>
+      <div class="trunk" aria-hidden="true"><i></i></div>
       {projects.map((p, i) => {
         const Picture = pictures[i];
         return (
-          <div class:list={['fold', { on: i === 0, shown: i === 0 }]} id={`project-${p.n}`}>
-            <h3><button type="button" aria-expanded="true" aria-controls={`project-${p.n}-about project-${p.n}-more`}><span class="name"><span class="no"><span class="vh">Project </span>{p.n}</span> <span class="t">{p.easy}</span></span><span class="sign"></span></button></h3>
-            <div class="body" id={`project-${p.n}-about`}><p class="about"><Text of={p.about} /></p></div>
-            <div class="show"><Picture /></div>
-            <div class="body" id={`project-${p.n}-more`}>
-              <div class="rest">
-                <ToolRow of={p.tools} label="Tools" />
-                <p>You build it on <a href={`#day-${p.days[0]}`}>{sayDays(p.days)}</a>.</p>
-                <div data-folds>
-                  <div class="fold small">
-                    <h4><button type="button" aria-expanded="true" aria-controls={`project-${p.n}-details`}><span class="t">More about this project</span><span class="sign"></span></button></h4>
-                    <div class="body" id={`project-${p.n}-details`}>
-                      <dl>
-                        <div><dt>Why it is useful</dt><dd><Text of={p.problem} /></dd></div>
-                        <div><dt>What you make</dt><dd><ul class="points">{p.parts.map((x) => <li><Text of={x} /></li>)}</ul></dd></div>
-                        <div><dt>What you learn</dt><dd><Text of={p.learn} /></dd></div>
-                        <div><dt>Level</dt><dd>{p.level}</dd></div>
-                        <div><dt>Cost of the tools</dt><dd><Text of={p.cost} /></dd></div>
-                      </dl>
-                    </div>
-                  </div>
-                </div>
+          <article class:list={['block', `b${p.n}`, { dark: dark.includes(p.n) }]} id={`project-${p.n}`}>
+            <svg class="branch" aria-hidden="true"><path class="w0" pathLength="1" /><path class="w1" pathLength="1" /><path class="frame" pathLength="1" /></svg>
+            <div class="about">
+              <div class="name">
+                <p class="when"><b>Project {p.n}</b><span><Text of={sayDays(p.days)} /></span></p>
+                <h3>{p.easy}</h3>
+              </div>
+              <div class="text">
+                <p class="say"><Text of={p.about} /></p>
+                <ToolRow of={p.tools} />
+                <a class="go open" href={`#project-${p.n}-more`} data-panel={p.n}>What you make and learn</a>
               </div>
             </div>
-          </div>
+            <button class="power" type="button" role="switch" aria-checked="false" aria-label={`Run the example of project ${p.n}`}><span class="off" aria-hidden="true">Paused</span><span class="on" aria-hidden="true">Running</span><i></i></button>
+            <div class="show"><Picture /></div>
+            <div class="more" id={`project-${p.n}-more`}>
+              <dl>
+                <div><dt>Why it is useful</dt><dd><Text of={p.problem} /></dd></div>
+                <div><dt>What you make</dt><dd><ul class="points">{p.parts.map((x) => <li><Text of={x} /></li>)}</ul></dd></div>
+                <div><dt>What you learn</dt><dd><Text of={p.learn} /></dd></div>
+                <div><dt>What the tools cost</dt><dd><Text of={p.cost} /></dd></div>
+                <div><dt>Level</dt><dd><Text of={p.level} /></dd></div>
+              </dl>
+            </div>
+          </article>
         );
       })}
     </div>
   </div>
+
+  <dialog class="panel" data-panel-box aria-labelledby="panel-title">
+    <div class="sheet2">
+      <div class="top5">
+        <p class="count"></p>
+        <button type="button" class="x" data-close><span class="vh">Close</span><Icon of="cross" /></button>
+      </div>
+      <div class="inner2" tabindex="0">
+        <h3 id="panel-title"></h3>
+        <div class="into"></div>
+      </div>
+      <div class="turn">
+        <button type="button" data-turn="-1"><small>Previous<span class="vh"> project: </span></small><span class="t1"></span></button>
+        <button type="button" data-turn="1"><small>Next<span class="vh"> project: </span></small><span class="t1"></span></button>
+      </div>
+    </div>
+  </dialog>
 </section>
 
 <style>
-  .in { margin-top: 30px; }
-  .name { display: grid; grid-template-columns: 1.5em minmax(0, 1fr); }
-  .no { color: var(--soft); font-weight: 500; }
-  .list > .fold > h3 > button { transition: padding-bottom 280ms var(--ease); }
-  .list > .fold.on > h3 > button { padding-bottom: 8px; }
-  .about { padding-bottom: 22px; color: var(--soft); font-size: 1.0625rem; }
-  .rest { padding-block: 22px 14px; font-size: 1.0625rem; }
-  .rest > p { margin-top: 14px; color: var(--soft); }
-  .rest > p a { color: var(--ink); font-weight: 600; display: inline-block; padding-block: 6px; }
+  .intro { display: grid; gap: 14px; }
+  .floor { position: relative; display: grid; gap: 60px; margin-top: 88px; }
+  .block { position: relative; display: flex; flex-direction: column; gap: 28px; margin-inline: calc(var(--gutter) * -1); padding: 34px var(--gutter) 40px; scroll-margin-top: calc(var(--bar) + 20px); }
+  .block:not(.dark) { background: var(--paper); }
+  .block.b8 { background: var(--gold); --soft: #3d3210; }
+  .when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 13px; min-height: 40px; margin-bottom: 12px; padding-right: 70px; font-size: 1.0625rem; color: var(--soft); }
+  .when b { padding: 4px 12px; border-radius: 9px; background: var(--navy); color: var(--white); font-weight: 680; }
+  .dark .when b { background: var(--gold); color: var(--navy); }
+  .say { max-width: 34em; color: var(--soft); }
+  .name + .text { margin-top: 12px; }
+  .text :global(.toolrow) { margin-top: 20px; }
+  .open { margin-top: 14px; }
 
-  /* The second step: a quiet title inside an open project */
-  .small { border: 0 !important; }
-  .small h4 { font-size: 1.0625rem; line-height: 1.4; font-weight: 600; }
-  .small button { width: auto; gap: 9px; padding-block: 11px; }
-  .small .sign { margin-top: 0.06em; }
-  dl { display: grid; gap: 14px; padding: 6px 0 14px; line-height: 1.5; }
-  dt { font-weight: 600; }
-  dd { color: var(--soft); }
+  /* The switch: it shows that the example runs, and it stops it */
+  .power { position: absolute; z-index: 1; right: var(--gutter); top: 34px; display: none; align-items: center; gap: 11px; height: 40px; font-size: 1.0625rem; font-weight: 640; touch-action: manipulation; }
+  :global(.live) .power { display: flex; }
+  .power::before { content: ''; position: absolute; inset: -6px -8px; }
+  .power i { position: relative; width: 56px; height: 32px; border-radius: 16px; background: #8493ab; transition: background-color 220ms ease; }
+  .power i::after { content: ''; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 12px; background: var(--white); transition: transform 260ms var(--out), width 160ms var(--out); }
+  .power[aria-checked='true'] i { background: var(--ok); }
+  .power[aria-checked='true'] i::after { transform: translateX(24px); }
+  .power:active i::after { width: 28px; }
+  .power span { display: none; }
 
-  .show { margin-inline: calc(var(--gutter) * -1); background: var(--stage); overflow: clip; }
-  .show > :global(.pic) { padding: 22px var(--gutter); }
+  .more { padding-top: 24px; border-top: 1px solid var(--line); }
+  :global(.js) .block .more { display: none; }
+  dl { display: grid; gap: 22px; }
+  dt { font-weight: 700; }
+  dd { margin-top: 2px; color: var(--soft); }
 
-  @media (max-width: 67.49em) {
-    :global(.js) .fold:not(.on) > .show { height: 0; visibility: hidden; }
-    :global(.js) .fold:not(.on, :global(.closing)) > .show { content-visibility: hidden; }
+  /* The wire. On a phone it runs from project to project, on a wide screen it comes down at the left (.trunk). */
+  .branch { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; overflow: visible; pointer-events: none; }
+  .branch path { fill: none; stroke: #b9c7da; stroke-width: 4; }
+  .branch .w1 { stroke: var(--gold-deep); stroke-width: 5; stroke-dasharray: 1 2; transition: stroke-dashoffset 620ms cubic-bezier(0.45, 0, 0.3, 1); }
+  :global(.live) .block:not(:global(.lit)) .w1 { stroke-dashoffset: 1; opacity: 0; }
+  .branch .frame { stroke: var(--gold-deep); stroke-width: 5; stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
+  :global(.live) .block:global(.lit) .frame { animation: around 1500ms cubic-bezier(0.5, 0, 0.3, 1) 520ms both; }
+  @keyframes around { 0% { stroke-dashoffset: 1; opacity: 1; } 70% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  .trunk { display: none; }
+
+  @media (min-width: 40em) {
+    .block { margin-inline: 0; padding: clamp(28px, 3vw, 56px); border-radius: clamp(24px, 2.2vw, 40px); }
+    .power { right: clamp(28px, 3vw, 56px); top: clamp(28px, 3vw, 56px); }
+    .power[aria-checked='false'] .off, .power[aria-checked='true'] .on { display: inline; }
+    .when { padding-right: 170px; }
   }
-  @media (min-width: 40em) and (max-width: 67.49em) {
-    .show { margin-inline: 0; border-radius: 24px; }
-    .show > :global(.pic) { padding: 32px; }
-  }
-
-  /*
-   * Wide screens. The titles and texts are one column, and all pictures lie on one ground in the other column.
-   * Only the picture of the open project is visible. The ground stays on the screen while a visitor goes down the list.
-   * 24 rows for the list, and one more that takes the space when the picture is taller than the list.
-   */
+  /* Tablets: the wide pictures would be too small to read, so they take the form for phones, only larger */
+  @media (min-width: 40em) and (max-width: 67.49em) { :is(.b3, .b4, .b7) .show { width: min(100%, 500px); margin-inline: auto; } }
   @media (min-width: 67.5em) {
-    :global(.js) .in {
-      --left: 336px; --gap: 40px;
-      --tall: min(596px, (100vw - var(--gutter) * 2 - var(--left) - var(--gap)) * 0.776);
-      display: grid; grid-template-columns: var(--left) minmax(0, 1fr); grid-template-rows: repeat(24, auto) 1fr; column-gap: var(--gap); margin-top: 44px;
-    }
-    :global(.js) .list, :global(.js) .list > .fold { display: contents; }
-    :global(.js) .list > .fold > :not(.show) { grid-column: 1; }
-    :global(.js) .list > .fold > h3 { border-top: 1px solid var(--line); }
-    :global(.js) .list > .fold:last-child > :last-child { border-bottom: 1px solid var(--line); }
-    :global(.js) .in::before, :global(.js) .show {
-      content: ''; grid-column: 2; grid-row: 1 / -1; align-self: start; aspect-ratio: 768 / 596; border-radius: 24px;
-      position: sticky; top: max(0px, min(var(--bar) + 20px, 100vh - var(--tall) - 16px));
-    }
-    :global(.js) .in::before { background: var(--stage); }
-    :global(.js) .show { display: grid; align-items: center; margin: 0; background: none; opacity: 0; visibility: hidden; transition: opacity 260ms ease, visibility 0s 260ms; }
-    :global(.js) .shown > .show { opacity: 1; visibility: visible; transition: opacity 260ms ease; }
-    :global(.js) .show > :global(.pic) { padding: 0; width: auto; margin-inline: 4.17%; }
-    .about, .rest { padding-left: calc(1.5 * clamp(1.1875rem, 1.12rem + 0.3vw, 1.3125rem)); }
-    .rest { padding-top: 0; }
-    html:not(.js) .show { margin-inline: 0; border-radius: 24px; }
-    html:not(.js) .show > :global(.pic) { padding: 32px; }
+    .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr); gap: 60px; align-items: end; }
+    .floor { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(76px, 6.4vw, 120px) clamp(24px, 2vw, 40px); margin-top: clamp(76px, 7vw, 130px); }
+    .show { margin-top: auto; }
+    .block { gap: clamp(30px, 2.6vw, 52px); }
+    .b1 { grid-column: span 7; }
+    .b2 { grid-column: span 5; }
+    .b5 { grid-column: span 5; }
+    .b6 { grid-column: span 7; }
+    .b3, .b4, .b7, .b8 { grid-column: 1 / -1; }
+    :is(.b3, .b4, .b7) .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: 0 clamp(40px, 6vw, 120px); }
+    :is(.b3, .b4, .b7) .text { padding-top: 64px; }
+    :is(.b3, .b7) h3 { font-size: clamp(2.25rem, 1.1rem + 2.5vw, 3.875rem); letter-spacing: -0.034em; line-height: 1.02; font-weight: 750; }
+    .b4 { margin-inline: calc(var(--gutter) * -1); border-radius: 0; padding: clamp(60px, 6vw, 116px) var(--gutter); }
+    .b4 h3 { font-size: clamp(2.5rem, 1.1rem + 3.4vw, 5rem); letter-spacing: -0.036em; line-height: 1; font-weight: 760; }
+    .b4 .power { right: var(--gutter); top: clamp(60px, 6vw, 116px); }
+    .b8 { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 24px clamp(36px, 4.4vw, 84px); }
+    .b8 h3 { font-size: clamp(2.375rem, 1.1rem + 2.9vw, 4.375rem); letter-spacing: -0.036em; line-height: 1; font-weight: 760; }
+    .b8 .show { margin: 0; grid-area: 1 / 2 / span 2; }
+    .b8 .power { position: relative; right: auto; top: auto; justify-self: start; grid-area: 2 / 1; }
+    .b8 .when { padding-right: 0; }
+    :global(.live) .trunk { display: block; position: absolute; z-index: 1; left: calc(var(--gutter) * -0.5 - 2px); top: 0; width: 4px; background: #b9c7da; }
+    .trunk i { position: absolute; inset: 0 -0.5px; background: var(--gold-deep); transform: scaleY(0); transform-origin: 0 0; will-change: transform; }
   }
-  @media (min-width: 80em) { :global(.js) .in { --left: 392px; --gap: 56px; } }
+
+  /* The panel with the details: from the right on a wide screen, from below on a phone */
+  .panel { position: fixed; inset: auto 0 0; width: 100%; max-width: none; height: auto; max-height: min(88svh, 760px); margin: 0; padding: 0; border: 0; border-radius: 24px 24px 0 0; background: var(--white); color: var(--ink); overflow: hidden; overscroll-behavior: contain; transform: translateY(100%); transition: transform 380ms var(--drawer), overlay 380ms allow-discrete, display 380ms allow-discrete; }
+  .panel::backdrop { background: rgba(8, 17, 34, 0); transition: background-color 300ms ease, overlay 380ms allow-discrete, display 380ms allow-discrete; }
+  .panel[open] { transform: none; }
+  .panel[open]::backdrop { background: rgba(8, 17, 34, 0.62); }
+  @starting-style { .panel[open] { transform: translateY(100%); } .panel[open]::backdrop { background: rgba(8, 17, 34, 0); } }
+  .sheet2 { display: flex; flex-direction: column; max-height: inherit; }
+  .top5 { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 14px 10px var(--gutter); background: var(--navy); color: var(--white); }
+  .count { font-weight: 640; }
+  .x { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; touch-action: manipulation; transition: transform 160ms var(--out), background-color 160ms ease; }
+  .x:active { transform: scale(0.94); }
+  .x :global(svg) { width: 28px; height: 28px; }
+  .inner2 { flex: 1; min-height: 0; padding: 26px var(--gutter) 30px; overflow-y: auto; overscroll-behavior: contain; outline: none; }
+  .into { margin-top: 24px; }
+  .into .more { padding: 0; border: 0; }
+  .swapping :is(h3, .into) { opacity: 0; transform: translateX(calc(var(--way, 1) * -14px)); transition: opacity 110ms ease, transform 110ms ease; }
+  .inner2 :is(h3, .into) { transition: opacity 220ms ease, transform 320ms var(--out); }
+  .turn { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+  .turn button { min-height: 68px; padding: 10px var(--gutter); font-size: 1.0625rem; line-height: 1.25; font-weight: 640; touch-action: manipulation; transition: background-color 160ms ease; }
+  .turn small { display: block; font-size: 1rem; font-weight: 500; color: var(--soft); }
+  .turn button + button { border-left: 1px solid var(--line); text-align: right; }
+  .turn button:active { background: var(--paper); }
+  @media (max-width: 39.99em) { .panel h3 { font-size: 1.625rem; } }
+  @media (min-width: 40em) {
+    .panel { inset: 0 0 0 auto; width: min(620px, 92vw); height: 100%; max-height: none; border-radius: 0; transform: translateX(100%); }
+    @starting-style { .panel[open] { transform: translateX(100%); } }
+    .sheet2 { height: 100%; }
+    .top5 { padding: 16px 20px 16px 44px; }
+    .inner2 { padding: 40px 44px; }
+    .turn button { min-height: 84px; padding: 14px 44px; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .x:hover { background: var(--rise); }
+    .turn button:hover { background: var(--paper); }
+  }
 </style>

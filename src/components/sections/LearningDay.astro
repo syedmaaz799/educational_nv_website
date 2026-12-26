@@ -1,0 +1,276 @@
+---
+/*
+ * How does a day work? First the recorded lesson, then the live class.
+ * The lesson of Day 14 explains a trigger with a doorbell. Wide screens: the page scrolls through the open door into the class (src/scripts/scenes.ts, learningDay).
+ * Phones: the door opens while the lesson moves up, and the class slides over it. Without JavaScript the two parts stand under each other.
+ */
+import Icon from '../pictures/Icon.astro';
+import Logo from '../Logo.astro';
+const Wire = { a: 'M930 298V120L902 92H788', b: 'M712 92H642L586 148V160L556 190H492' };
+---
+<section class="section how" id="how">
+  <div class="wrap intro">
+    <h2>Every learning day has two parts</h2>
+    <p class="lead">The lesson always prepares you for the class of the same day.</p>
+  </div>
+
+  <div class="two" data-day>
+    <div class="pin">
+      <div class="lesson wrap">
+        <div class="screen pic film" data-film="9.6" data-first="1.9" role="img" aria-label="Example: a recorded lesson with the title The trigger starts everything. Someone rings a doorbell, and the lamp and the window light up. The subtitles say: A trigger is like a doorbell. It starts the next steps.">
+          <div style="--w:1120;--h:600;--nh:338">
+            <div class="scene">
+              <svg viewBox="0 0 1120 630">
+                <path fill="#2d4f86" d="M0 0h1120v572H0z" />
+                <path fill="none" stroke="#3b619d" stroke-width="6" stroke-linecap="round" d="M50 470h74M100 510h54M520 330h52M550 470h44M986 480h84M960 520h50M60 150h50M1010 190h60M40 330h64M528 258h40" />
+                <path fill="#182c50" d="M0 572h1120v58H0z" />
+                <path fill="#d5deea" d="M592 556h316v20H592z" />
+                <g>
+                  <rect x="190" y="150" width="300" height="250" rx="8" fill="#e9eef6" />
+                  <path fill="#14264a" d="M208 168h123v98H208zM349 168h123v98H349zM208 284h123v98H208zM349 284h123v98H349z" />
+                  <g data-in="3.1-8.9" class="end">
+                    <path fill="#ffd66e" d="M208 168h123v98H208zM349 168h123v98H349zM208 284h123v98H208zM349 284h123v98H349z" />
+                    <path fill="#14264a" d="M384 382c-3-26 6-40 18-46-10-7-13-18-11-32l13 8c5-2 11-2 16 0l13-8c2 14-1 25-11 32 12 6 21 20 18 46zM440 382c16 0 20-12 12-24 18 6 18 24 4 24z" />
+                  </g>
+                  <rect x="172" y="398" width="336" height="20" rx="6" fill="#c3cfde" />
+                </g>
+                <path fill="#e9eef6" d="M616 126h268v446H616z" />
+                <path fill="#c3cfde" d="M738 48h24v26h-24zM714 100a36 36 0 0 1 72 0z" />
+                <g data-in="2.7-8.9" class="end"><path fill="#ffe7a8" fill-opacity=".34" d="M714 102h72l110 150H604z" /><path fill="#ffc83d" d="M730 100a20 20 0 0 0 40 0z" /></g>
+                <rect x="905" y="298" width="50" height="86" rx="15" fill="#e9eef6" />
+                <circle cx="930" cy="341" r="17" fill="#ee6546" />
+                <circle cx="930" cy="341" r="17" fill="#ffc83d" class="end" data-in="1.7-8.9" />
+                <g class="waves" data-in="1.7-3.4"><circle cx="930" cy="341" r="34" /><circle cx="930" cy="341" r="34" /><circle cx="930" cy="341" r="34" /></g>
+              </svg>
+              <svg class="net" viewBox="0 0 1120 630">
+                <g class="wire end" data-in="1.8-8.9"><path class="w0" pathLength="1" d={Wire.a} /><path class="w1" pathLength="1" d={Wire.a} /></g>
+                <g class="wire end" data-in="2.4-8.9"><path class="w0" pathLength="1" d={Wire.b} /><path class="w1" pathLength="1" d={Wire.b} /></g>
+              </svg>
+              <svg class="hand" viewBox="0 0 200 110" data-in="0.7-2.5"><path fill="#ee6546" d="M104 14l100-14v96l-100-8z" /><path fill="#f7cda9" d="M108 24C92 14 70 12 56 20H12a10 10 0 0 0 0 20h36c-6 8-2 18 6 20-4 8 2 16 10 18 14 6 32 6 44 0z" /></svg>
+              <div class="hole" data-hole><div class="peek"><b>Live class</b><span><i></i><i></i><i></i></span></div></div>
+              <div class="door"><i class="pane"></i><b>14</b><i class="pane low"></i><i class="knob"></i></div>
+            </div>
+            <p class="title"><span>Day 14</span> The trigger starts everything</p>
+            <p class="subs swap"><span data-in="0.5-4"><span>A trigger is like a doorbell.</span></span><span class="end" data-in="4.2-9"><span>It starts the next steps.</span></span></p>
+            <i class="bar2"><i></i></i>
+          </div>
+        </div>
+        <div class="say">
+          <h3>1. You watch a short lesson</h3>
+          <p>It is recorded. You watch it before class, in your own time. It explains the new idea with simple examples.</p>
+        </div>
+      </div>
+
+      <div class="class dark">
+        <div class="wrap">
+          <div class="say">
+            <h3>2. You build it in the live class</h3>
+            <div>
+              <p>You meet the teacher and the group online. You build something real, ask questions and fix problems together.</p>
+              <a class="go" href="#day-14">See Day 14, your first automation</a>
+            </div>
+          </div>
+          <div class="room pic film" data-film="15.4" data-first="4.2" role="img" aria-label="Example: a live class online. Omar builds an automation that reads the tasks of the day and sends an email every morning. One step is red. The teacher helps in the chat: Open it and choose your Gmail account. Then the step turns green, and the email arrives.">
+            <div style="--w:1280;--h:540;--nh:632">
+              <div class="win canvas at" style="--x:0;--y:0;--s:856">
+                <p class="cap"><Logo of="n8n" />My first automation<span class="end w soft2">Omar shows the screen</span></p>
+                <svg class="net w" viewBox="0 0 856 540"><g class="wire" data-in="0" data-run="0.5 9.1"><path class="w0" pathLength="1" d="M210 216H360" /><path class="w1" pathLength="1" d="M210 216H360" /><path class="w2" pathLength="1" d="M210 216H360" /></g><g class="wire" data-in="0" data-run="1.4 9.9"><path class="w0" pathLength="1" d="M490 216H640" /><path class="w1" pathLength="1" d="M490 216H640" /><path class="w2" pathLength="1" d="M490 216H640" /></g></svg>
+                <svg class="net n" viewBox="0 0 350 276"><g class="wire" data-in="0" data-run="0.5 9.1"><path class="w0" pathLength="1" d="M92 90H140" /><path class="w1" pathLength="1" d="M92 90H140" /><path class="w2" pathLength="1" d="M92 90H140" /></g><g class="wire" data-in="0" data-run="1.4 9.9"><path class="w0" pathLength="1" d="M208 90H262" /><path class="w1" pathLength="1" d="M208 90H262" /><path class="w2" pathLength="1" d="M208 90H262" /></g></svg>
+                <div class="step at" style="--x:62;--y:140;--s:156;--xn:14;--yn:52;--sn:86"><span class="b2"><Icon of="clock" /><i class="tick end" data-in="0.45-8.9 9.05"></i></span>Every morning</div>
+                <div class="step at" style="--x:348;--y:140;--s:156;--xn:132;--yn:52;--sn:86"><span class="b2"><Logo of="sheets" /><i class="tick end" data-in="1.2-8.9 9.75"></i></span>Read my tasks</div>
+                <div class="step at" style="--x:634;--y:140;--s:156;--xn:250;--yn:52;--sn:86"><span class="b2 last" data-do="0:wait 2.1:red 8.9:wait 10.5:ok"><Logo of="gmail" /><i class="tick end" data-in="10.5"></i><i class="help3" data-in="2.1-8.9">!</i></span>Send me an email</div>
+                <div class="pick at up" data-in="5.7-8.7" style="--x:474;--y:352;--s:356;--xn:112;--yn:192;--sn:226">
+                  <b>Gmail account</b>
+                  <p class="swap"><span class="ch" data-in="5.7-7.2">Choose an account</span><span data-in="7.2-8.8">Omar’s Gmail<i class="tick2"></i></span></p>
+                </div>
+                <div class="got at up end" data-in="10.9-15.3" style="--x:40;--y:376;--s:470;--xn:12;--yn:194;--sn:326"><Logo of="gmail" /><p><b>Good morning, Omar</b><span>You have three tasks today.</span></p></div>
+              </div>
+              <div class="win talk3 at" style="--x:880;--y:0;--s:400;--yn:288">
+                <p class="cap"><i class="live-dot"></i>Live class</p>
+                <div class="lines">
+                  <p class="end" data-in="2.6-15.2"><b>Omar</b>My email step is red.</p>
+                  <p class="end teach" data-in="4.2-15.2"><b>Teacher</b>Open it and choose your Gmail account.</p>
+                  <p class="end" data-in="11.6-15.2"><b>Omar</b>It works now!</p>
+                  <p class="end" data-in="12.9-15.2"><b>Lina</b>Mine works too.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .how { padding-bottom: 0; background: var(--paper); }
+  .say h3 { font-size: clamp(1.75rem, 1.25rem + 1.9vw, 3.375rem); letter-spacing: -0.032em; font-weight: 750; }
+  .say p { max-width: 32em; margin-top: 10px; color: var(--soft); }
+  .lesson { margin-top: 34px; }
+  .lesson .say { padding: 24px 0 72px; }
+  .class { position: relative; padding-block: 40px 56px; }
+  .class .say { margin-bottom: 30px; }
+  .class .go { margin-top: 10px; }
+
+  /* ---------- The lesson ---------- */
+  .screen > div { border-radius: 22u; background: #2d4f86; overflow: hidden; box-shadow: 0 40u 90u -30u rgba(10, 23, 46, 0.6); isolation: isolate; --v: var(--u); }
+  .scene { --u: var(--v); position: absolute; left: 0; top: -30u; width: 1120u; height: 630u; }
+  .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  .scene .net path { stroke: #46689f; stroke-width: 6; }
+  .scene .net path:global(.w1) { stroke: var(--gold); stroke-width: 8; }
+  .waves circle { fill: none; stroke: var(--gold); stroke-width: 6; transform-origin: 930px 341px; animation: wave 1150ms cubic-bezier(0.2, 0.6, 0.4, 1) infinite; }
+  .waves circle:nth-child(2) { animation-delay: 260ms; }
+  .waves circle:nth-child(3) { animation-delay: 520ms; }
+  @keyframes wave { 0% { transform: scale(0.6); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(2.1); opacity: 0; } }
+  .scene > .hand { inset: auto; left: 945u; top: 312u; width: 210u; height: 116u; }
+  :global(.live) .film:not(:global(.done)) .hand:not(:global(.in)) { transform: translateX(220u); }
+  .film .hand:global(.in) { animation: ring 1700ms ease-in-out 120ms; }
+  @keyframes ring { 0%, 42% { transform: none; } 52% { transform: translateX(-9u); } 64%, 100% { transform: none; } }
+
+  .hole, .door { position: absolute; left: 640u; top: 150u; width: 220u; height: 420u; }
+  .hole { display: grid; place-items: center; background: var(--navy); overflow: hidden; }
+  .peek { display: grid; justify-items: center; gap: 20u; color: var(--white); font-size: 36u; }
+  .peek b { font-weight: 740; letter-spacing: -0.02em; }
+  .peek span { display: flex; gap: 10u; }
+  .peek i { width: 44u; height: 44u; border-radius: 50%; background: var(--gold); }
+  .peek i:nth-child(2) { background: #9ed8bb; }
+  .peek i:nth-child(3) { background: #f5b1a0; }
+  .door { background: #b5452c; transform: perspective(1500u) rotateY(calc(var(--open, 0) * -112deg)); transform-origin: 0 50%; backface-visibility: visible; box-shadow: inset 0 0 0 7u #cf5a3e; }
+  .door b { opacity: clamp(0, (0.8 - var(--open, 0)) * 30, 1); position: absolute; left: 0; right: 0; top: 150u; color: #ffe2a8; font-size: 42u; line-height: 1; font-weight: 760; text-align: center; letter-spacing: -0.02em; }
+  .pane { position: absolute; left: 34u; right: 34u; top: 34u; height: 96u; border-radius: 6u; background: #ffd66e; }
+  .pane.low { top: 226u; height: 158u; background: none; box-shadow: inset 0 0 0 6u #cf5a3e; }
+  .knob { position: absolute; right: 13u; top: 214u; width: 17u; height: 17u; border-radius: 50%; background: var(--gold); }
+
+  .title { position: absolute; left: 34u; top: 26u; z-index: 2; color: var(--white); font-size: 33u; font-weight: 720; letter-spacing: -0.02em; }
+  .title span { display: inline-block; margin-right: 10u; padding: 3u 14u; border-radius: 11u; background: var(--gold); color: var(--navy); }
+  .subs { position: absolute; left: 0; right: 0; bottom: 34u; z-index: 2; justify-items: center; color: var(--white); font-size: 38u; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; text-align: center; }
+  .subs span span { padding: 9u 24u 11u; border-radius: 13u; background: rgba(8, 17, 34, 0.9); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .bar2 { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 9u; background: rgba(8, 17, 34, 0.6); }
+  .bar2 i { display: block; height: 100%; background: var(--coral); transform-origin: 0 50%; transform: scaleX(0.62); }
+  :global(.live) .bar2 i { animation: plays 48s linear infinite; }
+  @keyframes plays { from { transform: scaleX(0.2); } to { transform: scaleX(1); } }
+  @container (max-width: 500px) {
+    .screen > div { --v: calc(var(--u) * 0.515); border-radius: 18u; }
+    .scene { left: calc(-333 * var(--v)); top: calc(20 * var(--v)); }
+    .title { left: 14u; top: 12u; font-size: 17.5u; }
+    .title span { padding: 2u 8u; margin-right: 5u; border-radius: 7u; }
+    .subs { bottom: 18u; font-size: 19.5u; }
+    .subs span span { padding: 5u 13u 6u; border-radius: 9u; }
+    .bar2 { height: 5u; }
+  }
+
+  /* ---------- The live class ---------- */
+  .room .win { height: 540u; }
+  .room .cap { height: 64u; padding: 0 24u; font-size: 23u; gap: 13u; background: #fff; }
+  .room .cap :global(img) { height: 24u; }
+  .soft2 { color: var(--soft); font-weight: 500; font-size: 20u; }
+  .room .net path { stroke: #b9c7da; stroke-width: 5; }
+  .room .net path:global(.w2) { stroke: var(--gold-deep); stroke-width: 12; }
+  .step { font-size: 22u; line-height: 1.2; font-weight: 660; text-align: center; white-space: nowrap; }
+  .b2 { position: relative; display: grid; place-items: center; width: 156u; height: 152u; margin-bottom: 16u; border-radius: 34u; background: #fff; box-shadow: 0 0 0 3u #c3cfde, 0 16u 34u -10u rgba(10, 23, 46, 0.35); }
+  :global(.live) .b2 { transition: box-shadow 260ms ease; }
+  .b2 > :global(:is(img, svg)) { width: 74u; height: 74u; object-fit: contain; }
+  .step { display: grid; justify-items: center; justify-content: center; } /* a label wider than its box stays in the middle */
+  .room .tick { width: 42u; height: 42u; right: -14u; top: -14u; }
+  .last:global([data-now='red']) { box-shadow: 0 0 0 7u #d9452b, 0 16u 34u -10u rgba(10, 23, 46, 0.35); }
+  :global(.live) .last:global([data-now='red']) { animation: no 420ms ease; }
+  @keyframes no { 20%, 60% { transform: translateX(-7u); } 40%, 80% { transform: translateX(7u); } }
+  .last:global([data-now='ok']) { box-shadow: 0 0 0 7u var(--ok), 0 16u 34u -10u rgba(10, 23, 46, 0.35); }
+  .help3 { position: absolute; right: -14u; top: -14u; display: grid; place-items: center; width: 42u; height: 42u; border-radius: 50%; background: #d9452b; color: #fff; font-style: normal; font-size: 28u; font-weight: 800; }
+  .pick, .got { z-index: 2; padding: 20u 22u; border-radius: 18u; background: #fff; box-shadow: 0 0 0 1px #cbd6e4, 0 26u 50u -14u rgba(10, 23, 46, 0.5); }
+  .pick b { font-size: 20u; font-weight: 640; color: #44516a; }
+  .pick p { margin-top: 8u; border-radius: 12u; box-shadow: inset 0 0 0 2u #aebcd0; }
+  .pick .swap span { display: flex; align-items: center; height: 56u; padding: 0 16u; font-size: 23u; font-weight: 640; }
+  .pick .ch { color: #5b6880; font-weight: 450 !important; }
+  .got { display: flex; align-items: center; gap: 18u; }
+  .got :global(img) { width: 50u; height: 40u; object-fit: contain; }
+  .got b, .got span { display: block; font-size: 24u; line-height: 1.25; }
+  .got span { font-size: 21u; }
+  .live-dot { width: 15u; height: 15u; border-radius: 50%; background: #d9452b; animation: beat 1.6s ease-in-out infinite; }
+  @keyframes beat { 50% { opacity: 0.35; } }
+  .lines { display: grid; gap: 14u; padding: 20u; }
+  .lines p { width: fit-content; max-width: 340u; padding: 12u 18u 14u; border-radius: 18u 18u 18u 6u; background: #eaf0f8; font-size: 23u; line-height: 1.28; }
+  .lines b { display: block; font-size: 18u; color: #44516a; font-weight: 660; }
+  .lines .teach { justify-self: end; border-radius: 18u 18u 6u 18u; background: #ffedb8; }
+  :global(.live) .film:not(:global(.done)) .lines p:not(:global(.in)) { transform: translateY(18u); }
+  @container (max-width: 500px) {
+    .room .canvas { height: 276u; }
+    .room .talk3 { height: 344u; }
+    .room .cap { height: 40u; padding: 0 14u; font-size: 16u; gap: 9u; }
+    .room .cap :global(img) { height: 17u; }
+    .room .net path { stroke-width: 3; }
+    .room .net path:global(.w2) { stroke-width: 7; }
+    .step { font-size: 15.5u; line-height: 1.15; white-space: normal; }
+    .b2 { width: 78u; height: 76u; margin-bottom: 8u; border-radius: 20u; }
+    .b2 > :global(:is(img, svg)) { width: 38u; height: 38u; }
+    .room .tick, .help3 { width: 26u; height: 26u; right: -8u; top: -8u; }
+    .help3 { font-size: 18u; }
+    .last:global([data-now='red']) { box-shadow: 0 0 0 4u #d9452b; }
+    .last:global([data-now='ok']) { box-shadow: 0 0 0 4u var(--ok); }
+    .pick, .got { padding: 10u 13u; border-radius: 13u; }
+    .pick b { font-size: 14.5u; }
+    .pick p { margin-top: 3u; }
+    .pick .swap span { height: 34u; padding: 0 11u; font-size: 16.5u; }
+    .got { gap: 12u; }
+    .got :global(img) { width: 34u; height: 28u; }
+    .got b { font-size: 17.5u; }
+    .got span { font-size: 16u; }
+    .live-dot { width: 10u; height: 10u; }
+    .lines { gap: 9u; padding: 13u; }
+    .lines p { max-width: 270u; padding: 8u 14u 9u; border-radius: 15u 15u 15u 5u; font-size: 18u; }
+    .lines b { font-size: 14.5u; }
+    .lines .teach { border-radius: 15u 15u 5u 15u; }
+  }
+
+  /* Tablets: the same picture with larger words */
+  @container (min-width: 500.02px) and (max-width: 900px) {
+    .room .cap { font-size: 27u; }
+    .soft2 { font-size: 24u; }
+    .step { font-size: 26u; }
+    .pick b { font-size: 24u; }
+    .pick .swap span { font-size: 26u; }
+    .got b { font-size: 27u; }
+    .got span { font-size: 25u; }
+    .lines { gap: 12u; padding: 18u; }
+    .lines p { max-width: 364u; font-size: 26u; line-height: 1.24; }
+    .lines b { font-size: 22u; }
+  }
+
+  /* Phones: the class slides over the lesson */
+  @media (max-width: 67.49em) {
+    :global(.live) .class { z-index: 2; border-radius: 28px 28px 0 0; margin-top: -28px; }
+    :global(.live) .lesson { position: sticky; top: calc(var(--bar) + 14px); }
+  }
+
+  @media (min-width: 67.5em) {
+    .intro { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: clamp(40px, 5vw, 100px); align-items: end; }
+    .lesson { margin-top: 50px; }
+    .say { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: clamp(40px, 5vw, 100px); }
+    .say p { margin-top: 0; font-size: clamp(1.125rem, 1.4vw, 1.5rem); line-height: 1.42; }
+
+    /* Pinned: the door opens, and the page goes through it */
+    :global(.live) .two { height: 350svh; }
+    :global(.live) .pin { position: sticky; top: var(--bar); height: calc(100svh - var(--bar)); overflow: clip; }
+    :global(.live) .lesson, :global(.live) .class { position: absolute; inset: 0; margin: 0 auto; }
+    :global(.live) .lesson { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: center; padding-block: 34px 30px; }
+    :global(.live) .screen { --most: calc((100svh - var(--bar) - 236px) / 600); will-change: transform; }
+    :global(.live) .lesson .say { padding: 26px 0 0; }
+    :global(.live) .subs { opacity: clamp(0, 1 - var(--open, 0) * 5, 1); }
+    :global(.live) .class { clip-path: inset(0 0 0 100%); }
+    :global(.live) .class .wrap { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; gap: 30px; }
+    :global(.live) .class .say { margin: 0; }
+    .room { --most: calc((100svh - var(--bar) - 290px) / 540); align-self: center; }
+    .class .go { margin-top: 6px; }
+    /* Short laptop screens: the pictures take the room */
+    @media (max-height: 800px) {
+      :global(.live) .lesson { padding-block: 20px 22px; }
+      :global(.live) .screen { --most: calc((100svh - var(--bar) - 186px) / 600); }
+      :global(.live) .lesson .say { padding-top: 22px; }
+      .class { padding-block: 24px 26px; }
+      :global(.live) .class .wrap { gap: 20px; }
+      .room { --most: calc((100svh - var(--bar) - 194px) / 540); }
+      .class .say p { font-size: 1.125rem; line-height: 1.36; }
+      .class .go { margin-top: 2px; }
+    }
+  }
+</style>

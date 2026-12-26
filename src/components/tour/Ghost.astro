@@ -1,0 +1,30 @@
+---
+/* A large, quiet shape of another app in the background. It gives the hero its depth. */
+interface Props { of: 'chat' | 'page' | 'sheet' | 'site'; at: [number, number, number, number]; tilt?: number }
+const { of, at: [x, y, w, h], tilt = 0 } = Astro.props;
+---
+<div class:list={['ghost', of]} style={`--x:${x};--y:${y};--gw:${w};--gh:${h};--r:${tilt}deg`} aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<style>
+  .ghost { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--gw) * var(--u)); height: calc(var(--gh) * var(--u)); border-radius: 26u; background: #172a4d; transform: rotate(var(--r)); overflow: hidden; }
+  .ghost i { position: absolute; border-radius: 12u; background: #1e345e; }
+  .chat i { height: 52u; border-radius: 26u; }
+  .chat i:nth-child(1) { right: 30u; top: 34u; width: 52%; }
+  .chat i:nth-child(2) { left: 30u; top: 104u; width: 66%; }
+  .chat i:nth-child(3) { right: 30u; top: 174u; width: 38%; }
+  .chat i:nth-child(4) { left: 30u; top: 244u; width: 58%; }
+  .page i { left: 36u; height: 18u; }
+  .page i:nth-child(1) { top: 40u; width: 46%; height: 34u; }
+  .page i:nth-child(2) { top: 104u; width: 76%; }
+  .page i:nth-child(3) { top: 140u; width: 70%; }
+  .page i:nth-child(4) { top: 176u; width: 58%; }
+  .sheet i { left: 0; right: 0; height: 3u; border-radius: 0; }
+  .sheet i:nth-child(1) { top: 0; height: 58u; }
+  .sheet i:nth-child(2) { top: 112u; }
+  .sheet i:nth-child(3) { top: 168u; }
+  .sheet i:nth-child(4) { top: 58u; bottom: 0; height: auto; left: 34%; right: auto; width: 3u; }
+  .site i:nth-child(1) { left: 0; right: 0; top: 0; height: 54u; border-radius: 0; }
+  .site i:nth-child(2) { left: 24u; right: 24u; top: 78u; height: 40%; }
+  .site i:nth-child(3) { left: 24u; width: 43%; bottom: -20u; height: 30%; }
+  .site i:nth-child(4) { right: 24u; width: 43%; bottom: -20u; height: 30%; }
+</style>

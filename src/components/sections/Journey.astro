@@ -1,0 +1,513 @@
+---
+/*
+ * How does it grow? One board, four weeks. It starts with one question to an AI. Every week adds something,
+ * and the same AI ends as your own assistant that other people use.
+ * The scroll moves the visitor through the 24 days (src/scripts/scenes.ts, journey). While they stay in a week, its part of the film plays again and again.
+ * Wide screens: the board fills the screen, the text of the week stands beside it. Phones: the board stays on top, the texts run under it.
+ * Without JavaScript, or with less motion: the finished board and four short texts.
+ */
+import { days, weeks } from '../../data/program';
+import type { ToolName } from '../../data/tools';
+import Icon from '../pictures/Icon.astro';
+import Logo from '../Logo.astro';
+import Text from '../Text.astro';
+
+const t = (n: number) => String(Math.round(n * 100) / 100);
+const span = (from: number, to: number) => `${t(from)}-${t(to)}`;
+const works: string[] = []; // when the AI works: it gets its gold ring
+
+// Week 1: you ask, and every answer looks different: a text, a list, a picture
+const round = 5.6;
+const asks = ([
+  ['What can I cook with rice and two eggs?', 'chatgpt', 'ChatGPT'],
+  ['Find good sources about sleep and learning.', 'perplexity', 'Perplexity'],
+  ['Make a birthday card for Nora with a blue bird.', 'canva', 'Canva'],
+] as [string, ToolName, string][]).map(([ask, tool, name], i) => {
+  const from = i * round;
+  const sent = from + 0.4 + ask.length / 34;
+  works.push(span(sent + 0.35, sent + 1.2));
+  return { ask, tool, name, from, sent, back: sent + 1.15, to: from + round - 0.12 };
+});
+const two = asks.length * round;
+
+// Week 2: every part of a clear instruction makes the result better
+const parts = [
+  ['What you want', 'A weekend in Rome'],
+  ['Who it is for', 'Two children'],
+  ['What to avoid', 'Long walks'],
+  ['How it should look', 'A plan with times'],
+].map(([say, text], i) => {
+  const at = two + 0.7 + i * 2.35;
+  works.push(span(at + 0.75, at + 1.3));
+  return { say, text, at, back: at + 1.25 };
+});
+const out2 = parts[3].back + 3;
+const three = out2 + 0.35;
+const plan = [['10 am', 'The zoo', 'Take bus 3'], ['1 pm', 'A pizza class', 'Next to your hotel'], ['4 pm', 'Boats in the park', 'Sit and rest']];
+
+// Week 3: a bill arrives, and the work gets done without you
+const bills = ([['Electricity', 14], ['Water', 20], ['Internet', 28]] as [string, number][]).map(([name, day], i) => {
+  const at = three + 0.9 + i * 3.6;
+  works.push(span(at + 1.4, at + 2.2));
+  return { name, day, at, done: at + 2.6 };
+});
+const out3 = bills[2].done + 2.4;
+const four = out3 + 0.35;
+
+// Week 4: other people ask your assistant, and it looks in your documents first
+const talks = [
+  { at: four + 1, wire: 'site', ask: 'Is there a lesson on Saturday?', answer: 'Yes, at 10 am. Two places are free.' },
+  { at: four + 6.4, wire: 'tele', ask: 'Can my son come too?', answer: 'Yes. Children can start at the age of 7.' },
+].map((x) => { works.push(span(x.at + 1.3, x.at + 3.9)); return { ...x, reads: x.at + 2.05, says: x.at + 4.15 }; });
+const out4 = talks[1].says + 3.6;
+const all = out4 + 0.35;
+
+const starts = [0, two, three, four, all].map(t).join(' ');
+const full = [two - 0.4, out2 - 0.3, out3 - 0.3, out4 - 0.3].map(t).join(' '); // each week when everything is on the board: for visitors who pressed Pause
+
+interface Line { week: string; wide: string; narrow: string; in?: string; run?: string; back?: string }
+const runs = (...at: number[]) => at.map(t).join(' ');
+const net: Line[] = [
+  { week: 'k1', wide: 'M150 375H812', narrow: 'M70 158H280', in: '0', run: runs(...asks.map((a) => a.sent)), back: runs(...asks.map((a) => a.back - 0.3)) },
+  ...parts.map((p, i): Line => ({
+    week: 'k2', in: span(p.at + 0.35, out2), run: t(p.at + 0.4),
+    wide: `M340 ${198 + i * 112}H376L388 ${i < 2 ? 210 + i * 112 : 186 + i * 112}V${i < 2 ? 368 : 392}L400 380H436`,
+    narrow: i % 2 ? 'M265 110V149L253 161H200' : 'M85 110V149L97 161H150',
+  })),
+  { week: 'k2', wide: 'M574 380H630', narrow: 'M175 188V218', in: span(parts[0].at + 1, out2), run: runs(...parts.map((p) => p.back - 0.25)) },
+  { week: 'k3', wide: 'M310 330H400', narrow: 'M232 80V110', in: t(three), run: runs(...bills.map((b) => b.at + 0.9)) },
+  { week: 'k3 k4 app', wide: 'M540 330H574L594 310V207L606 195H626', narrow: 'M220 162V170L212 178H112L100 190V196', in: t(three), run: runs(...bills.map((b) => b.at + 2.1)) },
+  { week: 'k3 k4 app', wide: 'M540 330H574L594 350V513L606 525H626', narrow: 'M244 162V170L252 178H268L280 190V196', in: t(three), run: runs(...bills.map((b) => b.at + 2.2)) },
+  { week: 'k4', wide: 'M320 190H336L351 205V315L366 330H400', narrow: 'M75 134V201L87 213H212', in: t(four), run: t(talks[0].at + 0.8), back: t(talks[0].says - 0.45) },
+  { week: 'k4', wide: 'M320 550H336L351 535V345L366 330H400', narrow: 'M239 158V188', in: t(four), run: t(talks[1].at + 0.8), back: t(talks[1].says - 0.45) },
+  { week: 'k4', wide: 'M470 548V400', narrow: 'M239 274V240', in: t(four), run: runs(...talks.map((x) => x.reads + 1.05)), back: runs(...talks.map((x) => x.at + 1.45)) },
+];
+const papers = ['Times', 'Rules', 'Prices'];
+const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n < 32 ? n : 0));
+---
+<section class="section dark journey" id="journey">
+  <div class="wrap">
+    <div class="intro">
+      <h2>From beginner to builder in four weeks</h2>
+      <p class="lead">You start with one question. Every week you add something, until you have an assistant that other people can use.</p>
+    </div>
+
+    <div class="way" data-journey>
+      <div class="hold">
+        <div class="stage">
+          <div class="pic board film" data-film={t(all)} data-week="4" data-starts={starts} data-full={full} role="img" aria-label="Example: a board that grows in four weeks. First you ask an AI a question. Then you give clear instructions and get a good plan. Then a bill that arrives by email goes into a sheet and a calendar by itself. In the end, visitors of a swimming school ask your assistant on a website and on Telegram, and it answers from your documents.">
+            <div style="--w:960;--h:760;--nh:350">
+              {(['wide', 'narrow'] as const).map((form) => (
+                <svg class:list={['net', form === 'wide' ? 'w' : 'n']} viewBox={form === 'wide' ? '0 0 960 760' : '0 0 350 350'}>
+                  {net.map((l) => <g class={`wire ${l.week}`} data-in={l.in} data-run={l.run} data-back={l.back}>{['w0', 'w1', 'w2'].map((c) => <path class={c} pathLength="1" d={l[form]} />)}</g>)}
+                </svg>
+              ))}
+
+              {/* The two that stay for all four weeks */}
+              <div class="mv you"><b>You</b><span class="lab free">You can do something else</span><span class="lab built">You built this</span></div>
+              <div class="mv mind">
+                <span class="lab names swap">{asks.map((a) => <span data-in={span(a.from, a.from + round)}>{a.name}</span>)}<span data-in={span(two, three)}>Claude</span><span data-in={span(three, four)}>Your automation</span><span class="end" data-in={t(four)}>Your assistant</span></span>
+                <i class="ring" data-in={works.join(' ')}></i>
+                <b>AI</b>
+                <span class="badge swap">{asks.map((a) => <span data-in={span(a.from, a.from + round)}><Logo of={a.tool} /></span>)}<span data-in={span(two, three)}><Logo of="claude" /></span><span class="end" data-in={t(three)}><Logo of="n8n" /></span></span>
+              </div>
+
+              {/* Week 1 */}
+              <div class="q1">{asks.map((a) => <p class="bub" data-in={span(a.from + 0.15, a.to)}><span data-type={t(a.from + 0.3)} data-pace="34">{a.ask}</span></p>)}</div>
+              <div class="a1">
+                <p class="bub me" data-in={span(asks[0].back, asks[0].to)}><span data-type={t(asks[0].back + 0.1)} data-pace="58" data-by="word">Egg fried rice. You only need one pan. Shall I write the steps?</span></p>
+                <div class="bub me" data-in={span(asks[1].back, asks[1].to)}>
+                  <p>I found three. Please check them:</p>
+                  <ul>{['A study from a university', 'A guide from a hospital', 'A page for teachers'].map((x, i) => <li class="from-l" data-in={span(asks[1].back + 0.3 + i * 0.3, asks[1].to)}><Icon of="doc" />{x}</li>)}</ul>
+                </div>
+                <div class="card bub me" data-in={span(asks[2].back, asks[2].to)}>
+                  <svg viewBox="0 0 320 196">
+                    <path fill="#ffe08a" d="M0 0h320v196H0z" /><path fill="#ffd04f" d="M0 150c60-24 120-22 176-6s104 14 144-2v54H0z" />
+                    <path fill="none" stroke="#7b4a2d" stroke-width="9" stroke-linecap="round" d="M-8 166c70 10 190 8 262-10" />
+                    <path fill="#2f8a5c" d="M46 160c-6-20 4-34 24-40 4 20-4 34-24 40zM250 156c2-22 18-34 40-32-2 22-16 34-40 32z" />
+                    <path fill="#1f56b0" d="M62 92l64 14-22 34z" />
+                    <path fill="#3f86e6" d="M98 128c-6-52 34-86 80-86 34 0 58 22 58 52 0 40-34 68-76 68-34 0-58-12-62-34z" />
+                    <path fill="#1f56b0" d="M112 122c24-26 58-28 78-6-14 28-54 36-78 6z" />
+                    <path fill="#ee6546" d="M232 80l34 12-32 12z" /><circle cx="204" cy="82" r="8.5" fill="#fff" /><circle cx="206" cy="82" r="4.5" fill="#0f1f3a" />
+                    <path fill="none" stroke="#7b4a2d" stroke-width="5" stroke-linecap="round" d="M150 160v8M170 158v8" />
+                  </svg>
+                  <p>Happy birthday, Nora</p>
+                </div>
+              </div>
+
+              {/* Week 2 */}
+              <ul class="chips">{parts.map((p) => <li><div class="from-l" data-in={span(p.at, out2)}><small>{p.say}</small><b>{p.text}</b></div></li>)}</ul>
+              <div class="mv doc paper">
+                <strong data-in={span(parts[0].back, out2)}>A weekend in Rome</strong>
+                <p class="first1" data-in={span(parts[0].back + 0.15, parts[1].back)}>See the famous places.</p>
+                <ul>{plan.map(([time, what, how], i) => (
+                  <li class="up" data-in={span(parts[1].back + i * 0.18, out2)}>
+                    <span class="time"><i data-in={span(parts[1].back, parts[3].back + i * 0.16)}></i><b class="pop" data-in={span(parts[3].back + i * 0.16, out2)}>{time}</b></span>
+                    <span><b>{what}</b><small data-in={span(parts[2].back + i * 0.16, out2)}>{how}</small></span>
+                  </li>
+                ))}</ul>
+              </div>
+
+              {/* Week 3 */}
+              <div class="win at box mailw k-l" style="--x:0;--y:222;--s:320;--yn:0">
+                <p class="cap"><Logo of="gmail" />New email</p>
+                <div class="swap">{bills.map((b) => <p class="from-l" data-in={span(b.at, b.at + 3.45)}><b>{b.name} bill</b><span>Please pay it by {b.day} May.</span></p>)}</div>
+              </div>
+              <div class="win sheet at box sheetw k-r" style="--x:620;--y:56;--s:340;--yn:188;--sn:200">
+                <p class="cap"><Logo of="sheets" />My bills</p>
+                <table><tbody>
+                  <tr class="h"><td>1</td><td>Bill</td><td>Pay by</td></tr>
+                  {bills.map((b, i) => <tr class="end" data-in={`${span(b.done, out3)} ${t(four)}`}><td>{i + 2}</td><td>{b.name}</td><td>{b.day} May</td></tr>)}
+                </tbody></table>
+              </div>
+              <div class="win at box calw k-r" style="--x:620;--y:392;--s:340;--xn:210;--yn:188;--sn:140">
+                <p class="cap"><Logo of="gcal" />May</p>
+                <ol class="month w">{month.map((n) => { const bill = bills.find((b) => b.day === n); return <li>{bill && <i class="pop end" data-in={`${span(bill.done + 0.15, out3)} ${t(four)}`}></i>}<span>{n || ''}</span></li>; })}</ol>
+                <ul class="dates n" style="--as:grid">{bills.map((b) => <li class="pop end" data-in={`${span(b.done + 0.15, out3)} ${t(four)}`}>{b.day} May</li>)}</ul>
+              </div>
+
+              {/* Week 4 */}
+              <div class="win at box sitew k-l" style="--x:0;--y:26;--s:330;--yn:0;--sn:152">
+                <p class="bar"><i></i><i></i><i></i></p>
+                <div class="page">
+                  <svg viewBox="0 0 330 270" preserveAspectRatio="xMidYMid slice"><path fill="#c9ecf7" d="M0 0h330v270H0z" /><circle cx="272" cy="58" r="32" fill="#ffc83d" /><path fill="#58b8dc" d="M0 112c28-18 54-18 82 0s54 18 82 0 54-18 82 0 54 18 84 0v158H0z" /><path fill="#2f93c4" d="M0 158c28-18 54-18 82 0s54 18 82 0 54-18 82 0 54 18 84 0v112H0z" /></svg>
+                  <strong>Learn<br />to swim</strong>
+                  <div class="help w"><p class="msg me bub end" data-in={span(talks[0].at, out4)}>{talks[0].ask}</p><p class="msg ai bub end" data-in={span(talks[0].says, out4)}>{talks[0].answer}</p></div>
+                </div>
+              </div>
+              <div class="win at box telew k-l" style="--x:0;--y:404;--s:330;--xn:162;--yn:0;--sn:188">
+                <p class="cap"><Logo of="telegram" /><span class="w">Swimming school</span><span class="n" style="--as:inline">Swim school</span></p>
+                <div class="help"><p class="msg me bub end" data-in={span(talks[1].at, out4)}>{talks[1].ask}</p><p class="msg ai bub end" data-in={span(talks[1].says, out4)}>{talks[1].answer}</p></div>
+              </div>
+              <div class="at box docs k-b" style="--x:338;--y:536;--s:264;--xn:150;--yn:268;--sn:180">
+                {papers.map((name, i) => <span class="paper" style={`--i:${i}`} data-do={`0:rest ${talks.map((x, k) => (k === i ? `${t(x.reads)}:read ${t(x.reads + 1.6)}:rest` : '')).join(' ').trim()}`.trim()}><b>{name}</b><i></i><i></i><i></i><i></i></span>)}
+                <span class="lab w">Your documents</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="track" aria-hidden="true">
+            <div class="reel"><ol>{days.map((d) => <li><b>Day {d.n}</b> <span>{d.easy}</span>{d.finishes && <em>Project {d.finishes} is ready</em>}</li>)}</ol></div>
+            <ol class="rail">{days.map((d, i) => <li class={i % 6 === 0 && i > 0 ? 'new' : undefined}><a href={`#day-${d.n}`} tabindex="-1" style={`--i:${i}`}><i></i>{d.finishes && <b>{d.finishes}</b>}</a></li>)}</ol>
+          </div>
+        </div>
+
+        <ol class="weeks">
+          {weeks.map((w) => (
+            <li>
+              <div>
+                <p class="num"><span>Week</span> <b>{w.n}</b></p>
+                <h3>{w.easy}</h3>
+                <p class="ab"><Text of={w.about} /></p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .journey { background: var(--deep); }
+  .intro { display: grid; gap: 16px; }
+
+  /* ---------- The board ---------- */
+  .board strong { display: block; }
+  .mv { position: absolute; left: 0; top: 0; z-index: 2; transform: translate(calc(var(--x) * var(--u)), calc(var(--y) * var(--u))) scale(var(--k, 1)); transform-origin: 0 0; }
+  :global(.live) .mv { transition: transform 1000ms cubic-bezier(0.7, 0, 0.15, 1), opacity 300ms ease; }
+  .you, .mind { width: 150u; height: 150u; }
+  .you > b, .mind > b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--navy); letter-spacing: -0.03em; }
+  .you > b { border-radius: 50%; background: var(--gold); font-size: 50u; font-weight: 760; }
+  .mind > b { border-radius: 40u; background: #fff; font-size: 68u; font-weight: 800; box-shadow: 0 24u 60u -10u rgba(0, 6, 20, 0.9); }
+  .mind .ring { inset: -5u; border-radius: 45u; box-shadow: 0 0 0 9u var(--gold); }
+  .badge { position: absolute; right: -20u; bottom: -20u; width: 66u; height: 66u; border-radius: 20u; background: #fff; box-shadow: 0 0 0 6u var(--deep); place-items: center; }
+  .badge :global(img) { width: 38u; height: 38u; object-fit: contain; }
+  .lab { position: absolute; left: 50%; width: 460u; margin-left: -230u; color: var(--white); font-size: 29u; line-height: 1.2; font-weight: 640; text-align: center; white-space: nowrap; }
+  .you .lab { top: 162u; width: 300u; margin-left: -150u; font-size: 37u; line-height: 1.12; white-space: normal; opacity: 0; }
+  .names { bottom: calc(100% + 16u); }
+
+  .you { --x: 0; --y: 300; }
+  .mind { --x: 810; --y: 300; }
+  .board:is([data-week='2']) .you { --y: 26; --k: 0.66; }
+  .board:is([data-week='2']) .mind { --x: 430; --y: 305; }
+  .board:is([data-week='3'], [data-week='4']) .you { --x: 421; --y: 0; --k: 0.66; }
+  .board:is([data-week='3'], [data-week='4']) .mind { --x: 395; --y: 255; }
+  .board[data-week='3'] .free, .board[data-week='4'] .built { opacity: 1; }
+  :global(.live) .you .lab { transition: opacity 260ms ease; }
+  :global(.live) .board[data-week='3'] .free, :global(.live) .board[data-week='4'] .built { transition: opacity 400ms ease 700ms; }
+
+  /* A new week comes in a strict order: the old things leave (in 0.2 seconds), "You" and the AI go to their new places, then the new things arrive.
+     So the delay is always on the thing that arrives. */
+
+  /* The wires belong to a week. In that week they connect. */
+  .net path { stroke-width: 5; }
+  .net path:global(.w1) { stroke-width: 6; }
+  .net path:global(.w2) { stroke-width: 11; }
+  .net.n path { stroke-width: 3; }
+  .net.n path:global(.w1) { stroke-width: 4; }
+  .net.n path:global(.w2) { stroke-width: 7; }
+  .wire { opacity: 0; }
+  :global(.live) .wire { transition: opacity 200ms ease; }
+  .board[data-week='1'] .k1, .board[data-week='2'] .k2, .board[data-week='3'] .k3, .board[data-week='4'] .k4 { opacity: 1; }
+  :global(.live) .board .wire:is(.k3, .k4) :global(.w1) { stroke-dashoffset: 1; }
+  :global(.live) .board[data-week='3'] .wire.k3 :global(.w1), :global(.live) .board[data-week='4'] .wire.k4 :global(.w1) { stroke-dashoffset: 0; transition: stroke-dashoffset 700ms cubic-bezier(0.45, 0, 0.3, 1) 650ms; }
+  :global(.live) .board[data-week='1'] .k1, :global(.live) .board[data-week='2'] .k2, :global(.live) .board[data-week='3'] .k3, :global(.live) .board[data-week='4'] .k4:not(.app) { transition-delay: 600ms; }
+
+  /* Week 1: big speech bubbles */
+  .q1, .a1 { position: absolute; z-index: 3; display: grid; width: 720u; }
+  .q1 { left: 0; top: 0; height: 276u; align-items: end; }
+  .a1 { right: 0; top: 474u; justify-items: end; align-items: start; }
+  .q1 > *, .a1 > * { grid-area: 1 / 1; width: fit-content; }
+  .q1 p { max-width: 660u; padding: 24u 36u; border-radius: 38u 38u 38u 9u; background: var(--gold); font-size: 40u; line-height: 1.22; font-weight: 640; letter-spacing: -0.015em; }
+  .a1 > * { max-width: 680u; padding: 26u 36u; border-radius: 38u 9u 38u 38u; background: #fff; font-size: 33u; line-height: 1.32; box-shadow: 0 30u 70u -20u rgba(0, 6, 20, 0.8); }
+  .a1 li { display: flex; align-items: center; gap: 14u; margin-top: 11u; font-weight: 640; }
+  .a1 li :global(svg) { width: 34u; height: 34u; color: var(--go); }
+  .a1 .card { width: 440u; padding: 0; overflow: hidden; }
+  .card svg { width: 100%; height: 218u; }
+  .card p { padding: 12u 24u 16u; text-align: center; font-weight: 700; letter-spacing: -0.015em; }
+  .board:not([data-week='1']) :is(.q1, .a1) { opacity: 0; }
+  :global(.live) :is(.q1, .a1) { transition: opacity 180ms ease; }
+  :global(.live) .board[data-week='1'] :is(.q1, .a1) { transition: opacity 260ms ease 460ms; }
+
+  /* Week 2 */
+  .chips { position: absolute; left: 0; top: 150u; z-index: 1; display: grid; gap: 16u; width: 352u; }
+  .chips { opacity: 0; }
+  .board[data-week='2'] .chips { opacity: 1; }
+  :global(.live) .chips { transition: opacity 180ms ease; }
+  :global(.live) .board[data-week='2'] .chips { transition: opacity 320ms ease 560ms; }
+  .chips li { height: 96u; border-radius: 20u; background: var(--deep); box-shadow: inset 0 0 0 3u var(--edge); }
+  .chips div { display: grid; align-content: center; height: 100%; padding: 0 24u; border-radius: 20u; background: #fff; color: var(--navy); }
+  .chips small { color: #44516a; font-size: 22u; line-height: 1.2; }
+  .chips b { font-size: 27.5u; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; }
+  .doc { --x: 622; --y: 142; width: 338u; height: 476u; padding: 32u 24u; border-radius: 10u; opacity: 0; z-index: 1; }
+  .board[data-week='1'] .doc { --y: 200; }
+  :global(.live) .doc { transition: transform 1000ms cubic-bezier(0.7, 0, 0.15, 1), opacity 180ms ease; }
+  .board[data-week='2'] .doc { opacity: 1; }
+  :global(.live) .board[data-week='2'] .doc { transition: transform 1000ms cubic-bezier(0.7, 0, 0.15, 1), opacity 320ms ease 620ms; }
+  .board:is([data-week='3'], [data-week='4']) .doc { --x: 420; --y: 560; --k: 0.3; }
+  .doc strong { font-size: 37u; line-height: 1.06; font-weight: 760; letter-spacing: -0.03em; }
+  .first1 { position: absolute; margin-top: 16u; font-size: 24u; }
+  .doc ul { display: grid; gap: 22u; margin-top: 28u; }
+  .doc li { display: grid; grid-template-columns: 84u 1fr; font-size: 24.5u; line-height: 1.2; }
+  .doc li b { display: block; font-weight: 700; }
+  .doc li small { display: block; margin-top: 3u; font-size: 22u; color: var(--go); font-weight: 600; }
+  .time { position: relative; }
+  .time i { position: absolute; left: 6u; top: 7u; width: 14u; height: 14u; border-radius: 50%; background: #b9c7da; }
+  .time b { width: max-content; padding: 2u 9u; margin-left: -4u; border-radius: 9u; background: var(--gold); font-size: 20u; }
+
+  /* Windows that arrive in week 3 and week 4 */
+  .box { z-index: 1; opacity: 0; visibility: hidden; }
+  .win.box { box-shadow: 0 34u 70u -20u rgba(0, 6, 20, 0.85); }
+  .box .cap { height: 60u; padding: 0 20u; font-size: 25.5u; gap: 13u; }
+  .box .cap :global(img) { height: 27u; }
+  :global(.live) .box { transition: opacity 220ms ease, transform 420ms var(--out), visibility 0s 420ms; }
+  :global(.live) .k-l { transform: translateX(-70u); }
+  :global(.live) .k-r { transform: translateX(70u); }
+  :global(.live) .k-b { transform: translateY(60u); }
+  .board[data-week='3'] :is(.mailw, .sheetw, .calw), .board[data-week='4'] :is(.sitew, .telew, .docs, .sheetw, .calw) { opacity: 1; visibility: visible; }
+  :global(.live) .board[data-week='3'] :is(.mailw, .sheetw, .calw), :global(.live) .board[data-week='4'] :is(.sitew, .telew, .docs, .sheetw, .calw) { transform: none; transition: opacity 460ms ease 340ms, transform 900ms var(--out) 340ms, visibility 0s 340ms; }
+  :global(.live) .board[data-week='3'] .calw, :global(.live) .board[data-week='4'] :is(.calw, .telew) { transition-delay: 460ms; }
+
+  .mailw .swap { padding: 20u 20u 26u; }
+  .mailw b { display: block; font-size: 31u; line-height: 1.2; font-weight: 720; letter-spacing: -0.02em; }
+  .mailw .swap span { display: block; margin-top: 6u; font-size: 24.5u; white-space: nowrap; letter-spacing: -0.01em; }
+  .sheetw table { font-size: 24.5u; }
+  .sheetw td { padding: 10.5u 13u; }
+  .sheetw tr > :first-child { width: 44u; font-size: 18u; }
+  .month { display: grid; grid-template-columns: repeat(7, 1fr); padding: 12u 14u 16u; }
+  .month li { position: relative; display: grid; place-items: center; height: 47u; font-size: 24u; }
+  .month i { position: absolute; width: 43u; height: 43u; border-radius: 13u; background: #2f6fe0; }
+  .month li:has(i) span { position: relative; font-weight: 700; }
+  .month i:global(.in) + span, :global(.done) .month i + span, html:not(:global(.live)) .month i + span { color: #fff; }
+
+  .bar { display: flex; align-items: center; gap: 8u; height: 34u; padding: 0 14u; background: #dfe6f0; }
+  .bar i { width: 11u; height: 11u; border-radius: 50%; background: #a9b7cb; }
+  .page { position: relative; height: 312u; }
+  .page > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .page strong { position: absolute; left: 22u; top: 14u; font-size: 38u; line-height: 1; font-weight: 780; letter-spacing: -0.035em; }
+  .help { display: grid; gap: 9u; }
+  .help .msg { max-width: 96%; padding: 8u 15u 9u; font-size: 23u; line-height: 1.24; }
+  .help .me { justify-self: end; }
+  .help .ai { justify-self: start; }
+  .page .help { position: absolute; left: 13u; right: 13u; bottom: 13u; min-height: 184u; align-content: start; padding: 12u; border-radius: 18u; background: #fff; box-shadow: 0 10u 26u -6u rgba(10, 40, 70, 0.45); }
+  .telew .help { min-height: 184u; align-content: start; padding: 18u 16u; background: #cbdceb; }
+  .telew .me { background: #d9f6c1; color: var(--navy); }
+  .telew .ai { background: #fff; }
+  .docs { height: 212u; }
+  .docs .paper { position: absolute; left: calc((4 + var(--i) * 71) * var(--u)); top: 14u; display: grid; gap: 10u; align-content: start; width: 114u; height: 156u; padding: 14u 12u; transform: rotate(calc((var(--i) - 1) * 7deg)); }
+  :global(.live) .docs .paper { transition: transform 460ms var(--out), background-color 260ms ease; }
+  .docs .paper b { font-size: 20u; line-height: 1.1; letter-spacing: -0.02em; }
+  .docs .paper i { height: 6u; border-radius: 3u; background: #ccd7e5; }
+  .docs .paper i:nth-child(3) { width: 70%; }
+  .docs .paper[data-now='read'] { z-index: 2; background: var(--gold); transform: translateY(-20u) scale(1.12); }
+  .docs .paper[data-now='read'] i { background: #a87400; }
+  .docs .lab { bottom: 0; font-size: 24.5u; }
+
+  @container (max-width: 500px) {
+    .lab.names { display: none; }
+    .you { --y: 122; --k: 0.48; }
+    .mind { --x: 278; --y: 122; --k: 0.48; }
+    .board[data-week='2'] .you { --y: 130; --k: 0.42; }
+    .board[data-week='2'] .mind { --x: 144; --y: 130; --k: 0.42; }
+    .board[data-week='3'] .you { --x: 0; --y: 104; --k: 0.42; }
+    .board[data-week='3'] .mind { --x: 200; --y: 104; --k: 0.42; }
+    .board[data-week='4'] .you { --x: 0; --y: 282; --k: 0.38; }
+    .board[data-week='4'] .mind { --x: 208; --y: 182; --k: 0.42; }
+    .you .lab { left: 170u; top: 30u; width: 260u; margin: 0; text-align: left; white-space: normal; font-size: 37u; }
+    .you .built { width: 200u; }
+    .badge { right: -34u; bottom: -34u; width: 84u; height: 84u; border-radius: 26u; }
+    .badge :global(img) { width: 50u; height: 50u; }
+
+    .q1, .a1 { width: 300u; }
+    .q1 { height: 112u; }
+    .a1 { top: 206u; }
+    .q1 p { padding: 12u 18u; border-radius: 21u 21u 21u 6u; font-size: 21u; }
+    .a1 > * { max-width: 296u; padding: 13u 18u; border-radius: 21u 6u 21u 21u; font-size: 18.5u; }
+    .a1 li { gap: 9u; margin-top: 5u; }
+    .a1 li :global(svg) { width: 21u; height: 21u; }
+    .a1 .card { width: 224u; }
+    .card svg { height: 104u; }
+    .card p { padding: 5u 10u 8u; font-size: 17u; }
+
+    .chips { top: 0; grid-template-columns: 1fr 1fr; gap: 9u; width: 350u; }
+    .chips li { height: 52u; border-radius: 13u; box-shadow: inset 0 0 0 2u var(--edge); }
+    .chips div { padding: 0 13u; border-radius: 13u; }
+    .chips small { font-size: 13.5u; }
+    .chips b { font-size: 15.5u; white-space: normal; line-height: 1.1; }
+    .doc { --x: 14; --y: 214; width: 322u; height: 136u; padding: 11u 17u; }
+    .board[data-week='1'] .doc { --x: 14; --y: 240; }
+    .board:is([data-week='3'], [data-week='4']) .doc { --x: 190; --y: 280; }
+    .doc strong { font-size: 19u; }
+    .first1 { margin-top: 6u; font-size: 17u; }
+    .doc ul { gap: 5u; margin-top: 7u; }
+    .doc li { grid-template-columns: 62u minmax(0, 1fr); font-size: 15.5u; line-height: 1.5; }
+    .doc li > span:last-child { display: flex; justify-content: space-between; gap: 8u; white-space: nowrap; }
+    .doc li small { margin: 0; font-size: 13.5u; line-height: 1.7; }
+    .time i { top: 8u; width: 9u; height: 9u; }
+    .time b { padding: 0 8u; font-size: 14.5u; }
+
+    .box .cap { height: 32u; padding: 0 12u; gap: 8u; font-size: 15u; }
+    .box .cap :global(img) { height: 18u; }
+    .mailw .swap { padding: 7u 14u 9u; }
+    .mailw .swap p { display: flex; align-items: baseline; gap: 8u; white-space: nowrap; }
+    .mailw b { font-size: 18u; }
+    .mailw .swap span { margin: 0; font-size: 16u; }
+    .sheetw table { font-size: 15.5u; }
+    .sheetw td { padding: 6u 8u; }
+    .sheetw tr > :first-child { width: 26u; font-size: 13u; }
+    .dates { gap: 7u; padding: 11u 12u; }
+    .dates li { height: 30u; border-radius: 9u; background: #2f6fe0; color: #fff; font-size: 16u; line-height: 30u; font-weight: 700; text-align: center; }
+    .bar { height: 17u; padding: 0 8u; gap: 4u; }
+    .bar i { width: 6u; height: 6u; }
+    .page { height: 122u; }
+    .page strong { left: 12u; top: 9u; font-size: 23u; }
+    .help { gap: 6u; }
+    .help .msg { padding: 6u 10u; border-radius: 13u; font-size: 15u; line-height: 1.22; }
+    .telew .help { min-height: 130u; padding: 9u; }
+    .board[data-week='4'] :is(.sheetw, .calw), .board[data-week='4'] .app { opacity: 0; visibility: hidden; }
+    :global(.live) .board[data-week='4'] :is(.sheetw, .calw) { transform: translateY(10u); transition: opacity 200ms ease, transform 400ms var(--out), visibility 0s 400ms; }
+    :global(.live) .board[data-week='3'] :is(.sheetw, .calw) { transition-delay: 560ms; } /* "You" has to pass first */
+    :global(.live) .k-b { transform: translateY(12u); } /* the name of the day stands right under the board */
+    .docs { height: 82u; }
+    .docs .paper { left: calc((2 + var(--i) * 58) * var(--u)); top: 4u; gap: 6u; width: 60u; height: 76u; padding: 8u 6u; border-radius: 5u; }
+    .docs .paper b { font-size: 13.5u; }
+    .docs .paper i { height: 3.5u; }
+    .docs .paper[data-now='read'] { transform: translateY(-9u) scale(1.08); }
+  }
+
+  /* ---------- The 24 days ---------- */
+  .track { padding-top: 14px; }
+  .reel { height: 2.7em; overflow: hidden; font-size: 1.0625rem; line-height: 1.35; }
+  .reel li { height: 2.7em; }
+  .reel b { margin-right: 0.35em; color: var(--gold); font-weight: 720; }
+  .reel em { display: none; }
+  .rail { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; padding-top: 8px; }
+  .rail li.new { margin-left: 6px; }
+  .rail a { position: relative; display: block; pointer-events: none; }
+  .rail i { position: relative; display: block; height: 7px; border-radius: 3px; background: var(--edge); overflow: hidden; }
+  .rail i::after { content: ''; position: absolute; inset: 0; background: var(--gold); transform: scaleX(clamp(0, var(--d, 24) - var(--i), 1)); transform-origin: 0 50%; }
+  .rail b { display: none; }
+  html:not(.live) .reel { display: none; }
+
+  /* ---------- The text of each week ---------- */
+  .weeks li { padding-top: 30px; }
+  .num { color: var(--gold); font-size: 1.25rem; font-weight: 720; }
+  .weeks h3 { margin-top: 2px; }
+  .weeks .ab { max-width: 27em; margin-top: 10px; color: var(--steel); }
+  .way { margin-top: 40px; }
+
+  /* Phones: the board stays, the texts run */
+  @media (max-width: 67.49em) {
+    :global(.live) .hold { display: contents; }
+    :global(.live) .stage { position: sticky; top: var(--bar); z-index: 3; margin-inline: calc(var(--gutter) * -1); padding: 16px var(--gutter) 14px; background: var(--deep); }
+    :global(.live) .stage::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 26px; background: linear-gradient(var(--deep), rgba(10, 23, 46, 0)); pointer-events: none; }
+    .stage .board { --most: calc(44svh / 350); }
+    :global(.live) .way { --stage: calc(min(100vw - 2 * var(--gutter), 44svh) + 56px + 3.1875rem); }
+    :global(.live) .weeks li { min-height: 78svh; padding-top: 24px; }
+    :global(.live) .weeks li > div { position: sticky; top: calc(var(--bar) + var(--stage) + 20px); }
+    :global(.live) .weeks li:last-child { min-height: 62svh; }
+  }
+  @media (min-width: 40em) and (max-width: 67.49em) {
+    .stage .board { --most: calc(48svh / 760); }
+    :global(.live) .weeks li > div { display: grid; grid-template: auto auto 1fr / auto minmax(0, 1fr); column-gap: 40px; align-items: start; }
+    :global(.live) .num { display: contents; }
+    :global(.live) .num span { font-size: 1.5rem; }
+    :global(.live) .num b { grid-area: 1 / 1 / 4 / 2; min-width: 0.62em; font-size: clamp(13rem, 25vw, 18rem); line-height: 0.84; letter-spacing: -0.06em; font-weight: 780; }
+    :global(.live) .weeks h3 { font-size: clamp(2.25rem, 5.4vw, 3.5rem); line-height: 1.04; }
+    :global(.live) .weeks .ab { font-size: 1.3125rem; }
+    .reel, .reel li { height: 1.5em; }
+    :global(.live) .way { --stage: calc(min((100vw - 2 * var(--gutter)) * 0.7917, 48svh) + 56px + 1.6rem); }
+  }
+
+  @media (min-width: 67.5em) {
+    .intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: clamp(40px, 5vw, 100px); align-items: end; }
+    .weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; }
+    .board { --most: calc((100svh - var(--bar) - 176px) / 760); }
+
+    /* Pinned: the page scrolls on, the board stays on the screen and grows */
+    :global(.live) .way { height: 460svh; margin-top: 0; margin-bottom: calc(var(--space) * -0.6); }
+    :global(.live) .hold { position: sticky; top: var(--bar); display: grid; grid-template-columns: minmax(300px, 0.44fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 0 clamp(24px, 3.4vw, 80px); height: calc(100svh - var(--bar)); padding-block: 26px 22px; }
+    :global(.live) .stage { display: contents; }
+    :global(.live) .board { grid-area: 1 / 2; align-self: center; }
+    :global(.live) .track { grid-area: 2 / 1 / 3 / 3; }
+    :global(.live) .weeks { grid-area: 1 / 1; display: block; position: relative; }
+    :global(.live) .weeks li { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 0 6vh; }
+    .weeks .num span { display: block; font-size: clamp(1.5rem, 1.9vw, 2.25rem); line-height: 1; }
+    .weeks .num b { display: block; font-size: clamp(6rem, 11vw, 11rem); line-height: 0.95; letter-spacing: -0.05em; font-weight: 780; }
+    :global(.live) .weeks .num b { font-size: clamp(9rem, min(19vw, 34svh), 23rem); line-height: 0.86; margin-left: -0.04em; }
+    :global(.live) .weeks h3 { margin-top: 0.42em; font-size: clamp(2rem, 2.9vw, 3.75rem); line-height: 1.02; letter-spacing: -0.034em; }
+    .weeks .ab { font-size: clamp(1.125rem, 1.4vw, 1.5rem); line-height: 1.4; }
+
+    /* One text leaves, then the next one arrives */
+    :global(.live) .weeks li { visibility: hidden; opacity: 0; transition: opacity 160ms ease, visibility 0s 160ms; }
+    :global(.live) .weeks li:global([data-side='on']) { visibility: visible; opacity: 1; transition: opacity 340ms ease 170ms, visibility 0s 170ms; }
+    :global(.live) .weeks .num b, :global(.live) .weeks h3, :global(.live) .weeks .ab { transition: transform 700ms var(--out) 150ms; }
+    :global(.live) .weeks li:global([data-side='next']) .num b { transform: translateY(34%); }
+    :global(.live) .weeks li:global([data-side='next']) h3, :global(.live) .weeks li:global([data-side='next']) .ab { transform: translateY(44px); }
+    :global(.live) .weeks li:global([data-side='past']) .num b { transform: translateY(-34%); }
+    :global(.live) .weeks li:global([data-side='past']) h3, :global(.live) .weeks li:global([data-side='past']) .ab { transform: translateY(-44px); }
+
+    .track { padding-top: 0; }
+    @media (max-height: 800px) {
+      .board { --most: calc((100svh - var(--bar) - 122px) / 760); }
+      :global(.live) .hold { padding-block: 14px; }
+      :global(.live) .weeks li { padding-bottom: 1vh; }
+      :global(.live) .weeks .num b { font-size: clamp(8rem, 28svh, 14rem); }
+    }
+    .reel, .reel li { height: 1.5em; }
+    .reel { font-size: clamp(1.125rem, 1.35vw, 1.5rem); }
+    .reel em { display: inline-block; margin-left: 0.8em; color: var(--gold); font-style: normal; font-weight: 640; }
+    .rail { gap: 5px; padding-top: 40px; }
+    .rail li.new { margin-left: 18px; }
+    .rail a { padding-block: 12px; margin-block: -12px; pointer-events: auto; }
+    .rail i { height: 10px; border-radius: 5px; }
+    .rail b { position: absolute; left: 50%; bottom: calc(100% - 4px); display: grid; place-items: center; width: 30px; height: 30px; margin-left: -15px; border-radius: 9px; background: var(--gold); color: var(--navy); font-size: 1.0625rem; font-weight: 760; }
+    :global(.live) .rail b { transition: transform 420ms cubic-bezier(0.3, 1.5, 0.5, 1), background-color 200ms ease; }
+    :global(.live) .rail li:not(:global(.gone)) b { background: var(--edge); color: var(--steel); transform: scale(0.72) translateY(8px); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .rail i { transition: transform 180ms var(--out); }
+    .rail a:hover i { transform: scaleY(1.9); }
+  }
+</style>

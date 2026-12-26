@@ -1,114 +1,205 @@
 /*
- * The example pictures: real-looking screens of what students build. They are made of HTML, so they stay sharp and light.
- *
- *   <div class="pic" role="img" aria-label="…"><div style="--ww:704;--wh:532"> … </div></div>
+ * The examples: real-looking screens of what students build. They are made of HTML, so they stay sharp, light and easy to correct.
  *
  * All sizes inside are written in the unit "u". The builder turns 14u into calc(14 * var(--u)), see astro.config.mjs.
- * So a picture grows and shrinks with its box like a photo, and nothing in it can run out of the box.
- * Wide form: --ww by --wh units, and .at and .say have a fixed place (--x --y --s).
- * Narrow form, for phones: 350 units wide, and the same parts stand one under the other.
+ * So an example grows and shrinks with its box like a photo.
+ *
+ *   <div class="pic film" data-film="12" role="img" aria-label="Example: …"><div style="--w:760;--h:520;--nh:600"> … </div></div>
+ *
+ * --w and --h: the size of the wide form in units. On a phone the narrow form is 350 units wide and --nh units high.
+ * .w: only in the wide form. .n: only in the narrow form.
  */
 .pic { container-type: inline-size; width: 100%; }
-.pic > div {
-  --u: 1px; --w: var(--ww);
-  position: relative; width: calc(var(--w) * var(--u)); height: calc(var(--wh) * var(--u)); margin-inline: auto;
-  color: var(--ink); font-size: 14u; line-height: 1.45; text-align: left; letter-spacing: 0; text-wrap: wrap;
+.pic > div, .set {
+  position: relative;
+  color: var(--ink); font-size: 16u; line-height: 1.42; text-align: left; letter-spacing: 0; text-wrap: wrap;
   -webkit-user-select: none; user-select: none;
 }
-@supports (width: 1cqw) { .pic > div { --u: min(100cqw / var(--w), var(--most, 1.16px)); } }
-/* .free: the height comes from what is inside */
-.pic > .free { height: auto; }
-.pic .n { display: none; } /* only in the narrow form */
-.at { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--s) * var(--u)); }
-
-/* The two labels that every picture uses: what goes in, and what comes out */
-.say { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); font-size: 16.5u; line-height: 1.3; font-weight: 650; white-space: nowrap; }
-
+.pic > div { --u: min(100cqw / var(--w), var(--most, 2px)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); margin-inline: auto; }
+.pic .n, .set .n { display: none !important; }
 @container (max-width: 500px) {
-  .pic > div { --w: 350; --most: 1.3px; height: auto; }
-  .pic .w { display: none !important; } /* only in the wide form */
-  .pic .n { display: block; }
-  .at { position: relative; left: auto; top: auto; width: auto; }
-  .say { position: static; margin: 0 0 11u 2u; }
-  .at + .say { margin-top: 28u; }
+  .pic:not(.slim) > div { --w: 350 !important; height: calc(var(--nh) * var(--u)); }
+  .pic:not(.slim) .w { display: none !important; }
+  .pic:not(.slim) .n { display: var(--as, block) !important; }
+}
+/* The browser does no work inside a picture that is far from the screen, so the page starts faster. The size of a picture never
+   depends on what is inside it (only the board of tools is different), and windows may stick out by up to 200px. */
+@supports (overflow-clip-margin: content-box 200px) {
+  .pic:not([data-tools] .pic) > div, .street { content-visibility: auto; overflow-clip-margin: content-box 200px; }
+}
+/* .slim: a picture for a small column. It changes to its narrow form later. Write data-narrow="400" beside it. */
+@container (max-width: 400px) {
+  .slim > div { --w: 350 !important; height: calc(var(--nh) * var(--u)); }
+  .slim .w { display: none !important; }
+  .slim .n { display: var(--as, block) !important; }
 }
 
-/* A window */
-.win { background: #fff; border-radius: 14u; box-shadow: 0 0 0 1px rgba(15, 31, 58, 0.09), 0 2u 5u rgba(15, 31, 58, 0.05), 0 22u 44u -14u rgba(15, 31, 58, 0.26); overflow: hidden; }
-.win .cap { display: flex; align-items: center; gap: 10u; height: 46u; padding: 0 16u; border-bottom: 1px solid #e4e9f0; font-size: 14u; font-weight: 600; white-space: nowrap; }
-.win .cap img { height: 18u; width: auto; }
-.win .cap .end { margin-left: auto; font-weight: 500; font-size: 13u; color: #56627a; }
-.switch { margin-left: auto; display: flex; align-items: center; gap: 8u; font-weight: 500; font-size: 13u; color: var(--soft); }
-.switch i { position: relative; width: 30u; height: 18u; border-radius: 9u; background: var(--ok); }
-.switch i::after { content: ''; position: absolute; right: 2u; top: 2u; width: 14u; height: 14u; border-radius: 50%; background: #fff; }
+/* ---------- A film ----------
+ * The HTML holds the finished picture. src/scripts/film.ts gives each part the class "in" when its second has come.
+ * These rules say how a part looks before that. Without JavaScript, or when a visitor asked for less motion, they do nothing.
+ */
+.live .film [data-in] { transition: opacity 340ms var(--out), transform 620ms var(--out); }
+.live .film:not(.done) [data-in]:not(.in, mark, .wire, .soft-in) { opacity: 0; }
+.live .film:not(.done) .up:not(.in) { transform: translateY(22u); }
+.live .film:not(.done) .drop:not(.in) { transform: translateY(-34u); }
+.live .film:not(.done) .from-l:not(.in) { transform: translateX(-34u); }
+.live .film:not(.done) .from-r:not(.in) { transform: translateX(34u); }
+.live .film:not(.done) .pop:not(.in) { transform: scale(0.8); }
+.live .film:not(.done) .bub:not(.in) { transform: translateY(14u) scale(0.92); }
+.bub { transform-origin: 0 100%; }
+.bub.me { transform-origin: 100% 100%; }
+/* A part that comes and goes is not in the finished picture */
+:is(html:not(.live), .live .film.done) [data-in*='-']:not(.end) { display: none !important; }
+/* The end of a film: everything that moved fades together, and the film starts again. What is there from second 0 stays. */
+.live .film.out :is([data-in]:not([data-in='0']), [data-type]) { opacity: 0 !important; transition: opacity 320ms ease !important; }
+.live .film.cut, .live .film.cut *, .live .film.cut *::before, .live .film.cut *::after { transition: none !important; animation: none !important; }
+.live .film:not(.run) *, .live .film:not(.run) *::before, .live .film:not(.run) *::after { animation-play-state: paused !important; }
 
-/* The canvas of an automation tool: steps joined by lines */
-.canvas { position: relative; background-color: #f7f9fc; background-image: radial-gradient(#cdd7e4 1.1u, transparent 1.3u); background-size: 20u 20u; }
-.canvas > svg { position: absolute; left: 0; top: 0; width: 100%; height: auto; fill: none; stroke: var(--ok); stroke-width: 2; }
-.canvas > svg .sub { stroke: #9aa8bb; stroke-dasharray: 4 5; }
-.node { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--s) * var(--u)); text-align: center; }
-@container (max-width: 500px) { .node { left: calc(var(--xn, var(--x)) * var(--u)); top: calc(var(--yn, var(--y)) * var(--u)); width: calc(var(--sn, var(--s)) * var(--u)); } }
-.node .b { position: relative; display: flex; align-items: center; justify-content: center; width: 84u; height: 84u; margin: 0 auto; background: #fff; border: 2u solid var(--ok); border-radius: 16u; box-shadow: 0 2u 6u rgba(15, 31, 58, 0.08); }
-.node .b > img, .node .b > svg { width: 40u; height: 40u; object-fit: contain; }
-.node .t { display: block; margin-top: 9u; font-size: 13.5u; line-height: 1.25; font-weight: 600; }
-.tick::after { content: ''; position: absolute; right: -8u; top: -8u; width: 17u; height: 17u; border-radius: 50%; box-shadow: 0 0 0 2u #f7f9fc; background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8.8l2.4 2.4L12 6.4'/%3E%3C/svg%3E") center / 100%; }
-.node.round .b { width: 62u; height: 62u; border-radius: 50%; border-color: #c3cdda; }
-.node.round .b > img { width: 30u; height: 30u; }
-.node.round .t { margin-top: 7u; font-weight: 500; font-size: 13u; color: var(--soft); }
-.node.ai .b { width: 100%; font-weight: 700; font-size: 17u; line-height: 1.3; }
-.node.ai small { display: block; font-size: 13.5u; font-weight: 500; color: var(--soft); }
-.ai-w { font-size: 27u; line-height: 1; font-weight: 800; letter-spacing: 0; }
+/* Text that is being typed. The whole text always takes its space, so nothing jumps. */
+.live .film:not(.done) [data-type]:not(.ready) { color: transparent; }
+.typed-b { color: transparent; }
+.typing .typed-a::after { content: ''; display: inline-block; width: 2.4u; height: 1.05em; margin-right: -2.4u; vertical-align: -0.16em; background: var(--caret, currentColor); }
+
+/* A line of text that gets marked */
+mark { color: inherit; background: linear-gradient(var(--mark, #ffd975), var(--mark, #ffd975)) no-repeat 0 0 / 100% 100%; }
+.live .film mark[data-in] { transition: background-size 560ms linear; }
+.live .film:not(.done) mark[data-in]:not(.in) { background-size: 0% 100%; }
+
+/* Texts that change in one place */
+.swap { display: grid; }
+.swap > * { grid-area: 1 / 1; }
+.live .film .swap > [data-in]:not(.in) { transition-duration: 120ms; }
+.live .film .swap > .in { transition-delay: 90ms; }
+
+/* ---------- Wires ----------
+ * Straight lines with 45-degree corners, like the circuit lines in the crest. src/scripts/wires.ts draws them between two parts.
+ */
+.net { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; pointer-events: none; }
+.net path { fill: none; stroke: var(--wire, var(--edge)); stroke-width: 3; stroke-linejoin: round; }
+.wire .w1 { stroke: var(--gold); stroke-width: 4; stroke-dasharray: 1 2; stroke-dashoffset: 0; }
+.live .film .wire .w1 { transition: stroke-dashoffset 640ms cubic-bezier(0.45, 0, 0.3, 1), opacity 200ms ease; }
+.live .film:not(.done) .wire:not(.in) .w1 { stroke-dashoffset: 1; opacity: 0; }
+/* A message that runs along a wire that is already on */
+.wire .w2 { stroke: var(--msg, #fff); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0.09 2; stroke-dashoffset: 0.2; opacity: 0; }
+.live .film .wire.run-it .w2 { animation: along 620ms cubic-bezier(0.45, 0, 0.4, 1) both; }
+.live .film .wire.run-back .w2 { animation: along 620ms cubic-bezier(0.45, 0, 0.4, 1) reverse both; }
+@keyframes along { 0% { stroke-dashoffset: 0.1; opacity: 1; } 92% { opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+
+/* ---------- A parcel ----------
+ * Something that goes from one app to the next: it comes out of the first (--x0 --y0), moves along the wire (1 to 2) and goes into the second (3).
+ */
+.parcel { position: absolute; left: 0; top: 0; z-index: 2; }
+.live .film .parcel { opacity: 0; transition: none; }
+.parcel b { display: block; width: max-content; padding: 7u 17u 8u; border-radius: 12u; background: #fff; color: var(--navy); font-size: 22u; line-height: 1.25; font-weight: 720; letter-spacing: -0.015em; transform: translate(-50%, -50%); box-shadow: 0 0 0 1px rgba(15, 31, 58, 0.12), 0 14u 30u -8u rgba(0, 6, 20, 0.6); }
+.live .film .parcel.in { animation: travel 1850ms both; }
+@keyframes travel {
+  0% { transform: translate(calc(var(--x0) * var(--u)), calc(var(--y0) * var(--u))) scale(0.4); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  9% { opacity: 1; }
+  21% { transform: translate(calc(var(--x1) * var(--u)), calc(var(--y1) * var(--u))) scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.6, 0, 0.32, 1); }
+  82% { transform: translate(calc(var(--x2) * var(--u)), calc(var(--y2) * var(--u))) scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); }
+  96% { opacity: 1; }
+  100% { transform: translate(calc(var(--x3) * var(--u)), calc(var(--y3) * var(--u))) scale(0.4); opacity: 0; }
+}
+
+/* ---------- Windows ---------- */
+.at { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--s) * var(--u)); }
+@container (max-width: 400px) { .slim .at { left: calc(var(--xn, 0) * var(--u)); top: calc(var(--yn, 0) * var(--u)); width: calc(var(--sn, 350) * var(--u)); } }
+@container (max-width: 500px) { .pic:not(.slim) .at, .set .at { left: calc(var(--xn, 0) * var(--u)); top: calc(var(--yn, 0) * var(--u)); width: calc(var(--sn, 350) * var(--u)); } }
+.win, .paper, .pill, .phone { --soft: #44516a; --line: #d3dce8; }
+.win { background: #fff; border-radius: 16u; box-shadow: 0 0 0 1px rgba(15, 31, 58, 0.1), 0 3u 8u rgba(10, 23, 46, 0.08), 0 30u 60u -18u rgba(10, 23, 46, 0.42); overflow: hidden; }
+.dark .win { box-shadow: 0 2u 6u rgba(3, 9, 22, 0.35), 0 34u 70u -14u rgba(3, 9, 22, 0.8); }
+.win .cap { flex: none; display: flex; align-items: center; gap: 11u; height: 50u; padding: 0 18u; border-bottom: 1px solid #e1e7ef; font-size: 16u; font-weight: 650; white-space: nowrap; }
+.win .cap img { height: 21u; width: auto; }
+.win .cap .end { margin-left: auto; }
+.sent { display: inline-flex; align-items: center; gap: 6u; padding: 4u 11u 4u 7u; border-radius: 20u; background: #dcf3e6; color: #0b6645; font-size: 14.5u; font-weight: 650; }
+.sent svg { width: 15u; height: 15u; }
+.switch { margin-left: auto; display: flex; align-items: center; gap: 9u; font-weight: 550; font-size: 14.5u; color: var(--soft); }
+.switch i { position: relative; width: 36u; height: 21u; border-radius: 11u; background: var(--ok); }
+.switch i::after { content: ''; position: absolute; right: 2.5u; top: 2.5u; width: 16u; height: 16u; border-radius: 50%; background: #fff; }
+
+/* The ground of an automation tool */
+.canvas { position: relative; background-color: #f5f8fc; background-image: radial-gradient(#c7d2e1 1.2u, transparent 1.4u); background-size: 22u 22u; }
+
+/* A step of an automation: a box with a picture and a name. It gets a gold frame while it works, and a tick when it is done. */
+.node { position: relative; width: max-content; text-align: center; color: inherit; }
+.node .b { position: relative; display: flex; align-items: center; justify-content: center; width: 88u; height: 88u; margin: 0 auto; background: #fff; color: var(--ink); border-radius: 20u; box-shadow: 0 0 0 2u #c3cfde, 0 8u 18u -6u rgba(10, 23, 46, 0.28); }
+.dark .node .b { box-shadow: 0 0 0 2u #fff, 0 12u 26u -8u rgba(3, 9, 22, 0.7); }
+.node .b > :is(img, svg) { width: 42u; height: 42u; object-fit: contain; }
+.node.at { width: calc(var(--s) * var(--u)); }
+.node .t { display: block; margin-top: 11u; font-size: 16u; line-height: 1.2; font-weight: 650; }
+.ring { position: absolute; inset: -2u; border-radius: inherit; box-shadow: 0 0 0 4.5u var(--gold); }
+.tick { position: absolute; right: -9u; top: -9u; width: 26u; height: 26u; border-radius: 50%; background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8.8l2.4 2.4L12 6.4'/%3E%3C/svg%3E") center / 100%; box-shadow: 0 0 0 3u #fff; }
+.live .film:not(.done) .tick:not(.in) { transform: scale(0.4); }
+.ai-w { font-size: 31u; line-height: 1; font-weight: 800; letter-spacing: -0.01em; }
+
+/* A step in one line, for the narrow form */
+.pill { position: relative; display: flex; align-items: center; justify-content: center; gap: 10u; height: 50u; border-radius: 25u; background: #fff; color: var(--ink); font-size: 18u; font-weight: 680; }
+.pill > b { font-size: 21u; font-weight: 800; }
+.dark .pill { box-shadow: 0 12u 26u -8u rgba(3, 9, 22, 0.7); }
+.row { display: flex; align-items: center; gap: 13u; padding: 9u 15u; }
+.row img { width: 32u; height: 32u; object-fit: contain; }
+.row b, .row small { display: block; line-height: 1.24; }
+.row b { font-size: 17.5u; font-weight: 680; }
+.row small { font-size: 15.5u; color: var(--soft); }
+.tick2 { flex: none; width: 26u; height: 26u; margin-left: auto; border-radius: 50%; background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8.8l2.4 2.4L12 6.4'/%3E%3C/svg%3E") center / 100%; }
 
 /* A chat */
 .chat { display: flex; flex-direction: column; }
-.chat .head { display: flex; align-items: center; gap: 12u; padding: 14u 18u; border-bottom: 1px solid #e4e9f0; }
-.chat .face { flex: none; display: grid; place-items: center; width: 38u; height: 38u; border-radius: 11u; background: var(--ink); }
-.chat .face svg { width: 22u; height: 22u; }
-.chat .head b { display: block; font-size: 15.5u; line-height: 1.25; font-weight: 650; }
-.chat .head small { display: block; font-size: 13u; color: #56627a; }
-.talk { flex: 1; display: flex; flex-direction: column; gap: 12u; padding: 18u; }
-.msg { max-width: 84%; padding: 10u 14u; border-radius: 16u; font-size: 15u; line-height: 1.45; }
-.msg.me { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-right-radius: 5u; }
-.msg.ai { align-self: flex-start; background: #eef2f7; border-bottom-left-radius: 5u; }
-.src { display: flex; align-items: center; gap: 7u; width: max-content; max-width: 100%; margin-top: 9u; padding: 4u 10u 4u 7u; border-radius: 7u; background: #fff; font-size: 13u; font-weight: 600; box-shadow: 0 0 0 1px #d5dde8; }
-.src svg { width: 15u; height: 15u; }
-.ask { display: flex; align-items: center; gap: 10u; margin: 0 14u 14u; padding: 6u 6u 6u 16u; border: 1px solid #cdd6e2; border-radius: 24u; font-size: 14.5u; color: #66728a; }
-.send { flex: none; display: grid; place-items: center; width: 32u; height: 32u; margin-left: auto; border-radius: 50%; background: var(--ink); }
-.send svg { width: 16u; height: 16u; }
+.chat .head { flex: none; display: flex; align-items: center; gap: 13u; padding: 13u 20u; border-bottom: 1px solid #e1e7ef; }
+.chat .face { flex: none; display: grid; place-items: center; width: 42u; height: 42u; border-radius: 13u; background: var(--ink); color: #fff; }
+.chat .face svg { width: 25u; height: 25u; }
+.chat .head b { display: block; font-size: 17.5u; line-height: 1.22; font-weight: 680; }
+.chat .head small { display: block; font-size: 14.5u; line-height: 1.3; color: #56627a; }
+.talk { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 13u; padding: 20u; }
+.msg { max-width: 86%; padding: 11u 16u; border-radius: 19u; font-size: 18u; line-height: 1.38; }
+.msg.me { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-right-radius: 6u; }
+.msg.ai { align-self: flex-start; background: #e9eff7; border-bottom-left-radius: 6u; }
+.both { position: relative; display: flex; align-self: stretch; }
+.dots { display: flex; gap: 6u; padding: 17u 18u; }
+.both > .dots { position: absolute; left: 0; top: 0; }
+.dots i { width: 9u; height: 9u; border-radius: 50%; background: #7888a3; animation: think 1050ms ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: 150ms; }
+.dots i:nth-child(3) { animation-delay: 300ms; }
+@keyframes think { 0%, 55%, 100% { transform: none; opacity: 0.55; } 26% { transform: translateY(-42%); opacity: 1; } }
+.src { display: flex; align-items: center; gap: 8u; width: max-content; max-width: 100%; margin-top: 10u; padding: 5u 12u 5u 8u; border-radius: 9u; background: #fff; font-size: 15u; font-weight: 650; box-shadow: 0 0 0 1px #cbd6e4; }
+.src svg { flex: none; width: 17u; height: 17u; color: var(--go); }
+.ask { flex: none; display: flex; align-items: center; gap: 10u; min-height: 50u; margin: 0 16u 16u; padding: 6u 6u 6u 19u; border: 1.5px solid #c3cedd; border-radius: 27u; font-size: 17u; color: var(--ink); --caret: var(--gold-deep); }
+.ask .hint { color: #66728a; }
+.send { flex: none; display: grid; place-items: center; width: 38u; height: 38u; margin-left: auto; border-radius: 50%; background: var(--ink); color: #fff; }
+.send svg { width: 19u; height: 19u; }
+.live .film .send.in { animation: press 260ms var(--out); }
+.live .film:not(.done) .send:not(.in) { opacity: 1 !important; }
+@keyframes press { 40% { transform: scale(0.82); background: var(--gold-deep); } }
 
 /* A sheet */
-.sheet .cap { height: 42u; padding: 0 14u; border-bottom: 0; }
-.sheet .cap img { height: 21u; }
-.sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13.5u; line-height: 1.3; }
-.sheet th, .sheet td { border: 1px solid #dfe5ed; padding: 7u 9u; text-align: left; font-weight: 400; white-space: nowrap; overflow: hidden; }
-.sheet th { padding: 4u; background: #f4f7fa; color: #66728a; text-align: center; font-size: 12u; }
-.sheet tr > :first-child { width: 30u; border-left: 0; }
+.sheet .cap { border-bottom: 0; }
+.sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 16u; line-height: 1.25; }
+.sheet th, .sheet td { border: 1px solid #dbe3ed; padding: 9u 11u; text-align: left; font-weight: 400; white-space: nowrap; overflow: hidden; }
+.sheet tr > :first-child { width: 36u; padding-inline: 0; text-align: center; border-left: 0; background: #f2f6fa; color: #566279; font-size: 14.5u; }
 .sheet tr > :last-child { border-right: 0; }
-.sheet .h td { font-weight: 650; }
-.sheet .new td { background: #e6f4ec; font-weight: 600; }
+.sheet .h td { background: #f2f6fa; font-weight: 680; }
+.sheet .new td { background: #fff0c4; font-weight: 600; }
+/* The row is there from the start, and its words arrive */
+.live .film:not(.done) tr[data-in]:not(.in) { opacity: 1 !important; }
+.live .film:not(.done) tr[data-in]:not(.in) td { color: transparent; background-color: #fff; }
+.live .film tr[data-in] td { transition: background-color 500ms ease, color 260ms ease; }
+.live .film:not(.done) tr[data-in].in td { animation: newrow 900ms ease both; }
+@keyframes newrow { 0%, 30% { background-color: var(--gold); } }
 
 /* An email and a calendar event */
-.mail { padding-bottom: 14u; font-size: 14.5u; }
-.mail .cap { height: 42u; padding: 0 14u; margin-bottom: 12u; }
-.mail .cap img { height: 21u; }
-.mail p { padding: 0 16u; margin: 0 0 8u; }
-.event { display: flex; align-items: center; gap: 13u; padding: 13u 18u 13u 14u; }
-.event img { width: 38u; height: 38u; }
-.event b, .event small { display: block; font-size: 14.5u; line-height: 1.35; font-weight: 650; }
-.event small { color: var(--soft); font-size: 13.5u; font-weight: 400; }
+.mail p { padding: 0 20u; margin: 0 0 9u; font-size: 17u; }
+.mail .cap { margin-bottom: 15u; }
+.event { display: flex; align-items: center; gap: 15u; padding: 15u 20u 15u 16u; }
+.event img { width: 44u; height: 44u; }
+.event b, .event small { display: block; font-size: 17u; line-height: 1.3; font-weight: 680; }
+.event small { color: var(--soft); font-size: 15.5u; font-weight: 450; }
 
-/* Steps from top to bottom: an automation on a phone */
-.steps { padding: 20u 18u 6u; }
-.steps li { position: relative; display: flex; gap: 14u; padding-bottom: 18u; }
-.steps li:not(:last-child)::before { content: ''; position: absolute; left: 25u; top: 52u; bottom: 0; width: 2u; background: var(--ok); }
-.steps .i { position: relative; flex: none; display: grid; place-items: center; width: 52u; height: 52u; border: 2u solid var(--ok); border-radius: 13u; background: #fff; }
-.steps .i > img, .steps .i > svg { width: 27u; height: 27u; object-fit: contain; }
-.steps .ai-w { font-size: 19u; }
-.steps b { display: block; margin-top: 3u; font-size: 15.5u; line-height: 1.35; font-weight: 650; }
-.steps p { margin-top: 2u; font-size: 14.5u; line-height: 1.45; color: var(--soft); }
-.steps .q { margin-top: 7u; padding: 9u 12u; border-radius: 4u 12u 12u 12u; background: #eef2f7; color: var(--ink); }
+/* A list of steps with ticks */
+.did { display: grid; gap: 13u; }
+.did li { display: flex; align-items: center; gap: 12u; font-size: 17u; line-height: 1.25; }
+.did i { flex: none; display: grid; place-items: center; width: 24u; height: 24u; border-radius: 50%; background: #d8f0e3; color: #0b6b4a; }
+.did svg { width: 16u; height: 16u; }
 
-/* A file in a list, with the logo of its app */
-.files li { display: flex; align-items: center; gap: 12u; padding: 9u 16u; font-size: 14.5u; font-weight: 550; }
-.files li + li { border-top: 1px solid #e8edf3; }
-.files img { width: 22u; height: 22u; object-fit: contain; }
+/* Paper */
+.paper { background: #fff; border-radius: 6u; box-shadow: 0 0 0 1px rgba(15, 31, 58, 0.1), 0 3u 8u rgba(10, 23, 46, 0.1), 0 30u 60u -18u rgba(10, 23, 46, 0.42); }
+.dark .paper { box-shadow: 0 2u 6u rgba(3, 9, 22, 0.35), 0 34u 70u -14u rgba(3, 9, 22, 0.8); }

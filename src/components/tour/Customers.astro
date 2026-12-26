@@ -1,0 +1,88 @@
+---
+/* Hero, example 1: a parent sends a form. The assistant reads it, saves it, answers and books a call. */
+import Ghost from './Ghost.astro';
+import Icon from '../pictures/Icon.astro';
+import Logo from '../Logo.astro';
+---
+<div class="set" data-wires data-narrow="1100" role="img" aria-label="Example: a parent writes, My daughter needs help with maths before her June exam. Can we start this week? An AI agent reads the message, saves it in Google Sheets with a high priority, answers by email and books a call for Thursday at 5 pm.">
+  <div class="lay far w">
+    <Ghost of="chat" at={[-150, 286, 470, 400]} />
+    <Ghost of="page" at={[438, -96, 330, 260]} tilt={-5} />
+    <Ghost of="sheet" at={[1130, 300, 470, 330]} />
+  </div>
+  <div class="lay mid">
+    <svg class="net" aria-hidden="true">
+      <g class="wire w" data-from="edge l .5" data-to="form l .5" data-in="0.1"></g>
+      <g class="wire w" data-from="form r .5" data-to="ai l .5" data-in="3.8"></g>
+      <g class="wire w" data-from="ai r .5" data-to="sheet l .6" data-in="5.8"></g>
+      <g class="wire w" data-from="ai r .5" data-to="mail l .5" data-in="6.6"></g>
+      <g class="wire w" data-from="ai r .5" data-to="event l .5" data-in="8.1"></g>
+      <g class="wire w" data-from="mail r .5" data-to="edge r .5" data-in="11.3"></g>
+      <g class="wire n" data-from="edge l .47" data-to="pill l .5" data-in="0.1"></g>
+      <g class="wire n" data-from="msg b .5" data-to="pill t .5" data-in="3.3"></g>
+      <g class="wire n" data-from="pill b .5" data-to="r1 t .5" data-in="4.6"></g>
+      <g class="wire n" data-from="pill r .5" data-to="edge r .47" data-in="9.4"></g>
+    </svg>
+    <div class="node at w" style="--x:556;--y:142;--s:170">
+      <span class="b" data-part="ai"><span class="ai-w">AI</span><span class="ring" data-in="4.4-9"></span><span class="tick" data-in="9"></span></span>
+      <span class="t">AI agent</span>
+      <span class="doing swap"><span data-in="4.5-5.6">reads it</span><span class="end" data-in="5.6">High priority</span></span>
+    </div>
+    <div class="pill at n" data-part="pill" style="--as:flex;--xn:75;--yn:182;--sn:240"><span>The AI agent reads it</span><span class="ring" data-in="3.9-8.6"></span><span class="tick" data-in="8.6"></span></div>
+  </div>
+  <div class="lay near">
+    <div class="win form at w" data-part="form" style="--x:44;--y:30;--s:436">
+      <p class="cap"><Icon of="form" />Ask about our lessons</p>
+      <div class="inner">
+        <b>Your name</b><p class="field">Omar</p>
+        <b>How can we help?</b><p class="field big" data-type="0.7" data-pace="31">My daughter needs help with maths before her June exam. Can we start this week?</p>
+        <p class="press swap"><span data-in="0-3.6">Send</span><span class="ok" data-in="3.6"><Icon of="tick" />Sent</span></p>
+      </div>
+    </div>
+    <div class="win sheet at w" data-part="sheet" style="--x:790;--y:2;--s:580">
+      <div class="cap"><Logo of="sheets" now />Student requests</div>
+      <table role="none">
+        <tr class="h"><td>1</td><td class="c1">Name</td><td>Needs</td><td class="c3">Priority</td></tr>
+        <tr><td>2</td><td>Bilal</td><td>Asked for the price list</td><td>Low</td></tr>
+        <tr><td>3</td><td>Lina</td><td>English, one hour a week</td><td>Medium</td></tr>
+        <tr class="new" data-in="6.35"><td>4</td><td>Omar</td><td>Maths for the June exam</td><td>High</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="lay front">
+    <div class="win mail at up w" data-in="6.9" data-part="mail" style="--x:826;--y:232;--s:544">
+      <div class="cap"><Logo of="gmail" now />Reply to Omar<span class="sent end pop" data-in="8.7"><Icon of="tick" />Sent</span></div>
+      <p data-type="7.2" data-pace="62" data-by="word">Hello Omar, yes, we can help your daughter before her exam. Can we talk on Thursday at 5 pm?</p>
+    </div>
+    <div class="win event at drop w" data-in="8.7" data-part="event" style="--x:760;--y:404;--s:520"><Logo of="gcal" now /><div><b>Call with Omar</b><small>Thursday, 5:00 to 5:30 pm</small></div><span class="sent pop" data-in="9.3"><Icon of="tick" />Booked</span></div>
+
+    <div class="win msg1 at n" data-part="msg" style="--xn:18;--yn:8;--sn:354"><small>A message from your website</small><p data-type="0.5" data-pace="32">My daughter needs help with maths before her June exam. Can we start this week?</p></div>
+    <div class="win row at up n" data-part="r1" style="--as:flex;--xn:18;--yn:248;--sn:354" data-in="5"><Logo of="sheets" now /><span><b>Saved in your sheet</b><small>Omar, maths, high priority</small></span><i class="tick2"></i></div>
+    <div class="win row at up n" style="--as:flex;--xn:18;--yn:318;--sn:354" data-in="6"><Logo of="gmail" now /><span><b>Answered by email</b><small>“Can we talk on Thursday?”</small></span><i class="tick2"></i></div>
+    <div class="win row at up n" style="--as:flex;--xn:18;--yn:388;--sn:354" data-in="7"><Logo of="gcal" now /><span><b>Booked a call</b><small>Thursday, 5:00 to 5:30 pm</small></span><i class="tick2"></i></div>
+  </div>
+</div>
+
+<style>
+  .form .cap :global(svg) { width: 22u; height: 22u; }
+  .form .inner { padding: 16u 20u 20u; }
+  .form b { display: block; margin-bottom: 6u; font-size: 15.5u; font-weight: 640; }
+  .field { min-height: 48u; margin-bottom: 14u; padding: 9u 15u; border: 1.5px solid #c3cedd; border-radius: 10u; font-size: 20u; line-height: 1.38; --caret: var(--gold-deep); }
+  .field.big { min-height: 140u; border-color: var(--gold-deep); box-shadow: 0 0 0 3u rgba(255, 200, 61, 0.35); }
+  .press { position: relative; height: 54u; border-radius: 11u; background: var(--ink); color: #fff; font-size: 20u; font-weight: 680; overflow: hidden; }
+  .press > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8u; }
+  .press .ok { background: var(--go); }
+  .press :global(svg) { width: 19u; height: 19u; }
+  .sheet td { padding-block: 9.5u; font-size: 18u; }
+  .c1 { width: 112u; }
+  .c3 { width: 120u; }
+  .mail .cap { height: 54u; font-size: 18u; }
+  .mail p { min-height: 78u; padding: 0 22u 18u; margin: 0; font-size: 20u; line-height: 1.4; }
+  .event { padding: 17u 22u 17u 18u; }
+  .event :global(img) { width: 54u; height: 54u; }
+  .event b { font-size: 20u; } .event small { font-size: 18u; }
+  .event .sent { margin-left: auto; font-size: 17u; }
+  .msg1 { padding: 14u 18u 16u; }
+  .msg1 small { display: block; margin-bottom: 5u; font-size: 15u; font-weight: 640; color: var(--soft); }
+  .msg1 p { font-size: 19u; line-height: 1.36; --caret: var(--gold-deep); }
+</style>

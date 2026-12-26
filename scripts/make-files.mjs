@@ -26,17 +26,20 @@ const site = pathToFileURL(resolve('dist/index.html')).href;
 const browser = await chromium.launch();
 
 // The plan as a PDF
-const paper = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+const paper = await browser.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: 'reduce' });
 await paper.goto(site);
+await paper.emulateMedia({ media: 'screen' }); // not the rules for a visitor who prints the page (src/styles/print.css)
 await paper.addStyleTag({ path: 'scripts/plan.css' });
 await paper.evaluate(() => {
   document.title = 'AI Agents & Automation: the 4-week plan';
   const plan = document.querySelector('#syllabus');
-  plan.insertAdjacentHTML('afterbegin', '<div class="paper-top"><img src="./images/crest-160.webp" alt=""><p><span class="nv" translate="no">NeuralVarsity</span><span>AI Agents &amp; Automation</span></p></div>');
+  plan.insertAdjacentHTML('afterbegin', '<div class="paper-top"><img src="./images/crest-336.webp" alt=""><p><span class="nv" translate="no">NeuralVarsity</span><span>AI Agents &amp; Automation</span></p></div>');
   plan.querySelectorAll('.fold').forEach((fold) => fold.classList.add('on')); // everything is open
   plan.querySelectorAll('.body').forEach((body) => body.removeAttribute('hidden'));
   plan.querySelector('h2').textContent = 'The 4-week plan';
   plan.querySelector('.lead').textContent = 'There are 24 learning days, six in each week. Every day you watch a short lesson first. Then you build something in the live class.';
+  plan.querySelector('.paper-top').append(plan.querySelector('h2'), plan.querySelector('.lead'));
+  plan.querySelectorAll('.mini b').forEach((n) => { n.textContent = `Project ${n.textContent} is ready`; });
   plan.querySelectorAll('.words').forEach((words) => words.parentElement.prepend(words)); // the new words come before the days
   plan.querySelectorAll('.logos img').forEach((logo) => { // on paper every logo has its name beside it
     const tool = document.createElement('span');
@@ -60,18 +63,18 @@ await paper.pdf({
 const share = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
 await share.goto(site);
 await share.addStyleTag({ content: `
-  body > :not(main), main > :not(.hero), .do, .hero .lead { display: none !important; }
-  body, main { height: 630px; overflow: hidden; }
-  .hero { grid-template-columns: 56px 500px minmax(0, 1fr) !important; height: 630px; min-height: 0 !important; }
-  .hero .say-it { padding: 0 24px 0 0 !important; }
-  .hero h1 { font-size: 53px !important; }
-  .hero .prog { font-size: 21px; margin-bottom: 16px; }
-  .hero .prog b { display: block !important; } .hero .prog .w1 { display: none !important; } .hero .prog .n1 { display: inline !important; }
-  .hero .stage { grid-column: 3 !important; padding: 0 !important; display: grid; align-items: center; }
-  .share { position: absolute; left: 56px; top: 44px; display: flex; align-items: center; gap: 14px; font-size: 27px; }
-  .share img { height: 62px; width: auto; }
+  body > :not(main, .share), main > :not(.hero), .hero :is(.do, .tabs) { display: none !important; }
+  body, main, .hero { height: 630px !important; min-height: 0 !important; overflow: hidden; }
+  .hero .band { padding: 32px 52px 0 !important; }
+  .hero .prog { font-size: 23px !important; }
+  .hero .prog :is(b, b + span) { display: block; }
+  .hero .prog b { margin-bottom: 3px; font-size: 29px !important; }
+  .hero h1 { margin-top: 14px !important; font-size: 60px !important; }
+  .hero .stage { flex: none !important; height: 402px; min-height: 0 !important; margin-top: 26px; }
+  .share { position: absolute; right: 48px; top: 36px; display: flex; align-items: center; gap: 16px; color: #fff; font-size: 31px; }
+  .share img { height: 86px; width: auto; }
 ` });
-await share.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div class="share" style="display:flex!important"><img src="./images/crest-336.webp" alt=""><span class="nv">NeuralVarsity</span></div>'));
+await share.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div class="share"><img src="./images/crest-336.webp" alt=""><span class="nv">NeuralVarsity</span></div>'));
 await share.waitForTimeout(600);
 writeFileSync('public/images/share.png', await share.screenshot());
 

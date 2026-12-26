@@ -717,3 +717,12 @@ export const daysIn = (week: number) => days.filter((d) => d.week === week);
 /** "Day 21", "Days 17 and 18", "Days 3, 5 and 6" */
 export const sayDays = (list: number[]) =>
   list.length === 1 ? `Day ${list[0]}` : `Days ${list.slice(0, -1).join(', ')} and ${list.at(-1)}`;
+
+/** The same in short: "Days 1 to 8, 11 and 24". Empty when there are none. */
+export function saySpans(list: number[]) {
+  const spans: [number, number][] = [];
+  list.forEach((n) => { const last = spans.at(-1); if (last && last[1] === n - 1) last[1] = n; else spans.push([n, n]); });
+  const words = spans.flatMap(([a, b]) => (b > a + 1 ? [`${a} to ${b}`] : b > a ? [`${a}`, `${b}`] : [`${a}`]));
+  if (!words.length) return '';
+  return `${list.length > 1 ? 'Days' : 'Day'} ${words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0]}`;
+}

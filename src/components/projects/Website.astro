@@ -1,0 +1,115 @@
+---
+/* Project 7. A website grows from sentences: first the page, then the colour, then the plants, and in the end it goes online. */
+import Icon from '../pictures/Icon.astro';
+import Logo from '../Logo.astro';
+import Plant from '../pictures/Plant.astro';
+const asks: [string, number, number][] = [['Make a website for my small plant shop.', 0.4, 2.3], ['Use green, and add a big picture.', 4.6, 6.2], ['Show my three best plants.', 8.2, 9.6]];
+const plants = [['Peace lily', 'lily', '#cfe6d6'], ['Cactus', 'cactus', '#f6d9a6'], ['Fern', 'fern', '#bfd9ea']] as const;
+---
+<div class="pic film" data-film="16.5" data-first="6" role="img" aria-label="Example: you write to Lovable, Make a website for my small plant shop. A page appears. You write, Use green, and add a big picture. The page changes. You write, Show my three best plants. Three plants appear. Then you press Publish, and the website is online, on a computer and on a phone.">
+  <div style="--w:1240;--h:690;--nh:640">
+    <div class="win site at" style="--x:170;--y:0;--s:1070;--sn:350">
+      <div class="bar"><i></i><i></i><i></i><span class="url"><span class="swap"><span class="draft" data-in="0-12.6">Preview</span><span class="end" data-in="12.6-99">green-corner.lovable.app</span></span></span><span class="swap pub"><b class="p1" data-in="0-12.4" data-do="0:no 11.9:press">Publish</b><b class="p2 end" data-in="12.6-99">Online</b></span></div>
+      <div class="page">
+        <div class="green soft-in" data-in="6.7"></div>
+        <div class="nav up" data-in="2.9"><b>Green Corner</b><span>Plants</span><span>Plant care</span><span>Visit us</span></div>
+        <div class="top4">
+          <div class="words">
+            <p class="h up" data-in="3.2">Plants for small rooms</p>
+            <p class="s up" data-in="3.45">Tell us about your window. We help you choose.</p>
+            <span class="cta up" data-in="3.7">Ask a question</span>
+          </div>
+          <div class="photo soft-in" data-in="6.9"><Plant ground="#a9d9bd" /></div>
+        </div>
+        <div class="three">{plants.map(([name, of, ground], i) => <div class="soft-in" data-in={(10 + i * 0.28).toFixed(2)}><Plant of={of} ground={ground} /><b>{name}</b></div>)}</div>
+      </div>
+    </div>
+
+    <div class="win write at" style="--x:0;--y:424;--s:430;--xn:0;--yn:486;--sn:350">
+      <div class="cap w"><Logo of="lovable" />Lovable</div>
+      <ul>{asks.map(([say, , sent], i) => <li class="bub me" data-in={sent} data-do={i < 2 ? `0:new ${asks[i + 1][2]}:old` : undefined}>{say}</li>)}</ul>
+      <div class="ask"><span class="swap"><span class="hint end" data-in="2.3-4.5 6.2-8.1 9.6">What should I change?</span>{asks.map(([say, from, sent]) => <span data-in={`${from - 0.2}-${sent}`}><span data-type={from} data-pace="24">{say}</span></span>)}</span><span class="send end" data-in="2.2-4 6.1-8 9.5"><Icon of="up" /></span></div>
+    </div>
+
+    <div class="mobile from-r at w" data-in="13.2" style="--x:1030;--y:306;--s:190">
+      <div class="scr2"><b>Green Corner</b><p>Plants for small rooms</p><span>Ask a question</span><Plant ground="#a9d9bd" /></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .site { height: 650u; border-radius: 18u; color: #12372c; }
+  .bar { position: relative; z-index: 2; display: flex; align-items: center; gap: 9u; height: 56u; padding: 0 16u 0 20u; background: #dfe6f0; }
+  .bar i { width: 13u; height: 13u; border-radius: 50%; background: #b3bfd0; }
+  .url { flex: 1; max-width: 620u; margin: 0 auto 0 34u; padding: 0 18u; height: 36u; border-radius: 10u; background: #fff; display: flex; align-items: center; font-size: 17u; color: #3f4d66; }
+  .draft { color: #66728a; }
+  .pub b { display: grid; place-items: center; height: 38u; padding: 0 20u; border-radius: 10u; font-size: 17u; font-weight: 700; color: #fff; }
+  .p1 { background: var(--navy); transition: transform 150ms var(--out), background-color 150ms ease; }
+  .pub .p1:global([data-now='press']) { transform: scale(0.93); background: var(--gold); color: var(--navy); }
+  .p2 { background: var(--go); }
+  .page { position: relative; height: 594u; padding: 0 54u; overflow: hidden; background: #fff; }
+  .green { position: absolute; inset: 0 0 auto; height: 372u; background: #cdebdb; }
+  :global(.live) .film .green { transition: clip-path 900ms var(--inout); }
+  :global(.live) .film:not(:global(.done)) .green:not(:global(.in)) { clip-path: inset(0 100% 0 0); }
+  .nav { position: relative; display: flex; align-items: center; gap: 34u; height: 74u; font-size: 18u; font-weight: 550; }
+  .nav b { margin-right: auto; font-size: 24u; font-weight: 780; letter-spacing: -0.02em; }
+  .top4 { position: relative; display: grid; grid-template-columns: 1fr 380u; gap: 30u; height: 286u; }
+  .h { font-size: 62u; line-height: 0.98; font-weight: 780; letter-spacing: -0.04em; }
+  .s { margin-top: 15u; font-size: 20u; line-height: 1.4; max-width: 22em; }
+  .cta { display: inline-block; margin-top: 18u; padding: 13u 24u; border-radius: 28u; background: #12372c; color: #fff; font-size: 18.5u; font-weight: 680; }
+  .photo { align-self: end; }
+  .photo :global(svg) { width: 100%; height: 276u; border-radius: 16u 16u 0 0; }
+  :global(.live) .film .photo { transition: transform 900ms var(--out), opacity 200ms ease; transform-origin: 50% 100%; }
+  :global(.live) .film:not(:global(.done)) .photo:not(:global(.in)) { transform: translateY(40u) scale(0.5); opacity: 0; }
+  .three { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22u; margin-top: 34u; padding-left: 230u; }
+  .three div { border-radius: 14u; overflow: hidden; box-shadow: 0 0 0 1px #cfe0d6; font-size: 19u; background: #fff; }
+  .three b { display: block; padding: 11u 16u 13u; font-weight: 700; }
+  .three :global(svg) { width: 100%; height: 132u; }
+  :global(.live) .film .three div { transition: transform 700ms var(--out), opacity 200ms ease; }
+  :global(.live) .film:not(:global(.done)) .three div:not(:global(.in)) { transform: translateY(190u); opacity: 0; }
+
+  .write { display: flex; flex-direction: column; min-height: 246u; }
+  .write ul { display: grid; align-content: end; flex: 1; padding: 18u 18u 14u; }
+  .write li { grid-area: 1 / 1; justify-self: end; align-self: end; padding: 13u 19u; border-radius: 20u 20u 6u 20u; background: var(--navy); color: #fff; font-size: 20u; line-height: 1.35; }
+  /* The old message moves up and out, and only then the next one comes */
+  html:not(:global(.live)) .write li:not(:last-child) { display: none; }
+  :global(.live) .film .write li { transition: transform 460ms var(--out) 130ms, opacity 180ms ease 130ms; }
+  :global(.live) .film .write li:global([data-now='old']) { transform: translateY(-46u); opacity: 0; transition: transform 300ms var(--out), opacity 130ms ease; }
+  .write .cap { font-size: 18u; }
+  .ask { font-size: 18u; }
+  .ask .swap { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
+
+  .mobile { padding: 7u; border-radius: 34u; background: #0b1322; box-shadow: 0 0 0 1.5u #3b4a66, 0 30u 60u -16u rgba(9, 18, 36, 0.7); }
+  .scr2 { height: 350u; padding: 34u 17u 0; border-radius: 27u; background: #cdebdb; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; color: #12372c; }
+  .scr2 b { font-size: 15u; font-weight: 780; }
+  .scr2 p { margin: 13u 0 11u; font-size: 27u; line-height: 1; font-weight: 780; letter-spacing: -0.035em; }
+  .scr2 span { padding: 7u 13u; border-radius: 16u; background: #12372c; color: #fff; font-size: 13.5u; font-weight: 680; }
+  .scr2 :global(svg) { width: calc(100% + 34 * var(--u)); max-width: none; height: 160u; margin: auto -17u 0; }
+
+  @container (max-width: 500px) {
+    .site { height: 500u; border-radius: 16u; }
+    .bar { height: 46u; padding: 0 9u 0 13u; gap: 6u; }
+    .bar i { width: 9u; height: 9u; }
+    .url { margin: 0 4u 0 6u; height: 31u; padding: 0 11u; font-size: 14.5u; white-space: nowrap; }
+    .pub b { height: 32u; padding: 0 13u; font-size: 15.5u; }
+    .page { height: 454u; padding: 0 20u; }
+    .green { height: 342u; }
+    .nav { height: 50u; gap: 14u; font-size: 14.5u; }
+    .nav b { font-size: 18.5u; }
+    .nav span:last-child { display: none; }
+    .top4 { display: block; height: 292u; }
+    .h { font-size: 35u; }
+    .s { margin-top: 7u; font-size: 16u; }
+    .cta { margin-top: 10u; padding: 8u 17u; font-size: 16u; }
+    .photo { position: absolute; left: 0; right: 0; bottom: 0; }
+    .photo :global(svg) { height: 112u; border-radius: 12u 12u 0 0; }
+    .three { margin-top: 13u; padding: 0; gap: 8u; }
+    .three :global(svg) { height: 66u; }
+    .three div { border-radius: 10u; font-size: 14.5u; }
+    .three b { padding: 5u 8u 7u; }
+    .write { min-height: 0; }
+    .write ul { padding: 13u 13u 11u; min-height: 66u; }
+    .write li { font-size: 17u; padding: 10u 15u; }
+    .ask { margin: 0 12u 12u; font-size: 16.5u; }
+  }
+</style>

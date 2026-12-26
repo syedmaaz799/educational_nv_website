@@ -1,0 +1,58 @@
+---
+/* Project 5. The assistant looks through the pages, finds the right one by its meaning, and answers with the source. */
+import Icon from '../pictures/Icon.astro';
+const pages = ['Time off', 'Pay', 'Travel', 'Equipment', 'Visitors'];
+---
+<div class="pic slim film" data-narrow="400" data-film="12.5" data-first="2.5" role="img" aria-label="Example: someone asks, My laptop is broken, what now? The assistant looks through the staff handbook and finds the page about equipment. It answers, Write to the help desk. You get a spare laptop on the same day. It shows the source: staff handbook, page 9.">
+  <div style="--w:460;--h:600;--nh:606">
+    <div class="shelf at" style="--x:0;--y:0;--s:460">
+      {pages.map((name, i) => <div class:list={['paper mini', { hit: i === 3 }]} data-do={`0:no ${(2.6 + i * 0.32).toFixed(2)}:look ${(3.05 + i * 0.32).toFixed(2)}:no${i === 3 ? ' 4.5:found' : ''}`} style={`--i:${i}`}><b>{name}</b><i></i><i></i><i></i><i></i><i></i></div>)}
+    </div>
+    <div class="paper big pop at" data-in="4.5" style="--x:112;--y:26;--s:330;--xn:62;--yn:22;--sn:280">
+      <p class="top3"><span>Staff handbook</span><span>Page 9</span></p>
+      <p class="big2">Equipment</p>
+      <p>If something breaks, <mark data-in="5.2">write to the help desk. You get a spare laptop on the same day.</mark></p>
+    </div>
+    <div class="win chat at" style="--x:0;--y:232;--s:460;--yn:212">
+      <div class="head"><span class="face"><Icon of="book" /></span><span><b>Handbook assistant</b><small>Answers from the staff handbook</small></span></div>
+      <div class="talk">
+        <p class="msg me bub" data-in="2.3">My laptop is broken. What now?</p>
+        <div class="both">
+          <div class="msg ai bub" data-in="6.3"><span data-type="6.4" data-pace="44" data-by="word">Write to the help desk. You get a spare laptop on the same day.</span><span class="src pop" data-in="8"><Icon of="doc" />Staff handbook, page 9</span></div>
+          <span class="msg ai dots" data-in="2.6-6.3"><i></i><i></i><i></i></span>
+        </div>
+      </div>
+      <div class="ask"><span class="swap"><span class="hint end" data-in="2.3">Ask a question</span><span data-in="0.1-2.3"><span data-type="0.4" data-pace="20">My laptop is broken. What now?</span></span></span><span class="send" data-in="2.15"><Icon of="up" /></span></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .shelf { display: flex; justify-content: space-between; height: 220u; padding: 8u 4u 0; }
+  .mini { width: 86u; height: 128u; padding: 11u 7u; font-size: 14u; line-height: 1.15; transition: translate 300ms var(--out), background-color 200ms ease, opacity 300ms ease; }
+  .mini b { display: block; margin-bottom: 9u; font-size: 14.6u; white-space: nowrap; font-weight: 700; letter-spacing: -0.028em; }
+  .mini i { display: block; height: 5u; margin-bottom: 7u; border-radius: 3u; background: #d5deea; }
+  .mini i:nth-of-type(3n) { width: 62%; }
+  .mini:global([data-now='look']) { translate: 0 -8u; background: var(--gold); }
+  .mini:global([data-now='look']) i { background: #e0a912; }
+  .mini:global([data-now='found']) { background: var(--gold); }
+  .big { padding: 17u 22u 22u; font-size: 19u; line-height: 1.42; border-radius: 8u; transform-origin: 70% 40%; }
+  :global(.live) .film:not(:global(.done)) .big:not(:global(.in)) { transform: scale(0.42); }
+  .top3 { display: flex; justify-content: space-between; padding-bottom: 8u; border-bottom: 1px solid #dfe5ed; font-size: 15u; color: #56627a; }
+  .big2 { margin: 11u 0 3u; font-size: 25u; line-height: 1.2; font-weight: 740; letter-spacing: -0.018em; }
+  .chat { height: 368u; }
+  .chat .msg { font-size: 19u; }
+  .ask { font-size: 18u; }
+  @container (max-width: 400px) {
+    .shelf { padding: 6u 0 0; }
+    .mini { width: 82u; height: 116u; padding: 9u 6u; }
+    .mini b { font-size: 13.8u; }
+    .mini:last-child { display: none; }
+    .big { transform-origin: 88% 40%; }
+    .big { padding: 13u 17u 17u; font-size: 17u; }
+    .big2 { font-size: 21u; margin-top: 8u; }
+    .chat { height: 394u; }
+    .chat .talk { padding: 14u 15u; gap: 11u; }
+    .chat .msg { font-size: 17.5u; }
+  }
+</style>

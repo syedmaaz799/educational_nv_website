@@ -4,10 +4,10 @@ interface Props { home?: boolean }
 const { home } = Astro.props;
 const at = home ? '' : './index.html';
 ---
-<header class="top" id="top">
+<header class="top dark" id="top">
   <div class="wrap bar">
     <a class="brand" href={home ? '#top' : './index.html'} aria-label={home ? 'NeuralVarsity, back to the top' : 'NeuralVarsity, home page'}>
-      <img src="./images/crest-160.webp" srcset="./images/crest-96.webp 96w, ./images/crest-160.webp 160w" sizes="48px" width="160" height="156" alt="" />
+      <img src="./images/crest-160.webp" srcset="./images/crest-96.webp 96w, ./images/crest-160.webp 160w" sizes="54px" width="160" height="156" alt="" />
       <span class="nv" translate="no">NeuralVarsity</span>
     </a>
     <nav aria-label="Main">
@@ -15,31 +15,54 @@ const at = home ? '' : './index.html';
       <a href={`${at}#syllabus`}>Syllabus</a>
       <a class="btn" href={`${at}#join`}>How to join</a>
     </nav>
+    {home && (
+      <button class="hold" type="button" data-hold aria-pressed="false" aria-label="Pause the moving examples" title="Pause the moving examples">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g class="p"><rect x="6.5" y="5" width="4" height="14" rx="1.2" /><rect x="13.5" y="5" width="4" height="14" rx="1.2" /></g><path class="r" d="M8.500 5.6c0-.8.9-1.3 1.6-.9l9.200 6.4c.6.4.6 1.3 0 1.7l-9.2 6.4c-.7.4-1.6-.1-1.6-.9z" /></svg>
+      </button>
+    )}
     <a class="menu-open" href="#links" aria-haspopup="dialog">Menu</a>
   </div>
 </header>
 <Menu home={home} />
 
 <style>
-  .top { position: sticky; top: 0; z-index: 20; background: var(--white); transition: box-shadow 200ms ease; }
-  :global(.scrolled) .top { box-shadow: 0 1px 0 var(--line); }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: var(--bar); }
-  .brand { display: flex; align-items: center; gap: 9px; min-height: 44px; text-decoration: none; }
-  .brand img { height: 38px; width: auto; }
+  .top { position: sticky; top: 0; z-index: 30; transition: box-shadow 200ms ease; }
+  :global(.scrolled) .top { box-shadow: 0 1px 0 var(--edge); }
+  .bar { display: flex; align-items: center; height: var(--bar); }
+  .brand { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-right: auto; text-decoration: none; }
+  .brand img { height: 44px; width: auto; transition: transform 420ms var(--out); }
   .brand .nv { font-size: min(1.1875rem, 6vw); }
+  .brand:active img { transform: scale(0.94); }
   nav { display: none; }
-  .menu-open { display: grid; place-items: center; min-height: 44px; padding-inline: 14px; margin-right: -14px; font-weight: 600; text-decoration: none; }
+  .menu-open { display: grid; place-items: center; min-height: 48px; padding-inline: 14px; margin-right: -14px; font-weight: 640; text-decoration: none; }
 
-  @media (min-width: 40em) {
-    .brand { gap: 11px; }
-    .brand img { height: 46px; }
-    .brand .nv { font-size: 1.3125rem; }
+  /* Stops everything that moves by itself. Without JavaScript nothing moves, so the button is not there. */
+  .hold { display: none; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--steel); touch-action: manipulation; transition: color 160ms ease, background-color 160ms ease, transform 160ms var(--out); }
+  :global(.live) .hold { display: grid; }
+  .hold svg { width: 26px; height: 26px; fill: currentColor; }
+  .hold .r, .hold[aria-pressed='true'] .p { display: none; }
+  .hold[aria-pressed='true'] .r { display: block; }
+  .hold[aria-pressed='true'] { color: var(--navy); background: var(--gold); }
+  .hold:active { transform: scale(0.92); }
+
+  @media (min-width: 46em) {
+    .brand { gap: 13px; }
+    .brand img { height: 54px; }
+    .brand .nv { font-size: 1.4375rem; }
     .menu-open { display: none; }
-    nav { display: flex; align-items: center; gap: 36px; }
-    nav a:not(.btn) { position: relative; display: grid; place-items: center; min-height: 44px; font-size: 1.0625rem; font-weight: 500; text-decoration: none; }
-    nav a:not(.btn)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; border-radius: 1px; background: var(--go); transform: scaleX(0); transition: transform 180ms var(--ease); }
+    nav { order: 2; display: flex; align-items: center; gap: clamp(24px, 2.8vw, 44px); }
+    .hold { order: 1; margin-right: clamp(12px, 2vw, 32px); }
+    nav a:not(.btn) { position: relative; display: grid; place-items: center; min-height: 48px; font-size: 1.125rem; font-weight: 560; text-decoration: none; }
+    nav a:not(.btn)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 7px; height: 3px; border-radius: 2px; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; transition: transform 300ms var(--out); }
     nav a[aria-current]::after { transform: none; }
-    nav .btn { min-height: 44px; padding: 8px 20px; border-radius: 9px; font-size: 1.03125rem; }
+    /* On the first screen the big button is the next step. Later this one takes over. */
+    nav .btn { min-height: 48px; padding: 8px 22px; border-radius: 11px; font-size: 1.0625rem; background-color: transparent; color: inherit; box-shadow: inset 0 0 0 2px var(--edge); transition: background-size 380ms var(--out), background-color 260ms ease, box-shadow 260ms ease, color 200ms ease, transform 160ms var(--out); }
+    :global(.past) nav .btn { background-color: var(--gold); color: var(--navy); box-shadow: inset 0 0 0 2px var(--gold); }
   }
-  @media (hover: hover) and (pointer: fine) { nav a:not(.btn):hover::after { transform: none; } }
+  @media (hover: hover) and (pointer: fine) {
+    nav a:not(.btn):hover::after { transform: none; }
+    .brand:hover img { transform: scale(1.07); }
+    .hold:hover { color: var(--white); background: var(--rise); }
+    .hold[aria-pressed='true']:hover { color: var(--navy); background: var(--white); }
+  }
 </style>
