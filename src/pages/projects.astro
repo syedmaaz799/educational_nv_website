@@ -43,7 +43,7 @@ const pictures = [Toolkit, Prompts, LaunchKit, Lead, Documents, Telegram, Websit
                 </div>
               </div>
             </div>
-            <p class="when">Week {p.week}, <a href={`./syllabus.html#day-${p.days.at(-1)}`}>{sayDays(p.days)} in the syllabus</a></p>
+            <p class="when">Week {p.week}, <a href={`./syllabus.html#day-${p.days[0]}`}>{sayDays(p.days)} in the syllabus</a></p>
           </div>
           <div class="stage"><Picture /></div>
         </article>

@@ -57,6 +57,8 @@ function files() {
   ok('facts', '24 days', count(/id="day-(\d+)"/g, html['syllabus.html']) === 24);
   ok('facts', '4 weeks', count(/id="week-(\d+)"/g, html['syllabus.html']) === 4);
   ok('facts', '8 projects', count(/id="project-(\d+)"/g, html['projects.html']) === 8);
+  const toDays = [...html['projects.html'].matchAll(/#day-(\d+)"[^>]*>Days? (\d+)/g)];
+  ok('links', 'every project links to the first day it names', toDays.length === 8 && toDays.every((m) => m[1] === m[2]), toDays.map((m) => m.slice(1).join(' for ')).join(', '));
   ok('name', 'NeuralVarsity is always in its own letters', !/NeuralVarsity/.test(all.replace(/<head>[\s\S]*?<\/head>/g, '').replace(/<span class="nv"[^>]*>NeuralVarsity<\/span>|(?:alt|aria-label)="[^"]*"|<p class="nv"[^>]*>NeuralVarsity<\/p>|<!--[\s\S]*?-->|<(style|script)[\s\S]*?<\/\1>/g, '')));
   ok('files', 'the PDF is there', statSync(dist + 'neuralvarsity-4-week-plan.pdf').size > 50_000);
   ok('files', 'every logo is used', readdirSync(dist + 'logos').every((f) => all.includes(`logos/${f}`)), readdirSync(dist + 'logos').filter((f) => !all.includes(`logos/${f}`)).join(' '));

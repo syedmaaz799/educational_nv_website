@@ -27,6 +27,8 @@ npm run dev
 
 Open the address it prints, for example `http://localhost:4321`. The page updates while you edit.
 
+`npm install` may print a message about "vulnerabilities". They are in tools that only run on your computer while the site is being built. Nothing of them is in the finished website. Please don't run `npm audit fix --force`: it installs an old version of Astro, and the site may stop building.
+
 ## Fill in the missing details
 
 Open **`src/settings.ts`**. It is the only file you need for this.
