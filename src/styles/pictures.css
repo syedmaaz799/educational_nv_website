@@ -60,7 +60,10 @@
 /* Text that is being typed. The whole text always takes its space, so nothing jumps. */
 .live .film:not(.done) [data-type]:not(.ready) { color: transparent; }
 .typed-b { color: transparent; }
-.typing .typed-a::after { content: ''; display: inline-block; width: 2.4u; height: 1.05em; margin-right: -2.4u; vertical-align: -0.16em; background: var(--caret, currentColor); }
+[data-type], :has(> [data-type]) { text-wrap: wrap; } /* word after word: "pretty" would choose other line ends while the text is written */
+/* The cursor is painted at the end of the typed text and takes no room. A box of its own between two letters would let the browser
+   break the line in the middle of a word, and a border is rounded to whole pixels, so a bubble would get too narrow for its text. */
+.typing .typed-a { margin-right: -2.4u; padding-right: 2.4u; background: linear-gradient(var(--caret, currentColor), var(--caret, currentColor)) right 55% / 2.4u 84% no-repeat; }
 
 /* A line of text that gets marked */
 mark { color: inherit; background: linear-gradient(var(--mark, #ffd975), var(--mark, #ffd975)) no-repeat 0 0 / 100% 100%; }

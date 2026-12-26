@@ -399,6 +399,41 @@ async function forms() {
   }
 }
 
+/** While a text is written, every letter stands where it stands in the finished text. No word jumps to another line. */
+async function typing(width, height) {
+  const page = await open('index.html', width, height);
+  const seen = await page.evaluate(async () => {
+    await document.fonts.ready;
+    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.4) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 60)); } // now every example is ready
+    document.head.insertAdjacentHTML('beforeend', '<style>.pic > div, .street { content-visibility: visible !important; }</style>');
+    const range = document.createRange();
+    const jumps = [];
+    let texts = 0;
+    for (const el of document.querySelectorAll('[data-type]')) {
+      const [a, b] = [el.querySelector('.typed-a'), el.querySelector('.typed-b')];
+      if (!a || !el.getClientRects().length) continue;
+      texts++;
+      const full = a.textContent + b.textContent;
+      const place = (i) => { range.setStart(a.firstChild, i); range.setEnd(a.firstChild, i + 1); return [...range.getClientRects()].at(-1); };
+      a.textContent = full;
+      b.textContent = '';
+      el.classList.remove('typing');
+      const still = [...full].map((_, i) => place(i));
+      el.classList.add('typing');
+      for (let n = 1; n <= full.length; n++) {
+        a.textContent = full.slice(0, n);
+        b.textContent = full.slice(n);
+        const now = place(n - 1);
+        const then = still[n - 1];
+        if (full[n - 1].trim() && now && then && (Math.abs(now.top - then.top) > 3 || Math.abs(now.left - then.left) > 5)) { jumps.push(`"…${full.slice(Math.max(0, n - 16), n)}"`); break; }
+      }
+    }
+    return { texts, jumps };
+  });
+  ok(`typing ${width}`, 'no word jumps while a text is written', seen.texts > 30 && !seen.jumps.length, `${seen.texts} texts, jumps at ${seen.jumps.slice(0, 5).join(', ')}`);
+  await close(page);
+}
+
 /** In a finished example, no window and no paper lies on a text. */
 async function examples(width, height) {
   const page = await open('index.html', width, height, { reducedMotion: 'reduce' });
@@ -721,6 +756,7 @@ const jobs = [
   ...[[375, 548], [390, 844], [667, 331], [844, 390], [1024, 690], [1280, 600]].map(([w, h]) => () => pinned(w, h)),
   () => journey(844, 390), () => journey(1024, 690), // a phone and a tablet on their side
   ...[[390, 844], [768, 1024], [844, 390], [1440, 900]].map(([w, h]) => () => examples(w, h)),
+  () => typing(390, 844), () => typing(1440, 900),
   ...[[390, 844], [1440, 900]].flatMap(([w, h]) => [
     () => alive(w, h, parts.slice(0, 4)), () => alive(w, h, parts.slice(4, 8)), () => alive(w, h, parts.slice(8)),
     () => hero(w, h), () => projects(w, h), () => journey(w, h), () => help(w, h), () => stops(w, h), () => calendar(w, h), () => moving(w, h), () => folds(w, h, syllabus), () => folds(w, h, questions),
