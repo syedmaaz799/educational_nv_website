@@ -125,8 +125,15 @@ const dark = [2, 4, 6];
     .power[aria-checked='false'] .off, .power[aria-checked='true'] .on { display: inline; }
     .when { padding-right: 170px; }
   }
-  /* Tablets: the wide pictures would be too small to read, so they take the form for phones, only larger */
-  @media (min-width: 40em) and (max-width: 67.49em) { :is(.b3, .b4, .b7) .show { width: min(100%, 500px); margin-inline: auto; } }
+  /* Large phones and tablets: the wide pictures would be too small to read, so they take the form for phones, only larger */
+  @media (max-width: 67.49em) { :is(.b3, .b4, .b7) .show { width: min(100%, 500px, max(340px, 110svh)); margin-inline: auto; } }
+  /* A phone on its side: the text stays beside its example */
+  @media (min-width: 40em) and (max-width: 67.49em) and (max-height: 32em) and (orientation: landscape) {
+    :is(.b2, .b3, .b4, .b5, .b7) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 47%, 380px); align-items: start; }
+    :global(.live) :is(.b2, .b3, .b4, .b5, .b7) .about { position: sticky; top: 8px; } /* the number and the days go under the bar, the name stays */
+    :is(.b2, .b3, .b4, .b5, .b7) .show { width: 100%; margin-top: 58px; }
+    :is(.b2, .b3, .b4, .b5, .b7) .when { padding-right: 0; }
+  }
   @media (min-width: 67.5em) {
     .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr); gap: 60px; align-items: end; }
     .floor { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(76px, 6.4vw, 120px) clamp(24px, 2vw, 40px); margin-top: clamp(76px, 7vw, 130px); }

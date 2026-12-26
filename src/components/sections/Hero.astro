@@ -28,10 +28,10 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
   </div>
   <div class="stage"><div class="box">
     <div class="world wall">
-      <div class="scene film done" data-film="12" data-film-n="10" data-narrow="1100" data-by-hand><Customers /></div>
-      <div class="scene film done" data-film="14" data-film-n="10" data-narrow="1100" data-by-hand><Handbook /></div>
-      <div class="scene film done" data-film="12.1" data-film-n="10.2" data-narrow="1100" data-by-hand><Jobs /></div>
-      <div class="scene film done" data-film="11.9" data-film-n="10" data-narrow="1100" data-by-hand><Site /></div>
+      <div class="scene film done" data-film="12" data-film-n="10" data-by-hand><Customers /></div>
+      <div class="scene film done" data-film="14" data-film-n="10" data-by-hand><Handbook /></div>
+      <div class="scene film done" data-film="12.1" data-film-n="10.2" data-by-hand><Jobs /></div>
+      <div class="scene film done" data-film="11.9" data-film-n="10" data-by-hand><Site /></div>
       <p class="name third" aria-hidden="true">{tabs[2]}</p>
       <p class="name fourth" aria-hidden="true">{tabs[3]}</p>
     </div>
@@ -107,7 +107,7 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
 
   /* Phones and tablets have their own scenes: 390 units wide, one thing above the other. */
   @container stage (max-width: 1099.98px) {
-    .stage :global(.set) { --u: min(100cqw / 390, 100cqh / 448); left: calc(50% - 195 * var(--u)); width: calc(390 * var(--u)); height: calc(448 * var(--u)); }
+    .stage :global(.set) { --narrow: 1; --u: min(100cqw / 390, 100cqh / 448); left: calc(50% - 195 * var(--u)); width: calc(390 * var(--u)); height: calc(448 * var(--u)); }
     .stage :global(.at) { left: calc(var(--xn) * var(--u)); top: calc(var(--yn) * var(--u)); width: calc(var(--sn) * var(--u)); }
     .stage :global(.set .w) { display: none !important; }
     .stage :global(.set .n) { display: var(--as, block) !important; }
@@ -159,6 +159,15 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
     :global(.live) .name { font-size: calc(clamp(1.0625rem, 1.32vw, 1.5rem) * 2.19); }
     .tabs button { min-height: 66px; padding-top: 15px; font-size: clamp(1.0625rem, 1.32vw, 1.5rem); }
     .stage { min-height: max(500px, 29vw); }
+  }
+  /* A phone on its side: a flat headline, so that the button is on the first screen, and a stage that fits on the next one */
+  @media (max-width: 67.49em) and (max-height: 32em) and (orientation: landscape) {
+    .band { padding-block: 10px 18px; }
+    .prog { font-size: 1.0625rem; }
+    .prog b { display: inline; margin-right: 0.35em; font-size: inherit; }
+    h1 { margin-top: 8px; font-size: clamp(1.75rem, 5.8vw, 3.375rem); }
+    .do { margin-top: 16px; }
+    .stage { min-height: 400px; }
   }
   @media (hover: hover) and (pointer: fine) {
     .tabs button:hover { color: var(--white); }

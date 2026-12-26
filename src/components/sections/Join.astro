@@ -53,7 +53,7 @@ const facts = ([
   .ask2 + :global(.sky) { margin-top: 64px; }
   @media (max-width: 39.99em) {
     .btn { width: 100%; padding-inline: 16px; }
-    .ask2 + :global(.sky) { margin-inline: calc(var(--gutter) * -1); }
+    .ask2 + :global(.sky) { --in: var(--gutter); margin-inline: calc(var(--gutter) * -1); }
   }
   @media (min-width: 40em) {
     .facts { grid-template-columns: 1fr 1fr; }

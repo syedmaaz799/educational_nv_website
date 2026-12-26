@@ -173,6 +173,7 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
                   <svg viewBox="0 0 330 270" preserveAspectRatio="xMidYMid slice"><path fill="#c9ecf7" d="M0 0h330v270H0z" /><circle cx="272" cy="58" r="32" fill="#ffc83d" /><path fill="#58b8dc" d="M0 112c28-18 54-18 82 0s54 18 82 0 54-18 82 0 54 18 84 0v158H0z" /><path fill="#2f93c4" d="M0 158c28-18 54-18 82 0s54 18 82 0 54-18 82 0 54 18 84 0v112H0z" /></svg>
                   <strong>Learn<br />to swim</strong>
                   <div class="help w"><p class="msg me bub end" data-in={span(talks[0].at, out4)}>{talks[0].ask}</p><p class="msg ai bub end" data-in={span(talks[0].says, out4)}>{talks[0].answer}</p></div>
+                  <div class="help n" style="--as:grid"><p class="msg me bub end" data-in={span(talks[0].at, out4)}>Lesson on Saturday?</p><p class="msg ai bub end" data-in={span(talks[0].says, out4)}>Yes, at 10&nbsp;am.</p></div>
                 </div>
               </div>
               <div class="win at box telew k-l" style="--x:0;--y:404;--s:330;--xn:162;--yn:0;--sn:188">
@@ -404,6 +405,9 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
     .page strong { left: 12u; top: 9u; font-size: 23u; }
     .help { gap: 6u; }
     .help .msg { padding: 6u 10u; border-radius: 13u; font-size: 15u; line-height: 1.22; }
+    .page .help { left: 7u; right: 7u; bottom: 7u; min-height: 53u; padding: 0; border-radius: 0; background: none; box-shadow: none; gap: 5u; }
+    .page .help .msg { max-width: none; padding: 4u 8u 5u; border-radius: 12u; font-size: 13u; line-height: 1.2; white-space: nowrap; }
+    .page .help .ai { background: #fff; }
     .telew .help { min-height: 130u; padding: 9u; }
     .board[data-week='4'] :is(.sheetw, .calw), .board[data-week='4'] .app { opacity: 0; visibility: hidden; }
     :global(.live) .board[data-week='4'] :is(.sheetw, .calw) { transform: translateY(10u); transition: opacity 200ms ease, transform 400ms var(--out), visibility 0s 400ms; }
@@ -442,14 +446,35 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
     :global(.live) .hold { display: contents; }
     :global(.live) .stage { position: sticky; top: var(--bar); z-index: 3; margin-inline: calc(var(--gutter) * -1); padding: 16px var(--gutter) 14px; background: var(--deep); }
     :global(.live) .stage::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 26px; background: linear-gradient(var(--deep), rgba(10, 23, 46, 0)); pointer-events: none; }
-    .stage .board { --most: calc(44svh / 350); }
+    :global(.live) .stage .board { --most: calc(44svh / 350); }
     :global(.live) .way { --stage: calc(min(100vw - 2 * var(--gutter), 44svh) + 56px + 3.1875rem); }
     :global(.live) .weeks li { min-height: 78svh; padding-top: 24px; }
     :global(.live) .weeks li > div { position: sticky; top: calc(var(--bar) + var(--stage) + 20px); }
     :global(.live) .weeks li:last-child { min-height: 62svh; }
   }
-  @media (min-width: 40em) and (max-width: 67.49em) {
-    .stage .board { --most: calc(48svh / 760); }
+  /* A phone or a tablet on its side: the texts run on the left, the board stays on the right, and the days stay under the texts */
+  @media (max-width: 67.49em) and (orientation: landscape) {
+    :global(.live) .way { --side: min(46vw, 100svh - var(--bar) - 20px); --free: calc((100svh - var(--bar) - var(--side)) / 2); display: grid; grid-template-columns: minmax(0, 1fr) var(--side); column-gap: clamp(22px, 3.4vw, 36px); }
+    :global(.live) .stage { display: contents; }
+    :global(.live) .stage::after { content: none; }
+    :global(.live) .stage .board { --most: 2px; grid-area: 1 / 2; align-self: start; position: sticky; top: calc(var(--bar) + var(--free)); }
+    :global(.live) .track { grid-area: 1 / 1; align-self: end; position: sticky; bottom: 0; z-index: 2; padding: 4px 0 14px; background: var(--deep); }
+    :global(.live) .track::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 22px; background: linear-gradient(rgba(10, 23, 46, 0), var(--deep)); pointer-events: none; }
+    .reel { font-size: 1rem; }
+    :global(.live) .weeks { grid-area: 1 / 1; }
+    :global(.live) .weeks li { min-height: calc((100svh - var(--bar)) * 0.92); padding-top: 14px; }
+    :global(.live) .weeks li:last-child { min-height: calc((100svh - var(--bar)) * 1.5); }
+    :global(.live) .weeks li > div { top: calc(var(--bar) + var(--free) + 4px); }
+    .weeks h3 { font-size: clamp(1.375rem, 3.2vw, 2.375rem); }
+    .weeks .ab { margin-top: 8px; font-size: clamp(1.0625rem, 1.9vw, 1.3125rem); line-height: 1.42; }
+  }
+  /* Very small phones: the names of the days leave their place to the texts */
+  @media (max-width: 40em) and (max-height: 31em) and (orientation: portrait) {
+    .reel { display: none; }
+    :global(.live) .way { --stage: calc(min(100vw - 2 * var(--gutter), 44svh) + 52px); }
+  }
+  @media (min-width: 40em) and (max-width: 67.49em) and (orientation: portrait) {
+    :global(.live) .stage .board { --most: calc(48svh / 760); }
     :global(.live) .weeks li > div { display: grid; grid-template: auto auto 1fr / auto minmax(0, 1fr); column-gap: 40px; align-items: start; }
     :global(.live) .num { display: contents; }
     :global(.live) .num span { font-size: 1.5rem; }

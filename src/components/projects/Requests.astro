@@ -29,7 +29,7 @@ const long = 18.5;
           <div class:list={['one', { end: i === 2 }]} data-in={i === 2 ? during(p.from + 0.1, 99) : during(p.from + 0.1, p.next)}>
             <b>{p.name}</b>
             <p data-type={(p.from + 0.5).toFixed(2)} data-pace={p.pace}>{p.say}</p>
-            <span class="swap w"><span class="do" data-in={during(p.from + 0.1, p.sent)}>Send</span><span class="do ok end" data-in={i === 2 ? during(p.sent, 99) : during(p.sent, p.next)}><Icon of="tick" />Sent</span></span>
+            <span class="do swap w"><span data-in={during(p.from + 0.1, p.sent)}>Send</span><span class="ok end" data-in={during(p.sent, 99)}><Icon of="tick" />Sent</span></span>
           </div>
         ))}
       </div>
@@ -84,8 +84,10 @@ const long = 18.5;
   .one { padding: 20u 22u; }
   .one b { font-size: 23u; line-height: 1.2; font-weight: 740; }
   .one p { min-height: 88u; margin: 6u 0 18u; font-size: 21u; line-height: 1.38; --caret: var(--gold-deep); }
-  .do { display: flex; align-items: center; justify-content: center; gap: 8u; height: 56u; border-radius: 12u; background: var(--navy); color: #fff; font-size: 19u; font-weight: 680; }
-  .do.ok { background: var(--go); }
+  /* The ground of the button always stays, only its content changes. Two filled buttons in one place would shine through each other. */
+  .do { height: 56u; border-radius: 12u; background: var(--navy); color: #fff; font-size: 19u; font-weight: 680; overflow: hidden; }
+  .do > span { display: flex; align-items: center; justify-content: center; gap: 8u; }
+  .do .ok { background: var(--go); }
   .do :global(svg) { width: 21u; height: 21u; }
   .node .b { width: 108u; height: 108u; border-radius: 26u; box-shadow: 0 0 0 2u var(--navy), 0 18u 34u -10u rgba(10, 23, 46, 0.5); }
   .node .ai-w { font-size: 39u; }

@@ -61,7 +61,7 @@ const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
 <style>
   .sky { container-type: inline-size; position: relative; }
   .street { --u: calc(100cqw / 1400); --at: var(--a8); --up: 1; position: relative; height: 711u; color: var(--ink); line-height: 1.3; text-wrap: wrap; -webkit-user-select: none; user-select: none; }
-  .cap3 { position: absolute; left: 0; bottom: calc(100cqw * 262 / 1400); font-size: clamp(1.1875rem, 1.5vw, 1.625rem); font-weight: 680; }
+  .cap3 { position: absolute; left: var(--in, 0px); bottom: calc(100cqw * 262 / 1400); font-size: clamp(1.1875rem, 1.5vw, 1.625rem); font-weight: 680; }
   .street ol { position: absolute; inset: 0; }
   .street li { --W: var(--w); position: absolute; left: calc(var(--x) * var(--u)); bottom: 0; width: calc(var(--W) * var(--u)); height: calc(var(--h) * var(--u)); border-radius: 13u 13u 0 0; background: var(--rise); overflow: clip; }
   .lit { position: absolute; inset: 0; display: flex; flex-direction: column; border-radius: inherit; background: #fff; overflow: hidden; font-size: calc(var(--W) * var(--u) / 10); }
@@ -172,6 +172,9 @@ const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
     :global(.live) .street li { transition: transform 380ms var(--out) calc(var(--i) * 34ms); }
     :global(.live) :global(.join:has(.btn:hover)) .street li { transform: translateY(-11u); }
   }
+
+  /* Large phones: the houses are close, so the words take two lines */
+  @container (min-width: 500.02px) and (max-width: 740px) { .cap3 { max-width: calc(39cqw - var(--in, 0px)); line-height: 1.2; } }
 
   /* A phone: the picture travels along the street */
   @container (max-width: 500px) {

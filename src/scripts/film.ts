@@ -19,6 +19,9 @@ interface Cue { at: number; run: () => void }
 const root = document.documentElement;
 export const isLive = () => root.classList.contains('live');
 
+/** Is the narrow form of an example on the screen? The styles decide it (--narrow in pictures.css and Hero.astro), and only they know the width. */
+export const isNarrow = (el: Element) => getComputedStyle(el).getPropertyValue('--narrow').trim() === '1';
+
 const running = new Set<Film>();
 let last = 0;
 let asked = false;
@@ -102,7 +105,8 @@ export class Film {
     this.cues.sort((x, y) => x.at - y.at);
   }
 
-  isNarrow() { return this.el.clientWidth < Number(this.el.dataset.narrow ?? 500); }
+  /** The film is the box that is measured, so the answer stands on what is inside it. */
+  isNarrow() { return isNarrow(this.el.firstElementChild ?? this.el); }
 
   private write(t: Typed, n: number) {
     if (n === t.n) return;

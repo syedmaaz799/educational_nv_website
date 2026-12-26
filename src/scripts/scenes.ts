@@ -4,6 +4,7 @@ import { jump } from './move';
 import { follow, mix, part } from './scroll';
 
 const wide = matchMedia('(min-width: 67.5em)');
+const side = matchMedia('(max-width: 67.49em) and (orientation: landscape)'); // a phone or a tablet on its side
 
 /**
  * The scroll starts a part, and from `at` on the part goes to its end by itself, in so many seconds.
@@ -81,7 +82,9 @@ function journey() {
     play();
   };
   follow(way, (p) => { if (wide.matches) show(p); }, { from: [0, 0.09], to: [1, 1] });
-  follow(way.querySelector<HTMLElement>('.weeks')!, (p) => { if (!wide.matches) show(p); }, { from: [0, 0.82], to: [1, 0.98] });
+  const weeks = way.querySelector<HTMLElement>('.weeks')!;
+  follow(weeks, (p) => { if (!wide.matches && !side.matches) show(p); }, { from: [0, 0.82], to: [1, 0.98] });
+  follow(weeks, (p) => { if (side.matches) show(p); }, { from: [0, 0.55], to: [1, 1] });
   onStop(play);
 }
 
@@ -90,7 +93,8 @@ function learningDay() {
   const way = document.querySelector<HTMLElement>('[data-day]');
   if (!way) return;
   const pin = way.querySelector<HTMLElement>('.pin')!;
-  const screen = way.querySelector<HTMLElement>('.screen')!;
+  const lesson = way.querySelector<HTMLElement>('.lesson')!;
+  const screen = lesson.querySelector<HTMLElement>('.screen')!;
   const hole = way.querySelector<HTMLElement>('[data-hole]')!;
   const say = way.querySelector<HTMLElement>('.lesson .say')!;
   const room = way.querySelector<HTMLElement>('.class')!;
@@ -131,6 +135,7 @@ function learningDay() {
   };
   const measure = () => {
     if (!wide.matches) {
+      lesson.style.setProperty('--high', `${lesson.offsetHeight}px`);
       [screen, say, room, inside].forEach((e) => { e.style.transform = e.style.opacity = e.style.clipPath = ''; });
       if (film.locked) film.unlock();
       return;

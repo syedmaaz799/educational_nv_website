@@ -7,6 +7,8 @@
  * "edge l .5" is the left edge of the whole box, and the wire comes from outside it.
  * The lines are measured again when the box changes its size, so they fit the wide and the narrow form.
  */
+import { isNarrow } from './film';
+
 interface Port { x: number; y: number; side: string }
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -72,7 +74,7 @@ function plan(root: HTMLElement): () => void {
   const net = root.querySelector<SVGSVGElement>('.net');
   const [w, h] = [root.clientWidth, root.clientHeight];
   if (!net || !w) return () => {};
-  const narrow = w < Number(root.dataset.narrow ?? 500);
+  const narrow = isNarrow(root);
   const ways = [...net.querySelectorAll<SVGGElement>('.wire')].map((wire) => {
     const from = portOf((narrow && wire.dataset.fromN) || wire.dataset.from!, root);
     const to = portOf((narrow && wire.dataset.toN) || wire.dataset.to!, root);

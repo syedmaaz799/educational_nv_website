@@ -2,7 +2,7 @@
 /*
  * How does a day work? First the recorded lesson, then the live class.
  * The lesson of Day 14 explains a trigger with a doorbell. Wide screens: the page scrolls through the open door into the class (src/scripts/scenes.ts, learningDay).
- * Phones: the door opens while the lesson moves up, and the class slides over it. Without JavaScript the two parts stand under each other.
+ * Phones: the door opens while the lesson moves up, and the class slides over it. The lesson stands still only when its text has been on the screen. Without JavaScript the two parts stand under each other.
  */
 import Icon from '../pictures/Icon.astro';
 import Logo from '../Logo.astro';
@@ -239,7 +239,15 @@ const Wire = { a: 'M930 298V120L902 92H788', b: 'M712 92H642L586 148V160L556 190
   /* Phones: the class slides over the lesson */
   @media (max-width: 67.49em) {
     :global(.live) .class { z-index: 2; border-radius: 28px 28px 0 0; margin-top: -28px; }
-    :global(.live) .lesson { position: sticky; top: calc(var(--bar) + 14px); }
+    :global(.live) .lesson { position: sticky; top: min(var(--bar) + 14px, 84svh - var(--high, 0px)); } /* --high: how high it is (scenes.ts) */
+  }
+  /* Large phones: the wide form of the class would be too small to read */
+  @media (max-width: 47.99em) and (orientation: portrait) { .room { width: min(100%, 440px); margin-inline: auto; } }
+  /* A phone on its side: the text stands beside the picture */
+  @media (max-width: 67.49em) and (max-height: 32em) and (orientation: landscape) {
+    .lesson { display: grid; grid-template-columns: min(46vw, (100svh - var(--bar) - 30px) * 1.0355) minmax(0, 1fr); column-gap: clamp(22px, 3.4vw, 36px); align-items: center; margin-top: 26px; padding-bottom: 46px; }
+    .lesson .say { padding: 0; }
+    :global(.live) .lesson { top: calc(var(--bar) + 14px); }
   }
 
   @media (min-width: 67.5em) {

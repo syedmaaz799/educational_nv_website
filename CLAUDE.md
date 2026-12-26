@@ -19,7 +19,7 @@ Read `DESIGN.md` before changing how anything looks, moves or sounds. The rules 
 ## Before you finish
 
 1. `npm run check`, `npm run build`, `npm test`.
-2. Look at it at 390, 1440 and 1920px wide, **while it moves**. A still picture does not show an overlap that lasts for a moment. Record a video, or take many pictures one after the other.
+2. Look at it at 390, 1440 and 1920px wide, and at 844 x 390 (a phone on its side), **while it moves**. A still picture does not show an overlap that lasts for a moment. Record a video, or take many pictures one after the other.
 3. Look at the wide and the narrow form of every example you touched. They are designed separately.
 4. After a change to the plan or to the top of the page: `npm run build && npm run files`. It makes the PDF and the link picture again. The PDF is the syllabus part of the page with the paper sizes from `scripts/plan.css`.
 
@@ -28,8 +28,10 @@ Read `DESIGN.md` before changing how anything looks, moves or sounds. The rules 
 An example is a small film made of HTML. The HTML holds the **finished** picture. `src/scripts/film.ts` only says when each part appears, and `src/styles/pictures.css` says how a part looks before that. Both files explain their attributes at the top (`data-film`, `data-in`, `data-type`, `data-do`, `data-first`, and the `-n` forms for phones).
 
 - Sizes inside an example use the unit `u`: `14u` becomes `calc(14 * var(--u))`, so the whole example grows and shrinks like a photo. `.w` is only in the wide form, `.n` only in the narrow form.
+- **Only the styles choose the form.** They set `--narrow: 1` where the narrow form begins, and the scripts ask with `isNarrow()` from `film.ts`. Never compare widths in a script: at the border the wires would belong to one form and the picture to the other.
 - Outside the examples, write `px` as it should look on a normal screen. The build turns it into `rem`, and on screens wider than 2000px everything grows. Lines up to 4px stay thin.
 - Wires are drawn by `src/scripts/wires.ts` from `data-from="chat r .4" data-to="agent l"`. They must not run through text.
+- Windows and papers in an example may only touch at their empty edges. In the finished picture, nothing lies on a text.
 - No headings inside an example. It has `role="img"` and an `aria-label` that tells the whole story. When you change a word in the picture, change it there too.
 - All details in an example must agree: names, numbers, times and the order of the rows. Somebody will read them.
 
@@ -42,6 +44,9 @@ These cost time before. Please don't step into them again.
 - **`:global()` at the end makes a rule weaker**, because Astro adds its own attribute only to the other parts. `.net :global(.w1)` loses against a rule that ends in an element. Write `.net path:global(.w1)`.
 - **The class `in` belongs to the films.** Don't use it for anything else.
 - **Old leaves before new arrives.** Put the delay on the thing that arrives. If both change at the same time, two texts lie on each other for a moment. `.swap` does this for texts in one place. Windows and paper are never half transparent for longer than about 90ms, or what is behind them shines through.
+- **Keep the ground, change only the words.** When a button turns from "Send" into "Sent", the button stays and only its content changes (`.do.swap`). If two buttons fade into each other, what is behind them shines through. The thinking dots end 0.12 seconds before the answer comes.
+- **Low screens.** A phone on its side needs its own rules. They all begin with the same line, `(max-width: 67.49em) and (max-height: 32em) and (orientation: landscape)`. The journey has no `max-height`, because a tablet on its side needs the two columns too, and `side` in `scenes.ts` must stay the same as there.
+- **Sticky things can hide their own text.** If a pinned part is taller than the screen, its last lines are never seen. `scenes.ts` writes the height of the lesson into `--high` for this reason. `npm test pinned` measures every line.
 - **What follows the scroll must finish by itself.** A visitor can stop anywhere. Use `itself()` in `scenes.ts`, or `between` in `scroll.ts`.
 - **The wall in the hero has its numbers in two files.** The places and the zoom in `Hero.astro` and in `tour.ts` must be the same.
 - **The calendar and the list of days belong together.** `calendar.ts` marks the day in the list, and `folds.ts` tells the calendar what a visitor opens.

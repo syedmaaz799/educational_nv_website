@@ -29,9 +29,10 @@ const at = home ? '' : './index.html';
   .top { position: sticky; top: 0; z-index: 30; transition: box-shadow 200ms ease; }
   :global(.scrolled) .top { box-shadow: 0 1px 0 var(--edge); }
   .bar { display: flex; align-items: center; height: var(--bar); }
-  .brand { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-right: auto; text-decoration: none; }
-  .brand img { height: 44px; width: auto; transition: transform 420ms var(--out); }
-  .brand .nv { font-size: min(1.1875rem, 6vw); }
+  .brand { display: flex; align-items: center; gap: min(10px, 2.7vw); min-height: 48px; margin-right: auto; text-decoration: none; }
+  /* On very small phones the name gets a little smaller, so that it never touches the Pause button */
+  .brand img { height: min(44px, 12.3vw); width: auto; transition: transform 420ms var(--out); }
+  .brand .nv { font-size: min(1.1875rem, 5.3vw); }
   .brand:active img { transform: scale(0.94); }
   nav { display: none; }
   .menu-open { display: grid; place-items: center; min-height: 48px; padding-inline: 14px; margin-right: -14px; font-weight: 640; text-decoration: none; }
@@ -47,7 +48,7 @@ const at = home ? '' : './index.html';
 
   @media (min-width: 46em) {
     .brand { gap: 13px; }
-    .brand img { height: 54px; }
+    .brand img { height: min(54px, var(--bar) - 12px); }
     .brand .nv { font-size: 1.4375rem; }
     .menu-open { display: none; }
     nav { order: 2; display: flex; align-items: center; gap: clamp(24px, 2.8vw, 44px); }

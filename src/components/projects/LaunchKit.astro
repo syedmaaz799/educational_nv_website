@@ -8,7 +8,7 @@ const steps: [string, number, number][] = [
 const track: [string, string, string][] = [['One-page document', 'Ready', 'ok'], ['Posts', 'Please check', 'wait'], ['Email', 'Please check', 'wait']];
 ---
 <div class="pic film" data-film="16" data-film-n="14" data-first="5.4" role="img" aria-label="Example: you ask Claude Cowork, Make a launch kit for our new breakfast box, use the notes in my folder. It reads the notes and makes a note about how the brand sounds, a one-page document, three posts, a tracker and a launch email. It says, Your launch kit is ready. Please check the prices before you send the email.">
-  <div style="--w:1240;--h:620;--nh:716">
+  <div style="--w:1240;--h:620;--nh:730">
     <div class="win chat cowork at" style="--x:0;--y:24;--s:404;--yn:0">
       <div class="cap"><Logo of="claude" />Claude Cowork</div>
       <div class="talk">
@@ -23,30 +23,30 @@ const track: [string, string, string][] = [['One-page document', 'Ready', 'ok'],
       <div class="cap"><Icon of="folder" />My folder</div>
       <ul>{['Notes from Monday', 'What is in the box', 'Who it is for'].map((f, i) => <li data-do={`0:no ${(3.3 + i * 0.45).toFixed(2)}:read`}><Logo of="docs" />{f}<i class="tick2 pop" data-in={`${(3.7 + i * 0.45).toFixed(2)}-5`}></i></li>)}</ul>
     </div>
-    <div class="paper note fly at" data-in="5.2" data-in-n="5.1" style="--x:440;--y:42;--s:262;--r:-5deg;--xn:0;--yn:352;--sn:190">
+    <div class="paper note fly at" data-in="5.2" data-in-n="5.1" style="--x:438;--y:36;--s:272;--r:-5deg;--xn:0;--yn:356;--sn:128">
       <b>How we sound</b><p>Warm. Short.<br />Like a good neighbour.</p>
     </div>
-    <div class="paper doc fly at" data-in="6.6" data-in-n="6.2" style="--x:560;--y:176;--s:318;--r:2deg;--xn:104;--yn:382;--sn:240">
+    <div class="paper doc fly at" data-in="6.6" data-in-n="6.2" style="--x:462;--y:184;--s:338;--r:2deg;--xn:114;--yn:352;--sn:232">
       <svg viewBox="0 0 262 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#ffc83d" d="M0 0h262v110H0z" /><g transform="translate(0 12)"><path fill="#fff" d="M34 44h92l-7 40H41z" /><path fill="#efe6d8" d="M34 44h92v8H34z" /><path fill="#c97b2e" d="M46 44c0-16 12-24 28-24 14 0 22 8 24 24z" /><path fill="none" stroke="#9c5d20" stroke-width="3" d="M58 42c0-10 4-16 9-20M74 42c-1-9 1-15 4-21M88 43c-2-7-1-11 0-16" /><path fill="#ee6546" d="M150 40h44v28a16 16 0 0 1-16 16h-12a16 16 0 0 1-16-16z" /><path fill="none" stroke="#ee6546" stroke-width="6" d="M194 48h8a9 9 0 0 1 0 18h-8" /><path class="steam" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M164 32c-4-6 4-8 0-14M178 32c-4-6 4-8 0-14" /></g></svg>
-      <div><b>The breakfast box</b><p>Fresh bread, fruit and coffee at your door before 8&nbsp;am.</p><p class="w">For busy people who skip breakfast.</p></div>
+      <div><b>The breakfast box</b><p>Fresh bread, fruit and coffee <span class="w" style="--as:inline">at your door</span> before 8&nbsp;am.</p><p class="w">For busy people who skip breakfast.</p></div>
     </div>
-    <div class="posts fly at" data-in="8.1" data-in-n="7.5" style="--x:846;--y:20;--s:384;--r:-1.5deg;--xn:4;--yn:570;--sn:240">
+    <div class="posts fly at" data-in="8.1" data-in-n="7.5" style="--x:836;--y:16;--s:396;--r:-1.5deg;--xn:4;--yn:526;--sn:248">
       <div style="--c:#0f1f3a;--t:#fff"><b>Did you eat today?</b></div><div style="--c:#f7846a;--t:#0f1f3a"><b>Breakfast is at the door.</b></div><div style="--c:#cdebdb;--t:#0f1f3a"><b>Five more minutes in bed.</b></div>
     </div>
-    <div class="win sheet track fly at" data-in="9.6" data-in-n="8.7" style="--x:800;--y:206;--s:420;--r:1deg;--xn:120;--yn:478;--sn:230">
+    <div class="win sheet track fly at" data-in="9.6" data-in-n="8.7" style="--x:786;--y:204;--s:432;--r:1deg;--xn:120;--yn:478;--sn:230">
       <div class="cap"><Logo of="sheets" />Launch tracker</div>
       <table role="none">{track.map(([what, how, kind], i) => <tr class:list={{ w: i === 2 }}><td>{i + 1}</td><td>{what}</td><td><span class={kind}>{how}</span></td></tr>)}</table>
     </div>
-    <div class="win mail fly at" data-in="11" data-in-n="9.8" style="--x:700;--y:424;--s:440;--r:-1deg;--xn:22;--yn:604;--sn:322">
+    <div class="win mail fly at" data-in="11" data-in-n="9.8" style="--x:800;--y:414;--s:436;--r:-1deg;--xn:18;--yn:616;--sn:328">
       <div class="cap"><Logo of="gmail" />Breakfast comes to you</div>
-      <p>Good morning! From Monday, we bring fresh bread, fruit and coffee to your door.</p>
+      <p>Good morning! From Monday, we bring <span class="w" style="--as:inline">fresh bread, fruit and coffee</span><span class="n" style="--as:inline">breakfast</span> to your door.</p>
       <p class="w">Which day should we start?</p>
     </div>
   </div>
 </div>
 
 <style>
-  .cowork { height: 572u; }
+  .cowork { z-index: 1; height: 572u; }
   .cowork .talk { gap: 20u; padding: 22u; }
   .cowork .msg { max-width: 94%; background: #ece8df; color: var(--ink); }
   .did li { font-size: 18u; }
@@ -63,10 +63,12 @@ const track: [string, string, string][] = [['One-page document', 'Ready', 'ok'],
   .folder li:global([data-now='read']) { background: #fff0c4; }
   .folder :global(img) { width: 24u; height: 28u; object-fit: contain; }
 
-  /* A piece comes out of the chat and lands on the table */
-  .fly { rotate: var(--r, 0deg); }
-  :global(.live) .film:not(:global(.done)) .fly:not(:global(.in)) { transform: translate(-190u, 60u) rotate(-14deg) scale(0.62); }
-  :global(.live) .film .fly { transition: transform 780ms cubic-bezier(0.2, 0.9, 0.25, 1), opacity 60ms linear; } /* paper is never transparent */
+  /* Every piece must stay readable: the papers only touch each other at their empty edges. */
+  /* A piece slides out from under the chat and lands on the table. It waits behind the chat, with its middle at --cx and --cy,
+     so it can be solid from the start: paper is never transparent. */
+  .fly { --cx: 268; --cy: 300; --ox: var(--x); --oy: var(--y); rotate: var(--r, 0deg); }
+  :global(.live) .film:not(:global(.done)) .fly:not(:global(.in)) { transform: translate(calc((var(--cx) - var(--ox)) * var(--u) - 50%), calc((var(--cy) - var(--oy)) * var(--u) - 50%)) rotate(-10deg) scale(0.56); }
+  :global(.live) .film .fly { transition: transform 900ms cubic-bezier(0.25, 0.7, 0.2, 1), opacity 0s; }
   :global(.live) .film:global(.out) .fly { transition: opacity 90ms linear !important; }
   html:not(:global(.live)) .film .fly { transform: none; }
 
@@ -97,11 +99,11 @@ const track: [string, string, string][] = [['One-page document', 'Ready', 'ok'],
     .cowork .msg { font-size: 16.5u; padding: 9u 14u; }
     .did { gap: 8u; }
     .did li { font-size: 16.5u; }
-    :global(.live) .film:not(:global(.done)) .fly:not(:global(.in)) { transform: translate(0, -150u) rotate(-12deg) scale(0.6); }
-    .note { padding: 13u 15u 16u; }
-    .note b { font-size: 17u; } .note p { font-size: 16u; }
+    .fly { --cx: 175; --cy: 232; --ox: var(--xn); --oy: var(--yn); }
+    .note { padding: 13u 13u 16u; }
+    .note b { font-size: 17u; line-height: 1.12; } .note p { font-size: 16u; }
     .doc > svg { height: 82u; }
-    .doc div { padding: 11u 15u 60u; font-size: 15.5u; line-height: 1.35; }
+    .doc div { padding: 11u 15u 40u; font-size: 15.5u; line-height: 1.35; }
     .doc b { font-size: 19u; }
     .posts { gap: 7u; }
     .posts div { padding: 8u; aspect-ratio: 0.9; }

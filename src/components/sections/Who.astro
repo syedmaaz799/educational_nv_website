@@ -66,7 +66,7 @@ const shown = chats.map((_, c) => plan.filter((p) => p.on === c).map((p) => `${t
                 {p.answer.length === 1
                   ? <p data-type={t(p.sent + 0.95)} data-pace="62" data-by="word">{p.answer[0]}</p>
                   : <ul>{p.answer.map((line, k) => <li data-in={`${t(p.sent + 0.95 + k * 0.4)}-${t(p.to)}`}>{line}</li>)}</ul>}
-                <span class="wait" data-in={`${t(p.sent + 0.2)}-${t(p.sent + 0.95)}`} aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="wait" data-in={`${t(p.sent + 0.2)}-${t(p.sent + 0.83)}`} aria-hidden="true"><i></i><i></i><i></i></span>
               </div>
             </div>
           ))}
@@ -121,6 +121,7 @@ const shown = chats.map((_, c) => plan.filter((p) => p.on === c).map((p) => `${t
   .ans li + li { margin-top: 7px; }
   .ans li::before { content: ''; position: absolute; left: 3px; top: 0.55em; width: 9px; height: 9px; border-radius: 50%; background: var(--gold-deep); }
   .wait { position: absolute; left: 0; top: 6px; display: flex; gap: 7px; }
+  :global(.live) .film .wait { transition-duration: 90ms; }
   .wait i { width: 11px; height: 11px; border-radius: 50%; background: #7888a3; animation: think 1050ms ease-in-out infinite; }
   .wait i:nth-child(2) { animation-delay: 150ms; }
   .wait i:nth-child(3) { animation-delay: 300ms; }

@@ -43,7 +43,7 @@ The look comes from the crest: its navy, and its circuit lines. The lines became
 | Schibsted Grotesk | Everything else | A clear newspaper face. Its capital I has bars, so "AI" can't be read as "Al" |
 
 - Large and tight. The main title grows to 104px, titles of parts from 38 to 92px, titles of projects to about 64px.
-- Text is 18px on phones and up to 22px on large screens. In the examples, words that visitors should read are about as large as the text around them.
+- Text is 18px on phones and up to 22px on large screens. In the examples, words that visitors should read are about as large as the text around them, and no word is ever smaller than 10px. If the wide form of an example gets too small, it takes the narrow form.
 - Words with a hyphen, "Day 17", "8:30 pm" and prices stay on one line. Program text goes through `<Text of={...} />`, which takes care of this.
 
 ## Layout
@@ -54,6 +54,7 @@ The look comes from the crest: its navy, and its circuit lines. The lines became
 - A plus sign stands only in the syllabus and in the questions. Everything else is on the page without a click.
 - Say each thing once. A project and the days on which students build it link to each other, so neither repeats the other.
 - Layouts change at 640px (`40em`), 736px (`46em`, the full menu), 768px (`48em`, the hero), 1080px (`67.5em`, the computer layout) and 1200px (`75em`, the wide board of tools).
+- **A phone on its side** is wide but very low, so nothing can stand above each other. It has layouts of its own: the text stands beside the example, and the bar and the title of the page are smaller. The main button is on the first screen here too.
 
 ### The parts, in the order of a visitor's questions
 
@@ -92,6 +93,7 @@ They are made of HTML, not image files, so they stay sharp, light and easy to co
 
 - **It starts by itself.** Every part shows meaningful movement without a click. A click only gives more control: it chooses an example, a week or a day, or switches a project off.
 - **It loops.** At the end everything fades together, and the example starts again. The first picture is never empty (`data-first`).
+- **Whatever stays on the screen while the page moves must leave time to read.** Nothing slides over a text before the visitor could read all its lines.
 - **Old leaves first.** When something changes in one place, the old thing is gone before the new one arrives: about 0.2 seconds out, then in. The delay is always on the thing that arrives. Two texts never lie on each other.
 - **The scroll starts things, but never holds the page.** A visitor can stop anywhere. What the scroll started then goes to its end by itself, so nobody meets a half open door.
 - Only `transform`, `opacity` and drawn lines move, so it stays smooth. Answers to a click take less than 0.3 seconds. Movements start fast and end softly (`--out`), never the other way round. A button gives in a little when it is pressed.

@@ -8,6 +8,8 @@
  *
  * --w and --h: the size of the wide form in units. On a phone the narrow form is 350 units wide and --nh units high.
  * .w: only in the wide form. .n: only in the narrow form.
+ * --narrow: 1 is there while the narrow form is on the screen. The scripts read it (isNarrow in film.ts), so the times and the
+ * wires always belong to the form that the visitor sees. The width at which the form changes stands only in the styles.
  */
 .pic { container-type: inline-size; width: 100%; }
 .pic > div, .set {
@@ -18,7 +20,7 @@
 .pic > div { --u: min(100cqw / var(--w), var(--most, 2px)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); margin-inline: auto; }
 .pic .n, .set .n { display: none !important; }
 @container (max-width: 500px) {
-  .pic:not(.slim) > div { --w: 350 !important; height: calc(var(--nh) * var(--u)); }
+  .pic:not(.slim) > div { --narrow: 1; --w: 350 !important; height: calc(var(--nh) * var(--u)); }
   .pic:not(.slim) .w { display: none !important; }
   .pic:not(.slim) .n { display: var(--as, block) !important; }
 }
@@ -27,9 +29,9 @@
 @supports (overflow-clip-margin: content-box 200px) {
   .pic:not([data-tools] .pic) > div, .street { content-visibility: auto; overflow-clip-margin: content-box 200px; }
 }
-/* .slim: a picture for a small column. It changes to its narrow form later. Write data-narrow="400" beside it. */
+/* .slim: a picture for a small column. It changes to its narrow form later. */
 @container (max-width: 400px) {
-  .slim > div { --w: 350 !important; height: calc(var(--nh) * var(--u)); }
+  .slim > div { --narrow: 1; --w: 350 !important; height: calc(var(--nh) * var(--u)); }
   .slim .w { display: none !important; }
   .slim .n { display: var(--as, block) !important; }
 }
@@ -157,6 +159,8 @@ mark { color: inherit; background: linear-gradient(var(--mark, #ffd975), var(--m
 .both { position: relative; display: flex; align-self: stretch; }
 .dots { display: flex; gap: 6u; padding: 17u 18u; }
 .both > .dots { position: absolute; left: 0; top: 0; }
+/* The dots leave fast, and they end 0.12 seconds before the answer comes to the same place (see their data-in) */
+.live .film .dots { transition-duration: 90ms; }
 .dots i { width: 9u; height: 9u; border-radius: 50%; background: #7888a3; animation: think 1050ms ease-in-out infinite; }
 .dots i:nth-child(2) { animation-delay: 150ms; }
 .dots i:nth-child(3) { animation-delay: 300ms; }
@@ -164,7 +168,7 @@ mark { color: inherit; background: linear-gradient(var(--mark, #ffd975), var(--m
 .src { display: flex; align-items: center; gap: 8u; width: max-content; max-width: 100%; margin-top: 10u; padding: 5u 12u 5u 8u; border-radius: 9u; background: #fff; font-size: 15u; font-weight: 650; box-shadow: 0 0 0 1px #cbd6e4; }
 .src svg { flex: none; width: 17u; height: 17u; color: var(--go); }
 .ask { flex: none; display: flex; align-items: center; gap: 10u; min-height: 50u; margin: 0 16u 16u; padding: 6u 6u 6u 19u; border: 1.5px solid #c3cedd; border-radius: 27u; font-size: 17u; color: var(--ink); --caret: var(--gold-deep); }
-.ask .hint { color: #66728a; }
+.ask .hint { align-self: center; color: #66728a; }
 .send { flex: none; display: grid; place-items: center; width: 38u; height: 38u; margin-left: auto; border-radius: 50%; background: var(--ink); color: #fff; }
 .send svg { width: 19u; height: 19u; }
 .live .film .send.in { animation: press 260ms var(--out); }

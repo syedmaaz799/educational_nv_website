@@ -84,6 +84,10 @@ async function layout(name, width, height) {
   const page = await open(name, width, height, { reducedMotion: 'reduce' });
   const at = `${name} ${width}`;
   await page.evaluate(() => { document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; }); return document.fonts.ready; });
+  if (name === 'index.html') {
+    const low = await page.evaluate(() => Math.round(document.querySelector('.hero .btn').getBoundingClientRect().bottom - innerHeight));
+    ok(at, 'the main button is on the first screen', low <= 0, `${low}px too low`);
+  }
   for (const state of ['closed', 'open']) {
     if (state === 'open') await page.evaluate(() => document.querySelectorAll('.fold:not(.on) button').forEach((b) => b.click()));
     await page.waitForTimeout(120);
@@ -125,6 +129,8 @@ async function layout(name, width, height) {
         sideways: document.documentElement.scrollWidth - wide, outside: outside.slice(0, 3), cut: cut.slice(0, 4), split: [...split], small,
         twice: ids.filter((id, i) => ids.indexOf(id) !== i),
         broken: [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.src.split('/').pop()),
+        // In the pictures: everything with letters. The houses in "How to join" are only pictures of pictures.
+        faint: [...document.querySelectorAll('.pic *, .set *, .chatw *')].filter((e) => shown(e) && [...e.childNodes].some((n) => n.nodeType === 3 && /[a-z]{2}/i.test(n.data)) && parseFloat(getComputedStyle(e).fontSize) < 9.9).map((e) => `${e.textContent.trim().slice(0, 24)} ${parseFloat(getComputedStyle(e).fontSize).toFixed(1)}px`),
         tiny: [...document.querySelectorAll('body *')].filter((e) => shown(e) && !e.closest('.pic, .stage, .street, .vh, .skip, .tell, [data-tools] .name') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 15.9).map((e) => e.textContent.trim().slice(0, 30)),
       };
     });
@@ -137,7 +143,41 @@ async function layout(name, width, height) {
     ok(at, `${state}: every id is used once`, !seen.twice.length, seen.twice.join(', '));
     ok(at, `${state}: every image loads`, !seen.broken.length, seen.broken.join(', '));
     ok(at, `${state}: no tiny text outside the pictures`, !seen.tiny.length, seen.tiny.join(', '));
+    ok(at, `${state}: the text in the pictures can be read`, !seen.faint.length, `${seen.faint.length}: ${seen.faint.slice(0, 4).join(', ')}`);
   }
+  // Text that something painted lies on. The browser only answers for what is on the screen, so the page moves on step by step.
+  const covered = await page.evaluate(async () => {
+    const free = new Set();
+    const found = new Map();
+    const range = document.createRange();
+    const texts = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let t = walk.nextNode(); t; t = walk.nextNode()) if (t.data.trim() && !t.parentElement.closest('script, style, .vh, .skip, dialog, .pic, .stage, .street, .top') && t.parentElement.checkVisibility({ visibilityProperty: true, opacityProperty: true })) texts.push(t);
+    const bar = document.querySelector('.top').offsetHeight;
+    const painted = (e) => { const s = getComputedStyle(e); return (/^rgb\(/.test(s.backgroundColor) || parseFloat(s.backgroundColor.match(/[\d.]+\)$/)?.[0]) > 0.3 || s.backgroundImage !== 'none' || e.tagName === 'IMG') && s.opacity > 0.3; };
+    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.6) {
+      scrollTo({ top: y, behavior: 'instant' });
+      await new Promise((r) => requestAnimationFrame(r));
+      for (const t of texts) {
+        const e = t.parentElement;
+        const box = e.getBoundingClientRect();
+        if (box.bottom < bar || box.top > innerHeight) continue;
+        range.selectNodeContents(t);
+        [...range.getClientRects()].forEach((q, i) => {
+          if (q.width < 6 || q.top < bar + 2 || q.bottom > innerHeight - 2) return;
+          const key = `${t.data.trim().slice(0, 40)} (line ${i + 1})`;
+          for (const x of [q.left + 3, q.left + q.width / 2, q.right - 3]) {
+            const stack = document.elementsFromPoint(x, q.top + q.height / 2);
+            const on = stack.slice(0, stack.findIndex((o) => o === e || e.contains(o))).find((o) => !o.contains(e) && painted(o));
+            if (on) { found.set(key, on.className?.baseVal ?? on.className); return; }
+          }
+          free.add(key);
+        });
+      }
+    }
+    return [...found].filter(([key]) => !free.has(key)).map(([key, by]) => `"${key}" under .${by}`);
+  });
+  ok(at, 'nothing lies on a text', !covered.length, covered.slice(0, 4).join(', '));
   await close(page);
 }
 
@@ -309,6 +349,96 @@ async function journey(width, height) {
   await close(page);
 }
 
+/** Parts that stay on the screen while others move over them: every line of their texts can be read somewhere on the way, also on a phone on its side. */
+async function pinned(width, height) {
+  const page = await open('index.html', width, height);
+  const short = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const bad = [];
+    for (const [root, texts] of [['#journey .way', '.weeks .num, .weeks h3, .weeks .ab'], ['#how [data-day]', '.say h3, .say p, .say a']]) {
+      const way = document.querySelector(root);
+      const from = way.getBoundingClientRect().top + scrollY;
+      const range = document.createRange();
+      const lines = [...way.querySelectorAll(texts)].filter((e) => !e.closest('.pic') && e.getClientRects().length).flatMap((e) => {
+        range.selectNodeContents(e);
+        const top = e.getBoundingClientRect().top;
+        return [...new Set([...range.getClientRects()].filter((q) => q.width > 4).map((q) => Math.round(q.top - top + q.height / 2)))].map((y, i) => ({ e, y, say: `${e.textContent.trim().slice(0, 30)} (line ${i + 1})`, seen: 0 }));
+      });
+      const step = 24;
+      for (let y = from - innerHeight; y < from + way.offsetHeight; y += step) {
+        scrollTo({ top: y, behavior: 'instant' });
+        await new Promise((r) => setTimeout(r, 30));
+        for (const line of lines) {
+          const q = line.e.getBoundingClientRect();
+          const at = q.top + line.y > 4 && q.top + line.y < innerHeight - 4 && document.elementFromPoint(q.left + Math.min(20, q.width / 2), q.top + line.y);
+          if (at && (line.e.contains(at) || at.contains(line.e)) && getComputedStyle(line.e.closest('li') ?? line.e).visibility === 'visible') line.seen += step;
+        }
+      }
+      bad.push(...lines.filter((l) => l.seen < 100).map((l) => `${l.say} ${l.seen}px`));
+    }
+    return bad;
+  });
+  ok(`pinned ${width}x${height}`, 'every line can be read while the page moves', !short.length, short.slice(0, 5).join(' | '));
+  await close(page);
+}
+
+/** The styles choose the wide or the narrow form of an example. The wires and the times must belong to the same form, also exactly at the border. */
+async function forms() {
+  for (const [width, height] of [[390, 844], [541, 900], [700, 900], [1079, 1300], [1440, 900]]) {
+    const page = await open('index.html', width, height);
+    const seen = await page.evaluate(async () => {
+      const film = document.querySelector('#project-4 .film');
+      film.scrollIntoView({ block: 'center', behavior: 'instant' });
+      await new Promise((r) => setTimeout(r, 700));
+      const narrow = getComputedStyle(film.querySelector('.n')).display !== 'none';
+      const way = film.querySelector('.wire .w0').getAttribute('d').match(/-?[\d.]+/g).map(Number); // from the form to the AI: straight down on a phone
+      return { narrow, down: way.length === 4 && Math.abs(way[0] - way[2]) < 2, wide: film.clientWidth };
+    });
+    ok(`forms ${width}`, 'the wires belong to the form that is on the screen', seen.narrow === seen.down, JSON.stringify(seen));
+    await close(page);
+  }
+}
+
+/** In a finished example, no window and no paper lies on a text. */
+async function examples(width, height) {
+  const page = await open('index.html', width, height, { reducedMotion: 'reduce' });
+  await page.addStyleTag({ content: '*, *::before, *::after { pointer-events: auto !important; } .top { display: none !important; }' });
+  const covered = await page.evaluate(async () => {
+    const free = new Set();
+    const found = new Map();
+    const range = document.createRange();
+    const alpha = (c) => (/^rgb\(/.test(c) ? 1 : parseFloat(c.match(/[\d.]+\)$/)?.[0] ?? 0));
+    const painted = (e) => { const s = getComputedStyle(e); return (alpha(s.backgroundColor) > 0.5 || e.tagName === 'IMG') && s.opacity > 0.5 && s.visibility === 'visible'; };
+    for (const root of document.querySelectorAll('.pic, .stage, .street, .chatw')) {
+      const box = root.getBoundingClientRect();
+      for (let y = box.top + scrollY - 40, end = y + box.height + 40; y < end; y += innerHeight * 0.5) {
+        scrollTo({ top: y, behavior: 'instant' });
+        await new Promise((r) => requestAnimationFrame(r));
+        const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+          const e = t.parentElement;
+          if (!t.data.trim() || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+          range.selectNodeContents(t);
+          [...range.getClientRects()].forEach((q, i) => {
+            if (q.width < 6 || q.top < 2 || q.bottom > innerHeight - 2 || q.left < 0 || q.right > innerWidth) return;
+            const key = `${root.closest('[id]')?.id}: "${t.data.trim().slice(0, 30)}" (line ${i + 1})`;
+            for (const part of [0.04, 0.3, 0.55, 0.8, 0.96]) {
+              const stack = document.elementsFromPoint(q.left + q.width * part, q.top + q.height / 2);
+              const me = stack.findIndex((o) => o === e || e.contains(o));
+              if (me < 0) return; // cut off by its own window
+              if (stack.slice(0, me).some((o) => !o.contains(e) && painted(o))) { found.set(key, true); return; }
+            }
+            free.add(key);
+          });
+        }
+      }
+    }
+    return { lines: free.size, on: [...found.keys()].filter((key) => !free.has(key)) };
+  });
+  ok(`examples ${width}`, 'no window lies on a text', covered.lines > 150 && !covered.on.length, `${covered.lines} lines free, covered: ${covered.on.slice(0, 5).join(', ')}`);
+  await close(page);
+}
+
 /** A visitor can stop anywhere: what follows the scroll then goes to its end by itself, and nothing stays half open or half sorted. */
 async function stops(width, height) {
   const page = await open('index.html', width, height);
@@ -468,6 +598,22 @@ async function menu(name) {
   await close(phone);
 }
 
+/** The name, the Pause button and the menu never touch each other. Very small phones have the least room. */
+async function bar() {
+  for (const [name, width, height] of [['index.html', 320, 640], ['index.html', 360, 740], ['index.html', 740, 900], ['index.html', 1024, 768], ['404.html', 320, 640]]) {
+    const page = await open(name, width, height);
+    await page.evaluate(() => document.fonts.ready);
+    const gaps = await page.evaluate(() => {
+      const range = document.createRange();
+      const things = [...document.querySelectorAll('.top .nv, .top .hold svg, .top nav a, .top .menu-open')].filter((e) => e.getClientRects().length)
+        .map((e) => { range.selectNodeContents(e); return (e.matches('svg, .btn') ? e : range).getBoundingClientRect(); }).sort((a, b) => a.left - b.left);
+      return things.slice(1).map((r, i) => Math.round(r.left - things[i].right));
+    });
+    ok(`${name} ${width}`, 'nothing in the top bar touches its neighbour', gaps.length > 0 && gaps.every((g) => g >= 8), `gaps ${gaps.join(', ')}`);
+    await close(page);
+  }
+}
+
 /** 6. Without JavaScript, everything can be read. */
 async function plain() {
   for (const [width, height] of [[390, 844], [1440, 900]]) for (const name of pages) {
@@ -524,6 +670,14 @@ async function reading(name, width, height) {
     return wire.stroke === message.stroke || parseFloat(message.strokeWidth) < parseFloat(wire.strokeWidth) * 1.5;
   }).map((w) => w.closest('[data-film]')?.getAttribute('aria-label')?.slice(0, 60)));
   ok(`${name} ${width}`, 'messages on the wires can be seen', !dull.length, [...new Set(dull)].join(', '));
+  // An assistant "thinks" with three dots. They must be gone before its answer comes to the same place, on wide screens and on phones
+  const late = await page.evaluate(() => [...document.querySelectorAll('.film :is(.dots, .wait)[data-in]')].flatMap((dots) => ['', '-n'].flatMap((form) => {
+    const read = (e, what) => e.getAttribute(`data-${what}${form}`) ?? e.getAttribute(`data-${what}`);
+    const answer = [...dots.parentElement.querySelectorAll('[data-in], [data-type]')].filter((e) => e !== dots);
+    const comes = Math.min(...answer.map((e) => parseFloat(read(e, 'in') ?? read(e, 'type'))));
+    return comes - Number(read(dots, 'in').split('-')[1]) > 0.1 ? [] : [`${answer[0].textContent.trim().slice(0, 30)} ${read(dots, 'in')} ${comes}`];
+  })));
+  ok(`${name} ${width}`, 'the thinking dots leave before the answer comes', !late.length, late.join(' | '));
   await close(page);
 }
 
@@ -559,11 +713,14 @@ async function calm() {
 }
 
 files();
-const sizes = [[320, 640], [360, 740], [390, 844], [430, 932], [600, 960], [660, 900], [768, 1024], [1024, 768], [1080, 800], [1280, 720], [1440, 900], [1920, 1080], [2560, 1300]];
+const sizes = [[320, 640], [360, 740], [390, 844], [430, 932], [600, 960], [660, 900], [768, 1024], [1024, 768], [1080, 800], [1280, 720], [1440, 900], [1920, 1080], [2560, 1300], [667, 331], [844, 390], [1024, 690]];
 const syllabus = ['#week-2', '#day-8', '#week-2 .words', '#week-3', '#day-13', '#day-18', '#week-4', '#day-24'];
 const questions = [1, 2, 3, 4].map((n) => `#questions .fold:nth-child(${n})`);
 const jobs = [
-  () => loop(1440, 900), () => loop(390, 844), plain, calm,
+  () => loop(1440, 900), () => loop(390, 844), plain, calm, bar, forms,
+  ...[[375, 548], [390, 844], [667, 331], [844, 390], [1024, 690], [1280, 600]].map(([w, h]) => () => pinned(w, h)),
+  () => journey(844, 390), () => journey(1024, 690), // a phone and a tablet on their side
+  ...[[390, 844], [768, 1024], [844, 390], [1440, 900]].map(([w, h]) => () => examples(w, h)),
   ...[[390, 844], [1440, 900]].flatMap(([w, h]) => [
     () => alive(w, h, parts.slice(0, 4)), () => alive(w, h, parts.slice(4, 8)), () => alive(w, h, parts.slice(8)),
     () => hero(w, h), () => projects(w, h), () => journey(w, h), () => help(w, h), () => stops(w, h), () => calendar(w, h), () => moving(w, h), () => folds(w, h, syllabus), () => folds(w, h, questions),
