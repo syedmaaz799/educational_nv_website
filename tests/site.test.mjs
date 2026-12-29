@@ -48,6 +48,31 @@ const together = ([title, free]) => title >= 4 && title <= 60 && free >= 0;
 /** Scrolls until something is at a part of the screen: 0 is the top, 1 is the bottom. */
 const bring = (page, what, part = 0.45) => page.locator(what).first().evaluate((e, p) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight * p, behavior: 'instant' }), part);
 
+/** Runs in the page: how far each tool's logo is from home. It is at home when its picture, as it is painted, lies exactly on its button, straight and in its own size, and when its words can be read.
+ *  The button never moves inside the page, so a scroll is not taken for a movement. */
+const logos = (what = '#tools') => [...document.querySelectorAll(`${what} [data-tip]`)].map((b) => {
+  const tile = b.querySelector('.tile');
+  const [r, place, own] = [tile.getBoundingClientRect(), b.getBoundingClientRect(), getComputedStyle(tile)];
+  const [w, h] = [parseFloat(own.width), parseFloat(own.height)];
+  const zoom = new DOMMatrix(own.transform).a; // the work and the mouse make a logo a little larger. That is no part of its way home
+  const words = [b.querySelector('.name'), b.closest('.job').querySelector('h3')];
+  return {
+    name: words[0].textContent,
+    job: [...document.querySelectorAll('#tools .job')].indexOf(b.closest('.job')),
+    away: Math.hypot(r.left + r.width / 2 - place.left - place.width / 2, r.top + r.height / 2 - place.top - h / 2),
+    bent: Math.abs(r.width / zoom - w) + Math.abs(r.height / zoom - h), // a turned picture needs more room too
+    words: Math.min(...words.map((e) => Number(getComputedStyle(e).opacity))),
+    seen: place.bottom > 0 && place.top < innerHeight,
+  };
+});
+const notHome = async (page, what) => { const all = await page.evaluate(logos, what); return all.length ? all.filter((l) => l.away > 0.3 || l.bent > 0.6 || l.words < 0.99).map((l) => `${l.name} ${l.away.toFixed(1)}px away`) : ['no logos at all']; };
+/** Waits until the logos are at home, and says which ones never came. */
+async function atHome(page, what, ms = 4000) {
+  let left = await notHome(page, what);
+  for (const end = Date.now() + ms; left.length && Date.now() < end;) { await page.waitForTimeout(60); left = await notHome(page, what); }
+  return left;
+}
+
 /** 1. The files: links, private words, facts, weight. */
 function files() {
   const found = readdirSync(dist, { recursive: true }).filter((f) => f.endsWith('.html')).sort();
@@ -511,8 +536,8 @@ async function stops(width, height) {
     await page.waitForTimeout(100);
     await page.locator(`#tools ${group}`).evaluate((e) => { const r = e.getBoundingClientRect(); scrollTo({ top: r.top + scrollY - innerHeight * 0.99 + (innerHeight * 0.33 + r.height * 0.5) * 0.45, behavior: 'instant' }); });
     await page.waitForTimeout(2600);
-    const half = await page.locator(`#tools ${group}`).evaluate((e) => [...e.querySelectorAll('li')].map((li) => Number(li.style.getPropertyValue('--q'))).filter((q) => q > 0));
-    ok(at, `the tools are sorted when somebody stops at ${group}`, !half.length, half.join(' '));
+    const half = await atHome(page, `#tools ${group}`, 2000);
+    ok(at, `the tools are sorted when somebody stops at ${group}`, !half.length, half.join(', '));
   }
   const over = await page.evaluate(() => { // the areas for a finger, also while the logos still lie in their pile
     const list = [...document.querySelectorAll('#tools [data-tip]')].map((b) => b.getBoundingClientRect());
@@ -522,20 +547,234 @@ async function stops(width, height) {
   await close(page);
 }
 
+/** Writes down where the logos are on every frame of the browser, until the way is read. */
+const watch = (page) => page.evaluate(() => {
+  window.way = [];
+  const look = () => {
+    if (!window.way) return;
+    way.push({ t: document.timeline.currentTime, logos: logos().map(({ job, away, seen }) => ({ job, away, seen })), tip: document.querySelector('[data-tip-box]').classList.contains('on'), work: document.querySelector('#tools .film').classList.contains('run') });
+    requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+});
+const readWay = (page) => page.evaluate(() => { const { way } = window; window.way = null; return way; });
+/** Reads such a record. Every logo goes home in one calm movement: it never jumps, stops in the air, turns back or gets a second push. `lines` are the groups that fly one after another. */
+function judge(way, lines) {
+  const bad = [];
+  const flights = way[0].logos.flatMap((first, i) => {
+    const full = first.away;
+    if (full < 1) { if (way.some((f) => f.logos[i].seen && f.logos[i].away > 0.3)) bad.push(`logo ${i + 1} left its place`); return []; }
+    let [from, to, top, low, hang] = [0, 0, 0, 0, 0];
+    const say = new Set();
+    for (let k = 1; k < way.length; k++) {
+      const [was, now, dt] = [way[k - 1].logos[i], way[k].logos[i], way[k].t - way[k - 1].t];
+      if (now.away > full * 0.99) from = way[k].t;
+      if (!to && now.away < 0.3) to = way[k].t;
+      if (dt <= 0 || !was.seen || !now.seen) continue;
+      const [gone, step] = [1 - now.away / full, (was.away - now.away) / full];
+      const speed = step / dt;
+      if (step * full < -0.5) say.add('turns back');
+      if (step > dt * 0.0065 + 0.02) say.add(`jumps ${Math.round(step * 100)}% of its way in ${Math.round(dt)}ms`);
+      hang = gone > 0.04 && gone < 0.96 && Math.abs(step) * full < 0.1 ? hang + dt : 0;
+      if (hang > 120) say.add('stands still in the air');
+      if (speed > top) top = low = speed; else low = Math.min(low, speed);
+      if (gone < 0.9 && low < top * 0.6 && speed > low * 1.5 + 0.0006) say.add('gets a second push');
+    }
+    if (!to) say.add('never came home');
+    if (say.size) bad.push(`logo ${i + 1} ${[...say].join(' and ')}`);
+    return [{ line: lines(first.job), from, to }];
+  });
+  /** For each line: how long it takes from its first start to its last arrival, how long one logo flies, and the time between two starts */
+  const long = [...new Set(flights.map((f) => f.line))].map((line) => {
+    const own = flights.filter((f) => f.line === line);
+    const [a, b] = [own.map((f) => f.from), own.map((f) => f.to)];
+    return { all: Math.max(...b) - Math.min(...a), one: own.map((f) => f.to - f.from), apart: (Math.max(...a) - Math.min(...a)) / (own.length - 1) };
+  });
+  return { bad, flown: flights.length, long, tips: way.filter((f) => f.tip).length };
+}
+
+/** The 24 logos fly home. The scroll only starts them: each one then goes its whole way in the same calm movement, whatever the visitor does. */
+async function landing(width, height) {
+  const page = await open('index.html', width, height);
+  const at = `landing ${width}x${height}`;
+  const wide = width >= 1200;
+  const first = wide ? '#tools .board' : '#tools .job:nth-of-type(1)'; // what flies first
+  await page.evaluate(`window.logos = ${logos}`);
+  const touch = !wide && await page.context().newCDPSession(page);
+  /** Moves the page like a visitor: a turn of the wheel, or a pull with a finger */
+  const move = async (dy) => {
+    if (wide) return page.mouse.wheel(0, dy);
+    const [x, y] = [width / 2, height * (dy > 0 ? 0.85 : 0.3)];
+    const send = (type, y) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    await send('touchStart', y);
+    for (let i = 1; i <= 6; i++) { await send('touchMove', y - (dy * i) / 6); await page.waitForTimeout(12); }
+    await send('touchEnd');
+  };
+  const flying = () => page.evaluate(() => [...document.querySelectorAll('#tools .job')].flatMap((e) => e.getAnimations({ subtree: true })).filter((a) => !(a instanceof CSSTransition) && a.playState === 'running').length);
+  const lines = (job) => (wide ? 0 : width < 640 && job === 6 ? 5 : job); // on a phone, the last two groups share a row and fly as one
+  /** Goes back so far that everything is in the pile again. It is under the screen, so nobody sees it. After a pull with a finger, the page first has to roll to its end. */
+  const again = async () => {
+    await page.evaluate(async () => { for (let same = 0, was = scrollY; same < 12;) { await new Promise((r) => requestAnimationFrame(r)); same = scrollY === was ? same + 1 : 0; was = scrollY; } });
+    await bring(page, first, 1.4);
+    await page.waitForTimeout(300);
+    return page.evaluate(() => logos().filter((l) => l.away > 5 && l.words < 0.01).length);
+  };
+
+  // One step after another, with a mouse that rests where the board will be
+  if (wide) await page.mouse.move(width * 0.47, height * 0.5);
+  const pile = await again();
+  ok(at, 'the logos wait in a pile', pile === 24, pile);
+  await watch(page);
+  for (let i = 0; i < 22 && await page.evaluate(() => logos().at(-1).seen === false || document.querySelector('#tools .job:last-child').getBoundingClientRect().bottom > innerHeight * 0.8); i++) { await move(wide ? 100 : 230); await page.waitForTimeout(wide ? 130 : 160); }
+  const left = await atHome(page);
+  ok(at, 'all 24 logos come home, straight and with their names', !left.length, left.join(', '));
+  await page.waitForTimeout(200);
+  const way = await readWay(page);
+  const steps = judge(way, lines);
+  ok(at, 'every logo goes home in one calm movement while the visitor scrolls on', steps.flown === 24 && !steps.bad.length, `${steps.flown} flights, ${steps.bad.length} not calm: ${steps.bad.slice(0, 4).join(' | ')}`);
+  ok(at, 'every logo has the same time for its way', steps.long.every((l) => l.one.every((ms) => ms > 300 && ms < 900)), steps.long.map((l) => `${Math.round(Math.min(...l.one))}-${Math.round(Math.max(...l.one))}ms`).join(', '));
+  ok(at, 'they start one after another', steps.long.every((l) => l.apart > 20 && l.apart < 90), steps.long.map((l) => `${Math.round(l.apart)}ms`).join(', '));
+  ok(at, 'the whole landing is neither rushed nor slow', steps.long.every((l) => (wide ? l.all > 1100 && l.all < 1800 : l.all > 420 && l.all < 1300)), steps.long.map((l) => `${Math.round(l.all)}ms`).join(', '));
+  ok(at, 'no answer opens by itself while the page moves', steps.tips === 0, `${steps.tips} frames`);
+  if (wide) {
+    ok(at, 'the work waits until the last logo stands', way.every((f) => !f.work || f.logos.every((l) => l.away < 0.3)), `${way.filter((f) => f.work && f.logos.some((l) => l.away >= 0.3)).length} frames too early`);
+    await page.waitForTimeout(900);
+    ok(at, 'and then it starts', await page.evaluate(() => document.querySelector('#tools .film.run [data-now="on"]') !== null));
+  } else ok(at, 'the work on the small stage does not wait for the groups under it', way.some((f) => f.work && f.logos.some((l) => l.away > 5)));
+
+  // Small steps back and forth while they fly
+  await again();
+  await watch(page);
+  await bring(page, first, wide ? 0.4 : 0.6);
+  await page.waitForTimeout(220);
+  for (const dy of [-60, -50, 70]) { await move(dy); await page.waitForTimeout(110); }
+  await page.waitForTimeout(1700);
+  const back = judge(await readWay(page), lines);
+  const seen = back.bad.filter((say) => !/never came home/.test(say)); // on a phone, the lower groups have not come yet
+  ok(at, 'small steps back change nothing', !seen.length && !(await notHome(page, first)).length, `${seen.slice(0, 4).join(' | ')} ${(await notHome(page, first)).join(', ')}`);
+
+  // Somebody stops where only a part can be seen
+  await again();
+  await page.locator(first).evaluate((e) => { const r = e.getBoundingClientRect(); scrollTo({ top: r.top + scrollY - innerHeight + r.height * 0.55, behavior: 'instant' }); });
+  ok(at, 'the logos also come when somebody stops early', !(await atHome(page, first)).length, (await notHome(page, first)).join(', '));
+  await again();
+  await page.locator(first).evaluate((e) => { const r = e.getBoundingClientRect(); scrollTo({ top: r.top + scrollY - innerHeight + r.height * 0.2, behavior: 'instant' }); });
+  ok(at, 'also when only a small piece can be seen', !(await atHome(page, first, 5000)).length, (await notHome(page, first)).join(', '));
+
+  // The keyboard can be faster than the scroll
+  await again();
+  await page.locator(`${first} [data-tip]`).first().focus();
+  ok(at, 'the logos come when the keyboard reaches a tool', !(await atHome(page, first)).length, (await notHome(page, first)).join(', '));
+  await page.evaluate(() => document.activeElement.blur());
+
+  // Somebody jumps over the whole part, and comes back from below
+  await again();
+  await bring(page, '#syllabus', -0.5);
+  await page.waitForTimeout(200);
+  ok(at, 'nothing flies where nobody sees it', await flying() === 0 && !(await notHome(page)).length, `${await flying()} movements, ${(await notHome(page)).slice(0, 3).join(', ')}`);
+  await watch(page);
+  for (let i = 0; i < 6; i++) { await move(wide ? -160 : -230); await page.waitForTimeout(120); }
+  const up = judge(await readWay(page), lines);
+  ok(at, 'who comes from below finds every logo at home', up.flown === 0 && !up.bad.length, `${up.flown} flights ${up.bad.slice(0, 3).join(' | ')}`);
+
+  // Pause while they fly: they are at home at once, and nothing moves. Then everything goes on
+  await again();
+  await bring(page, first, wide ? 0.4 : 0.6);
+  await page.waitForFunction(() => logos().some((l) => l.away > 5 && l.seen) && document.querySelector('#tools [data-logos="landing"]'), null, { polling: 30 });
+  await page.waitForTimeout(150);
+  await press(page, '[data-hold]');
+  await page.waitForTimeout(100);
+  ok(at, 'the Pause button brings them home at once', await flying() === 0 && !(await notHome(page)).length, `${await flying()} movements, ${(await notHome(page)).slice(0, 3).join(', ')}`);
+  await press(page, '[data-hold]');
+  await page.waitForTimeout(500);
+  const on = await page.evaluate(() => ({ film: document.querySelector('#tools .film').classList.contains('run'), last: Math.round(logos().at(-1).away) }));
+  ok(at, 'after the pause the work goes on, and what is under the screen waits again', on.film && (wide || on.last > 5), JSON.stringify(on));
+  await close(page);
+}
+
+/** The window gets wider or narrower, or a tablet is turned, while the logos fly: nothing stays half way, and the new layout works like the old one. */
+async function turning() {
+  const page = await open('index.html', 1366, 768);
+  await page.evaluate(`window.logos = ${logos}`);
+  const onScreen = () => page.evaluate(() => logos().filter((l) => l.seen && (l.away > 0.3 || l.bent > 0.6 || l.words < 0.99)).map((l) => `${l.name} ${l.away.toFixed(1)}px away`));
+  for (const [was, now, first, next] of [[[1366, 768], [900, 768], '#tools .board', '#tools .job'], [[900, 768], [1366, 768], '#tools .job', '#tools .board']]) {
+    const at = `turning ${was.join('x')} to ${now.join('x')}`;
+    await bring(page, first, 1.4);
+    await page.waitForTimeout(300);
+    await bring(page, first, 0.45);
+    await page.waitForFunction(() => document.querySelector('#tools [data-logos="landing"]'), null, { polling: 30 });
+    await page.waitForTimeout(200);
+    await page.setViewportSize({ width: now[0], height: now[1] });
+    await page.waitForTimeout(250);
+    const [left, runs] = [await onScreen(), await page.evaluate(() => [...document.querySelectorAll('#tools .job')].flatMap((e) => e.getAnimations({ subtree: true })).filter((a) => !(a instanceof CSSTransition) && a.playState === 'running').length)];
+    ok(at, 'every logo on the screen is at home', !left.length, left.slice(0, 4).join(', '));
+    ok(at, 'the old landing is over', runs === 0, `${runs} movements`);
+    await bring(page, next, 1.4);
+    await page.waitForTimeout(300);
+    const pile = await page.evaluate(() => logos().filter((l) => l.away > 5).length);
+    ok(at, 'under the screen, all logos wait in the pile', pile === 24, pile);
+    for (let i = 0; i < 26 && await page.evaluate(() => document.querySelector('#tools .job:last-child').getBoundingClientRect().bottom > innerHeight * 0.8); i++) { await page.mouse.wheel(0, 120); await page.waitForTimeout(60); }
+    const late = await atHome(page);
+    ok(at, 'and they all come home', !late.length, late.join(', '));
+  }
+  await close(page);
+  // A link that leads directly to this part
+  for (const [width, height, first] of [[390, 844, '#tools .job:nth-of-type(1)'], [1366, 768, '#tools .board']]) {
+    const direct = await open('index.html#tools', width, height);
+    ok(`#tools ${width}`, 'the logos come home when the page opens at this part', !(await atHome(direct, first)).length, (await notHome(direct, first)).join(', '));
+    await close(direct);
+  }
+  // Without movement or without JavaScript they never leave their places
+  for (const [say, more] of [['less motion', { reducedMotion: 'reduce' }], ['no JavaScript', { javaScriptEnabled: false }]]) for (const [width, height] of [[390, 844], [1366, 768]]) {
+    const still = await open('index.html', width, height, more);
+    ok(`${say} ${width}`, 'all logos are at home from the start', !(await notHome(still)).length, (await notHome(still)).slice(0, 4).join(', '));
+    await close(still);
+  }
+}
+
 async function help(width, height) {
   const page = await open('index.html', width, height);
   const at = `tools ${width}`;
   const phone = width < 1000;
+  const answer = () => page.evaluate(() => { const t = document.querySelector('[data-tip-box]'); const r = t.getBoundingClientRect(); return { say: t.textContent, on: t.checkVisibility({ visibilityProperty: true, opacityProperty: true }), inside: r.left >= 0 && r.right <= document.documentElement.clientWidth + 0.5 && r.top >= 0 && r.bottom <= innerHeight }; });
+  const under = (x, y) => page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[data-tip]')?.querySelector('.name').textContent, [x, y]);
+  const larger = (name) => page.locator('#tools [data-tip]').filter({ hasText: name }).locator('.tile').evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).a);
   for (const name of ['Google Calendar', 'n8n', 'Perplexity']) {
     const tile = page.locator('#tools [data-tip]').filter({ hasText: name }).first();
     await tile.evaluate((e) => { const r = e.getBoundingClientRect(); scrollTo({ top: r.top + scrollY - innerHeight * 0.45, behavior: 'instant' }); });
-    await page.waitForTimeout(1300); // the tools go to their places
+    const group = `#tools .job:has([data-tip="${await tile.getAttribute('data-tip')}"])`;
+    ok(at, `${name} and its group come home`, !(await atHome(page, group)).length, (await notHome(page, group)).join(', '));
+    await page.waitForSelector(`${group}[data-logos="settled"]`, { state: 'attached' }); // in the last moment of the landing, a tool does not answer the mouse yet
     const b = await tile.boundingBox();
     if (phone) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height * 0.7); else await page.mouse.move(b.x + b.width / 2, b.y + b.height * 0.7);
     await page.waitForTimeout(350);
-    const tip = await page.evaluate(() => { const t = document.querySelector('[data-tip-box]'); const r = t.getBoundingClientRect(); return { say: t.textContent, on: t.checkVisibility({ visibilityProperty: true, opacityProperty: true }), inside: r.left >= 0 && r.right <= document.documentElement.clientWidth + 0.5 && r.top >= 0 && r.bottom <= innerHeight }; });
+    const tip = await answer();
     ok(at, `${name} says what it is for`, tip.on && tip.say.includes(name) && tip.say.length > 30, JSON.stringify(tip));
     ok(at, `the box of ${name} is inside the screen`, tip.inside, JSON.stringify(tip));
+  }
+  if (!phone) {
+    // Another tool comes under the mouse, because the page moves and not the mouse: no answer. The smallest real movement brings it
+    const [x, y] = await page.locator('#tools [data-tip]').filter({ hasText: 'Slack' }).evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    await page.mouse.move(x, y - 330);
+    await page.waitForTimeout(150);
+    for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, 110); await page.waitForTimeout(120); }
+    await page.waitForTimeout(350);
+    ok(at, 'a tool that comes under a resting mouse says nothing', !(await answer()).on && await under(x, y - 330) === 'Slack', `${await under(x, y - 330)}: ${JSON.stringify(await answer())}`);
+    await page.mouse.move(x + 2, y - 329);
+    await page.waitForTimeout(500);
+    ok(at, 'a real movement of the mouse brings its answer, and the logo gets a little larger', (await answer()).say.startsWith('Slack') && (await answer()).on && await larger('Slack') > 1.05, `${JSON.stringify(await answer())}, ${await larger('Slack')}`);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(250);
+    ok(at, 'Escape closes the answer', !(await answer()).on);
+    await page.mouse.click(x + 2, y - 329);
+    await page.waitForTimeout(250);
+    ok(at, 'a click brings it', (await answer()).on && (await answer()).say.startsWith('Slack'), JSON.stringify(await answer()));
+    await page.mouse.move(4, height / 2);
+    await page.waitForTimeout(500);
+    ok(at, 'the answer goes when the mouse leaves', !(await answer()).on && await larger('Slack') < 1.02, `${JSON.stringify(await answer())}, ${await larger('Slack')}`);
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(250);
+    ok(at, 'the keyboard brings the answer too', (await answer()).on && (await answer()).say.startsWith('Telegram'), JSON.stringify(await answer()));
   }
   await close(page);
 }
@@ -996,7 +1235,8 @@ async function flows(width, height, part) {
   ].filter((_, i) => i % 2 === part);
   for (const [name, list, film] of groups) {
     await stop(page, list);
-    await page.clock.runFor(1500); // the tools fly to their places
+    if (name === 'the tools' && width >= 1200) ok(`flows ${width}x${height}`, 'the logos come home', !(await atHome(page, '#tools')).length, (await notHome(page, '#tools')).join(', ')); // they fly in real time, also when the clock of the page stands still
+    await page.clock.runFor(1500);
     const long = await page.evaluate((film) => Number(document.querySelector(film).dataset.film), film);
     const bad = [];
     const tasks = new Set();
@@ -1104,6 +1344,7 @@ const jobs = [
   ...[[320, 640], [360, 740], [390, 844], [640, 900], [768, 1024], [1024, 768], [1280, 720], [1366, 657], [1366, 768], [1440, 900], [1920, 1080]].map(([w, h]) => () => leaves(w, h)),
   ...[[360, 740], [390, 844], [1366, 657], [1366, 768], [1440, 900]].flatMap(([w, h]) => [() => flows(w, h, 0), () => flows(w, h, 1)]),
   ...[[360, 740], [390, 844], [768, 1024], [1366, 657], [1366, 768], [1440, 900], [1536, 730]].map(([w, h]) => () => street(w, h)),
+  ...[[360, 740], [390, 844], [430, 932], [768, 1024], [1280, 720], [1366, 768], [1440, 900], [1920, 1080]].map(([w, h]) => () => landing(w, h)), turning,
   ...[[390, 844], [1440, 900]].flatMap(([w, h]) => [
     () => alive(w, h, parts.slice(0, 4)), () => alive(w, h, parts.slice(4, 8)), () => alive(w, h, parts.slice(8)),
     () => hero(w, h), () => projects(w, h), () => journey(w, h), () => help(w, h), () => stops(w, h), () => calendar(w, h), () => moving(w, h), () => folds(w, h, syllabus), () => folds(w, h, questions),

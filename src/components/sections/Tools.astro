@@ -1,7 +1,7 @@
 ---
 /*
- * What do I work with? 24 logos fly from a pile into their places, sorted by job, while the page scrolls (src/scripts/scenes.ts, toolboard).
- * Then work runs between them by itself: three tools do one job together, five different jobs in a row.
+ * What do I work with? 24 logos lie in a pile. When they come to the screen, they fly into their places by themselves, sorted by job
+ * (src/scripts/scenes.ts, toolboard). Then work runs between them: three tools do one job together, five different jobs in a row.
  * Wide screens: two shelves with a dark channel between them, and the work runs through the channel.
  * Phones: a dark stage with only the three tools that work, and the sorted tools under it.
  * A tap or a pointer on a tool says what it is for (src/scripts/tip.ts).
@@ -185,17 +185,22 @@ const done = (tool: ToolName) => works.map((w, i) => (w.stops[2][0] === tool ? `
   @media (min-width: 22.5em) and (max-width: 39.99em) { .job.five .name { font-size: min(14px, (100cqw - 12px) / 24.6); } }
   .job li { position: relative; }
   .job li::before { content: ''; position: absolute; left: 50%; top: 0; width: 68u; height: 68u; margin-left: -34u; border-radius: 19u; box-shadow: inset 0 0 0 2px var(--line); }
-  .job button { position: relative; display: grid; justify-items: center; width: 100%; text-align: center; touch-action: manipulation; }
+  .job button { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; width: 100%; text-align: center; touch-action: manipulation; } /* a long name must not push the logo out of the middle of its place */
   .tile { position: relative; display: grid; place-items: center; width: 68u; height: 68u; border-radius: 19u; background: #fff; box-shadow: 0 0 0 1px #cdd8e6, 0 8u 18u -8u rgba(10, 23, 46, 0.4); }
   .tile :global(img) { width: 38u; height: 38u; object-fit: contain; }
   .name { margin-top: 9px; font-size: 14.5px; line-height: 1.2; font-weight: 620; }
   @media (max-width: 23.74em) { .name { font-size: 13.5px; letter-spacing: -0.02em; } }
   .tick { width: 30u; height: 30u; right: -11u; top: -11u; }
   :global(.live) .tile { transition: transform 420ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 200ms ease; }
-  .tile[data-now='on'] { box-shadow: 0 0 0 5u var(--gold), 0 14u 30u -8u rgba(10, 23, 46, 0.5); transform: scale(1.1); }
-  /* In the pile, only the picture is away: the button itself already stands in its place, so the click areas never lie on each other */
-  :global(.live) .tile { translate: calc(var(--fx) * var(--q, 1) * 0.34px) calc(var(--fy) * var(--q, 1) * 0.5px); rotate: calc(var(--fr) * var(--q, 1) * 1deg); }
-  :global(.live) :is(.name, .job h3) { opacity: calc(1 - var(--q, 1) * 2.4); }
+  /* The pile, before the logos fly (scenes.ts sets data-logos when they start). Only the picture is away: the button itself already
+     stands in its place, so the click areas never lie on each other. The way home belongs to translate, rotate and scale, and the
+     answers to a pointer and to the work belong to transform, so they never pull at the same logo. */
+  :global(.live) .job:not([data-logos]) .tile { translate: calc(var(--fx) * 0.34px) calc(var(--fy) * 0.5px); rotate: calc(var(--fr) * 1deg); }
+  :global(.live) .job:not([data-logos]) :is(.name, h3) { opacity: 0; }
+  :global(.live) .job:not([data-logos='settled']) .tile { z-index: 1; } /* it flies over the empty places, not under them */
+  /* The work only shows on a logo that is at home */
+  [data-logos='settled'] .tile[data-now='on'] { box-shadow: 0 0 0 5u var(--gold), 0 14u 30u -8u rgba(10, 23, 46, 0.5); transform: scale(1.1); }
+  :global(.live) .job:not([data-logos='settled']) .tick { opacity: 0; }
   .job button:active .tile { transform: scale(0.94); }
 
   /* The small stage of phones and tablets */
@@ -239,8 +244,10 @@ const done = (tool: ToolName) => works.map((w, i) => (w.stops[2][0] === tool ? `
   @media (hover: hover) and (pointer: fine) {
     .hint .touch { display: none; }
     .hint .point { display: inline; }
-    .job button:hover .tile { transform: scale(1.1); }
+    html:not(.js) .job button:hover .tile { transform: scale(1.1); }
   }
+  /* tip.ts knows when a mouse really points at a tool. A logo that only comes under a resting mouse stays as it is. */
+  .job button:global(.over) .tile { transform: scale(1.1); }
 
   /* The answer when a visitor points at a tool */
   .tip { position: absolute; left: 0; top: 0; z-index: 6; width: min(340px, 100vw - 2 * var(--gutter)); padding: 16px 20px 18px; border-radius: 16px; background: var(--gold); color: var(--navy); pointer-events: none; visibility: hidden; opacity: 0; transform: translateY(8px) scale(0.96); transform-origin: var(--from, 50%) 0; transition: opacity 120ms ease, transform 160ms var(--out), visibility 0s 160ms; box-shadow: 0 26px 50px -16px rgba(10, 23, 46, 0.55); }
@@ -267,7 +274,6 @@ const done = (tool: ToolName) => works.map((w, i) => (w.stops[2][0] === tool ? `
     .job:last-child ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .job ul { margin-top: 11px; }
     .job .name { margin-top: 7px; }
-    .job button { grid-template-columns: minmax(0, 1fr); }
     .job:last-child li:last-child .name { justify-self: end; } /* a long name at the edge of the screen */
   }
   @media (min-width: 40em) and (max-width: 59.99em) { .board > div { --u: 0.88px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); } .job.five .name { font-size: 12.75px; } }
@@ -298,7 +304,7 @@ const done = (tool: ToolName) => works.map((w, i) => (w.stops[2][0] === tool ? `
     .name { position: absolute; left: -8u; right: -8u; bottom: calc(100% + 11u); margin: 0; font-size: 16.5u; }
     .job.low .name { bottom: auto; top: calc(100% + 11u); }
     .job:not(.low) .tick { top: auto; bottom: -11u; } /* on the side of the channel, where no name is */
-    :global(.live) .tile { translate: calc(var(--fx) * var(--q, 1) * var(--u)) calc(var(--fy) * var(--q, 1) * var(--u)); scale: calc(1 + var(--q, 1) * 0.5); }
+    :global(.live) .job:not([data-logos]) .tile { translate: calc(var(--fx) * var(--u)) calc(var(--fy) * var(--u)); scale: 1.5; }
     .net :global(.w1) { stroke-width: 5; }
     .tell { order: 0; margin-top: var(--air2); }
     .tell li { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 80px); }

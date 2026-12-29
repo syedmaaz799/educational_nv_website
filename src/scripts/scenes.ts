@@ -1,33 +1,10 @@
-/** Movement that follows the scroll. Each part of the page has its own idea; this file holds them all. */
+/** Movement that the scroll starts or leads. Each part of the page has its own idea; this file holds them all. */
 import { filmAt, isLive, isStopped, onStop } from './film';
-import { jump } from './move';
+import { jump, reduced } from './move';
 import { follow, mix, part } from './scroll';
 
 const wide = matchMedia('(min-width: 67.5em)');
 const side = matchMedia('(max-width: 67.49em) and (orientation: landscape)'); // a phone or a tablet on its side
-
-/**
- * The scroll starts a part, and from `at` on the part goes to its end by itself, in so many seconds.
- * So a visitor can stop anywhere and never meets something half done. Under `low` it is ready to start again.
- */
-function itself(tell: (p: number) => void, at: number, low: number, seconds: number) {
-  let own = 0; // how far it went by itself
-  let shown = 0;
-  let last = 0;
-  const show = (p: number) => { shown = p; tell(p); };
-  const go = (now: number) => {
-    if (!last) return;
-    own = Math.min(1, own + Math.min(0.05, (now - last) / 1000) / seconds);
-    last = now;
-    if (own > shown) show(own);
-    if (own < 1) requestAnimationFrame(go); else last = 0;
-  };
-  return (p: number) => {
-    if (p < low) { own = last = 0; show(p); return; }
-    if (p > own) show(p);
-    if (p > at && own < 1 && !last) { own = Math.max(own, shown); last = performance.now(); requestAnimationFrame(go); }
-  };
-}
 
 /**
  * "You can start from zero": a line crosses out what nobody needs, a marker goes over what you need.
@@ -158,31 +135,117 @@ function learningDay() {
   room.addEventListener('focusin', () => { if (wide.matches && at < 0.6) jump(way.getBoundingClientRect().top + scrollY + (way.offsetHeight - innerHeight) * 0.8); });
 }
 
-/** "Which tool does which job": the logos fly from a pile into their places. The work between them starts when they stand. */
+interface Group { el: HTMLElement; title: HTMLElement; tiles: HTMLElement[]; names: HTMLElement[] }
+interface Landing { groups: Group[]; state?: 'waiting' | 'landing' | 'settled'; runs: Animation[]; soon?: number }
+/**
+ * "Which tool does which job": 24 logos fly from a pile into their places, and then the work between them starts.
+ * The scroll only says when. From then on the browser moves every logo by itself, in its own time (Web Animations). So no wheel
+ * turn and no finger can push, stop or repeat a landing that runs, and the script does nothing while the logos fly.
+ *
+ * On a wide screen the whole board is one landing, on others every group has its own. A landing is waiting, landing or settled.
+ * Its groups say so in data-logos (nothing: waiting), and Tools.astro has the look for it. Only settled logos answer to the mouse
+ * and to the work.
+ */
 function toolboard() {
   const root = document.querySelector<HTMLElement>('[data-tools]');
   const film = root && filmAt(root);
   if (!root || !film) return;
   const shelves = matchMedia('(min-width: 75em)');
-  const jobs = [...root.querySelectorAll<HTMLElement>('.job')];
-  const sort = (list: HTMLElement[], p: number, lag: number) => list.forEach((li, i) => li.style.setProperty('--q', (1 - part(p, i * lag, i * lag + 1 - (list.length - 1) * lag)).toFixed(4)));
-  const all = jobs.flatMap((job) => [...job.querySelectorAll<HTMLElement>('li')]);
-  film.lock();
-  const show = (p: number) => {
-    sort(all, p, 0.022);
-    jobs.forEach((job) => { job.style.setProperty('--q', (job.lastElementChild!.lastElementChild as HTMLElement).style.getPropertyValue('--q')); });
-    if (p > 0.985 && film.locked) film.unlock();
-    else if (p < 0.8 && !film.locked) { film.lock(); film.reset(); }
+  const board = root.querySelector<HTMLElement>('.board')!;
+  const all = <T extends HTMLElement>(el: HTMLElement, what: string) => [...el.querySelectorAll<T>(what)];
+  const groups: Group[] = all(board, '.job').map((el) => ({ el, title: el.querySelector('h3')!, tiles: all(el, '.tile'), names: all(el, '.name') }));
+  const landings = new Map<Element, Landing>();
+  const curve = 'cubic-bezier(0.25, 0.25, 0.15, 1)'; // a short soft start, then slower and slower
+  let free = 0; // when the next group may start
+
+  const set = (l: Landing, state: Landing['state']) => {
+    clearTimeout(l.soon);
+    l.runs.forEach((run) => run.cancel());
+    l.runs = [];
+    l.state = state;
+    l.groups.forEach(({ el }) => { if (state === 'waiting') delete el.dataset.logos; else el.dataset.logos = state; });
   };
-  const board = itself(show, 0.32, 0.14, 1.6);
-  follow(root.querySelector<HTMLElement>('.board')!, (p) => { if (shelves.matches) board(p); else film.unlock(); }, { from: [0, 0.96], to: [0.5, 0.56] });
-  jobs.forEach((job) => {
-    const own = itself((p) => {
-      sort([...job.querySelectorAll<HTMLElement>('li')], p, 0.07);
-      job.style.setProperty('--q', String(1 - part(p, 0, 0.5)));
-    }, 0.25, 0.08, 1.1);
-    follow(job, (p) => { if (!shelves.matches) own(p); }, { from: [0, 0.98], to: [0.5, 0.66] });
+  const settle = (l: Landing) => {
+    if (l.state === 'settled') return;
+    set(l, 'settled');
+    film.unlock();
+  };
+  const wait = (l: Landing) => {
+    if (l.state === 'waiting') return;
+    if (isStopped()) return settle(l); // the visitor pressed "Pause": everything stays at home
+    set(l, 'waiting');
+    if (shelves.matches && !film.locked) { film.lock(); film.reset(); }
+  };
+  const land = (l: Landing) => {
+    if (l.state !== 'waiting') return;
+    if (reduced()) return settle(l);
+    const [ms, lag] = shelves.matches ? [760, 34] : [620, 56];
+    const first = Math.max(0, free - performance.now()); // groups that come together start one after another, not all at once
+    free = performance.now() + first + 2 * lag;
+    // First read where every logo lies, then change things: in the styles all of them are at home now, and the movement brings them there
+    const pile = l.groups.flatMap((g) => g.tiles).map((tile) => { const { translate, rotate, scale } = getComputedStyle(tile); return { translate, rotate, scale }; });
+    set(l, 'landing');
+    const run = (el: HTMLElement, frames: Keyframe[], delay: number, duration: number, easing: string) => { l.runs.push(el.animate(frames, { delay, duration, easing, fill: 'backwards' })); };
+    const show = (el: HTMLElement, delay: number) => run(el, [{ opacity: 0 }, { opacity: 1 }], delay + ms * 0.4, 320, 'ease');
+    let n = 0;
+    l.groups.forEach(({ title, tiles, names }) => {
+      show(title, first + n * lag);
+      tiles.forEach((tile, i) => {
+        run(tile, [pile[n], { translate: '0px 0px', rotate: '0deg', scale: '1' }], first + n * lag, ms, curve);
+        show(names[i], first + n * lag);
+        n++;
+      });
+    });
+    const { runs } = l;
+    Promise.all(runs.map((r) => r.finished)).then(() => { if (l.runs === runs) settle(l); }, () => {}); // one that was stopped has no end
+  };
+
+  const view = self === top ? null : document; // inside a frame, like a preview, the margins only count from the page itself
+  // A part starts when 70% of it is on the screen. When a visitor stops earlier, it starts by itself: soon when 40% can be seen, a little
+  // later when it is only a small piece. The screen has no upper edge here, so a part that somebody jumped over is noticed too: it goes
+  // home without a movement that nobody sees. (A pile is larger than its part. So "out of sight" is always a good piece away from the screen.)
+  const enter = new IntersectionObserver((list) => list.forEach(({ target, intersectionRatio: seen, boundingClientRect: { top, bottom } }) => {
+    const l = landings.get(target);
+    if (!l) return;
+    clearTimeout(l.soon);
+    if (seen < 0.1) { if (top > innerHeight * 1.25) wait(l); }
+    else if (bottom < innerHeight * -0.3) settle(l);
+    else if (seen < 0.7) l.soon = window.setTimeout(land, seen < 0.4 ? 1800 : 700, l);
+    else land(l);
+  }), { root: view, rootMargin: '99999px 0px 0px 0px', threshold: [0.1, 0.4, 0.7] });
+  // Back to the pile only when a part is far under the screen again. So a small step back never changes what a visitor sees
+  const leave = new IntersectionObserver((list) => list.forEach(({ target, isIntersecting, boundingClientRect: { top } }) => {
+    const l = landings.get(target);
+    if (l && !isIntersecting) (top > 0 ? wait : settle)(l);
+  }), { root: view, rootMargin: '30% 0px 25% 0px' });
+
+  const build = () => {
+    enter.disconnect();
+    leave.disconnect();
+    landings.forEach((l) => set(l, 'waiting'));
+    landings.clear();
+    if (shelves.matches) landings.set(board, { groups, runs: [] });
+    else groups.forEach((g) => landings.set(g.el, { groups: [g], runs: [] }));
+  };
+  const watch = () => landings.forEach((_, el) => { enter.observe(el); leave.observe(el); });
+  /** After a change of the layout, or when the movement goes on again: what is under the screen waits, everything else is at home. */
+  const place = () => {
+    const under = [...landings.keys()].map((el) => el.getBoundingClientRect().top > innerHeight);
+    [...landings.values()].forEach((l, i) => (under[i] ? wait : settle)(l));
+  };
+
+  if (shelves.matches) film.lock();
+  build();
+  landings.forEach(wait);
+  watch();
+  shelves.addEventListener('change', () => { build(); place(); if (!shelves.matches) film.unlock(); watch(); });
+  onStop((stopped) => {
+    if (stopped) return landings.forEach(settle);
+    place();
+    const { top, bottom } = root.getBoundingClientRect();
+    if (top < innerHeight * 0.8 && bottom > innerHeight * 0.2) film.play(); // the pause showed the finished picture, now the work goes on
   });
+  root.addEventListener('focusin', (e) => landings.forEach((l, el) => { if (el.contains(e.target as Node)) land(l); })); // the keyboard can be faster than the scroll
 }
 
 export default function start() {

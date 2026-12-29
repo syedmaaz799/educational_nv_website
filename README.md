@@ -94,6 +94,7 @@ npm run build && npm test
 - that every example is seen together with its title and its words, from the first to the last moment, on phones, tablets, laptops and large screens
 - that there is time to read every line, also in the parts that stay on the screen while the page moves
 - that every part moves by itself, rests when it is off the screen, and stops when the visitor wants it to
+- that the 24 tool logos fly to their places in one calm movement, however somebody scrolls
 - very fast clicks, the menu, all links, the Back button and everything that opens
 - that the page works without JavaScript and for people who want less motion
 - weak colours, wrong headings, and words that must never be public
