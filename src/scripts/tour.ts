@@ -14,8 +14,8 @@ const ms = 1150;
 const roomy = matchMedia('(min-width: 48em)');
 /** The wall, two by two. On a large screen there is room for the names between the rows. The hero's CSS has the same numbers. */
 function wall() {
-  const gap = roomy.matches ? { x: 0.02, y: 0.19 } : { x: 0.024, y: 0.06 }; // as a part of one screen
-  const small = 1 / (2 + gap.y);
+  const gap = roomy.matches ? { x: 0.02, y: 0.15, end: 0.065 } : { x: 0.024, y: 0.06, end: 0.05 }; // as a part of one screen. end: the ground under the wall
+  const small = 1 / (2 + gap.y + gap.end);
   return { small, middle: (1 - small * (2 + gap.x)) * 50, spot: (i: number): Spot => ({ x: (i % 2) * (1 + gap.x), y: (i >> 1) * (1 + gap.y) }) };
 }
 

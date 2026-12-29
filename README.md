@@ -88,9 +88,10 @@ npm run check
 npm run build && npm test
 ```
 
-`npm run check` looks for mistakes in the code. `npm test` opens the finished site in a browser and uses it like a visitor. It needs Playwright too, and about one minute. It checks:
+`npm run check` looks for mistakes in the code. `npm test` opens the finished site in a browser and uses it like a visitor. It needs Playwright too, and three to four minutes. It checks:
 
 - 16 screen sizes, from a small phone to a very large screen, also a phone and a tablet on their side: no text is cut off, covered or too small, nothing is outside the screen, and every button is easy to tap
+- that every example is seen together with its title and its words, from the first to the last moment, on phones, tablets, laptops and large screens
 - that there is time to read every line, also in the parts that stay on the screen while the page moves
 - that every part moves by itself, rests when it is off the screen, and stops when the visitor wants it to
 - very fast clicks, the menu, all links, the Back button and everything that opens

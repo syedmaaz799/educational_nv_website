@@ -44,7 +44,7 @@ const dark = [2, 4, 6];
               </div>
             </div>
             <button class="power" type="button" role="switch" aria-checked="false" aria-label={`Run the example of project ${p.n}`}><span class="off" aria-hidden="true">Paused</span><span class="on" aria-hidden="true">Running</span><i></i></button>
-            <div class="show"><Picture /></div>
+            <div class="show fit"><Picture /></div>
             <div class="more" id={`project-${p.n}-more`}>
               <dl>
                 <div><dt>Why it is useful</dt><dd><Text of={p.problem} /></dd></div>
@@ -80,22 +80,35 @@ const dark = [2, 4, 6];
 
 <style>
   .intro { display: grid; gap: 14px; }
-  .floor { position: relative; display: grid; gap: 60px; margin-top: 88px; }
-  .block { position: relative; display: flex; flex-direction: column; gap: 28px; margin-inline: calc(var(--gutter) * -1); padding: 34px var(--gutter) 40px; scroll-margin-top: calc(var(--bar) + 20px); }
+  .floor { position: relative; display: grid; gap: 56px; margin-top: 76px; }
+  /* A project is one screen: its number, its name, the text, the tools and the complete example. So a block is as high as the screen
+     (--room, see global.css), or as its text and its example at full width, whichever is less. The example takes what the text leaves,
+     but it never gets narrower than --least, because then nobody could read it: on a very low screen the block grows instead.
+     --form is the height of an example divided by its width, and --in is the width that the block has for it. */
+  .block {
+    --pad: 26px; --end: 30px; --say: 300px; --least: 266px; --in: min(calc(100vw - 2 * var(--gutter)), 480px);
+    position: relative; display: flex; flex-direction: column; gap: 14px; margin-inline: calc(var(--gutter) * -1); padding: var(--pad) var(--gutter) var(--end);
+    min-height: min(var(--room) + var(--pad) + var(--end) - 20px, var(--pad) + var(--say) + var(--form) * var(--in) + var(--end));
+    scroll-margin-top: calc(var(--bar) + 10px - var(--pad)); /* a link shows it with its number just under the bar, and complete */
+  }
+  .show { --low: calc(var(--form) * var(--least)); flex: 1 1 var(--low); min-height: var(--low); width: min(100%, 480px); align-self: center; }
+  .b1 { --form: 1.355; } .b2 { --form: 1.31; } .b3 { --form: 1.478; } .b4 { --form: 1.355; } .b5 { --form: 1.286; } .b6 { --form: 1.515; } .b7 { --form: 1.235; } .b8 { --form: 1.343; }
   .block:not(.dark) { background: var(--paper); }
   .block.b8 { background: var(--gold); --soft: #3d3210; }
-  .when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 13px; min-height: 40px; margin-bottom: 12px; padding-right: 70px; font-size: 1.0625rem; color: var(--soft); }
-  .when b { padding: 4px 12px; border-radius: 9px; background: var(--navy); color: var(--white); font-weight: 680; }
+  .when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 13px; min-height: 34px; margin-bottom: 8px; padding-right: 70px; font-size: 1.0625rem; color: var(--soft); }
+  .when b { padding: 3px 12px; border-radius: 9px; background: var(--navy); color: var(--white); font-weight: 680; }
   .dark .when b { background: var(--gold); color: var(--navy); }
-  .say { max-width: 34em; color: var(--soft); }
-  .name + .text { margin-top: 12px; }
-  .text :global(.toolrow) { margin-top: 20px; }
-  .open { margin-top: 14px; }
+  .say { max-width: 34em; font-size: 1.0625rem; line-height: 1.42; color: var(--soft); }
+  .name + .text { margin-top: 8px; }
+  .text :global(.toolrow) { gap: 5px 16px; margin-top: 11px; }
+  .text :global(.toolrow li) { gap: 8px; font-size: 1rem; line-height: 1.4; }
+  .dark .text :global(.toolrow img) { width: 26px; height: 26px; padding: 4px; }
+  .open { margin-top: 3px; }
 
   /* The switch: it shows that the example runs, and it stops it */
-  .power { position: absolute; z-index: 1; right: var(--gutter); top: 34px; display: none; align-items: center; gap: 11px; height: 40px; font-size: 1.0625rem; font-weight: 640; touch-action: manipulation; }
+  .power { position: absolute; z-index: 1; right: var(--gutter); top: 26px; display: none; align-items: center; gap: 11px; height: 34px; font-size: 1.0625rem; font-weight: 640; touch-action: manipulation; }
   :global(.live) .power { display: flex; }
-  .power::before { content: ''; position: absolute; inset: -6px -8px; }
+  .power::before { content: ''; position: absolute; inset: -8px -8px; }
   .power i { position: relative; width: 56px; height: 32px; border-radius: 16px; background: #8493ab; transition: background-color 220ms ease; }
   .power i::after { content: ''; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 12px; background: var(--white); transition: transform 260ms var(--out), width 160ms var(--out); }
   .power[aria-checked='true'] i { background: var(--ok); }
@@ -105,6 +118,7 @@ const dark = [2, 4, 6];
 
   .more { padding-top: 24px; border-top: 1px solid var(--line); }
   :global(.js) .block .more { display: none; }
+  html:not(:global(.js)) .block { --least: var(--in); } /* the details take the room under the example, so it asks for its full width itself */
   dl { display: grid; gap: 22px; }
   dt { font-weight: 700; }
   dd { margin-top: 2px; color: var(--soft); }
@@ -119,44 +133,105 @@ const dark = [2, 4, 6];
   @keyframes around { 0% { stroke-dashoffset: 1; opacity: 1; } 70% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
   .trunk { display: none; }
 
-  @media (min-width: 40em) {
-    .block { margin-inline: 0; padding: clamp(28px, 3vw, 56px); border-radius: clamp(24px, 2.2vw, 40px); }
-    .power { right: clamp(28px, 3vw, 56px); top: clamp(28px, 3vw, 56px); }
-    .power[aria-checked='false'] .off, .power[aria-checked='true'] .on { display: inline; }
-    .when { padding-right: 170px; }
+  /* Low phones: a little less room between the lines, so that the title and the complete example still fit on one screen */
+  @media (max-width: 39.99em) and (max-height: 47em) {
+    .block { --least: 252px; gap: 10px; }
+    .when { margin-bottom: 5px; }
+    .name h3 { font-size: 1.5rem; }
+    .name + .text { margin-top: 5px; }
+    .say { font-size: 1rem; line-height: 1.36; }
+    .text :global(.toolrow) { gap: 3px 14px; margin-top: 7px; }
+    .open { margin-top: 0; }
   }
-  /* Large phones and tablets: the wide pictures would be too small to read, so they take the form for phones, only larger */
-  @media (max-width: 67.49em) { :is(.b3, .b4, .b7) .show { width: min(100%, 500px, max(340px, 110svh)); margin-inline: auto; } }
-  /* A phone on its side: the text stays beside its example */
+
+  @media (min-width: 40em) {
+    .floor { gap: 60px; margin-top: 88px; }
+    .block { --pad: clamp(28px, min(3.4vw - 8px, 4.6svh), 56px); --end: var(--pad); --say: 280px; --in: calc(100vw - 2 * var(--gutter) - 2 * var(--pad)); gap: 22px; margin-inline: 0; padding-inline: var(--pad); border-radius: clamp(24px, 2.2vw, 40px); }
+    .power { right: var(--pad); top: var(--pad); height: 40px; }
+    .power[aria-checked='false'] .off, .power[aria-checked='true'] .on { display: inline; }
+    .when { min-height: 40px; padding-right: 170px; }
+    .say { font-size: 1.125rem; line-height: 1.46; }
+    .text :global(.toolrow) { gap: 8px 20px; margin-top: 14px; }
+    .text :global(.toolrow li) { font-size: 1.0625rem; }
+    .open { margin-top: 6px; }
+    :is(.b1, .b2, .b5, .b6, .b8) .show { width: 100%; }
+    .b1 { --form: 0.73; --least: 480px; } .b2 { --form: 1.026; --least: 322px; } .b5 { --form: 1.044; --least: 312px; } .b6 { --form: 0.75; --least: 480px; } .b8 { --form: 0.68; --least: 520px; }
+  }
+  /* Large phones and tablets: these three wide pictures would be too small to read, so they take the form for phones, only larger */
+  @media (min-width: 40em) and (max-width: 67.49em) {
+    :is(.b3, .b4, .b7) { --in: 480px; --least: 300px; }
+  }
+  /* A phone or a tablet on its side: the text stays beside its example */
+  @media (min-width: 40em) and (max-width: 67.49em) and (orientation: landscape) {
+    .block { --in: clamp(290px, 0.47 * (100vw - 2 * (var(--gutter) + var(--pad))), 460px); display: grid; grid-template-columns: minmax(0, 1fr) var(--in); gap: 0 clamp(22px, 3.4vw, 40px); align-items: start; min-height: 0; }
+    .b1 { --form: 1.355; } .b2 { --form: 1.31; } .b5 { --form: 1.286; } .b6 { --form: 1.515; } .b8 { --form: 1.343; }
+    .block.block { --least: 238px; }
+    :global(.live) :is(.about, .power) { position: sticky; top: calc(var(--bar) + 14px); }
+    .about { grid-area: 1 / 1; }
+    .power { grid-area: 1 / 1; right: auto; justify-self: end; }
+    .block .show { grid-area: 1 / 2; width: 100%; height: max(var(--low), min(var(--room) - 28px, var(--form) * var(--in))); }
+  }
+  @media (min-width: 62.25em) and (max-width: 67.49em) and (orientation: landscape) {
+    .b2 { --form: 1.026; } .b5 { --form: 1.044; } /* here these two have the room for their wide form */
+  }
   @media (min-width: 40em) and (max-width: 67.49em) and (max-height: 32em) and (orientation: landscape) {
-    :is(.b2, .b3, .b4, .b5, .b7) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 47%, 380px); align-items: start; }
-    :global(.live) :is(.b2, .b3, .b4, .b5, .b7) .about { position: sticky; top: 8px; } /* the number and the days go under the bar, the name stays */
-    :is(.b2, .b3, .b4, .b5, .b7) .show { width: 100%; margin-top: 58px; }
-    :is(.b2, .b3, .b4, .b5, .b7) .when { padding-right: 0; }
+    .block { --pad: 20px; --in: clamp(260px, 0.36 * (100vw - 2 * (var(--gutter) + var(--pad))), 330px); }
+    .b2 { --form: 1.31; } .b5 { --form: 1.286; }
+    .power { height: 34px; }
+    .power .on.on, .power .off.off { display: none; }
+    .when { min-height: 34px; padding-right: 70px; }
   }
   @media (min-width: 67.5em) {
     .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr); gap: 60px; align-items: end; }
-    .floor { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(76px, 6.4vw, 120px) clamp(24px, 2vw, 40px); margin-top: clamp(76px, 7vw, 130px); }
-    .show { margin-top: auto; }
-    .block { gap: clamp(30px, 2.6vw, 52px); }
-    .b1 { grid-column: span 7; }
-    .b2 { grid-column: span 5; }
-    .b5 { grid-column: span 5; }
-    .b6 { grid-column: span 7; }
+    .floor { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(56px, min(6.4vw, 8svh), 120px) clamp(24px, 2vw, 40px); margin-top: clamp(64px, min(7vw, 10svh), 130px); }
+    /* The spaces and the letters look at the height of the window too, so that a laptop shows the complete project */
+    .block { --say: clamp(340px, 760px - 29vw, 450px); gap: clamp(16px, min(2.6vw, 4svh - 12px), 52px); }
+    .when { min-height: clamp(34px, 4.5svh, 40px); margin-bottom: clamp(5px, 2svh - 8px, 12px); padding-right: 144px; }
+    .name + .text { margin-top: clamp(5px, 2svh - 8px, 12px); }
+    .name h3 { font-size: clamp(1.625rem, min(1.25rem + 1.3vw, 5.2svh - 9px), 2.625rem); }
+    .say { font-size: clamp(1.0625rem, min(1.06rem + 0.28vw, 3.2svh - 7px), 1.375rem); line-height: 1.43; }
+    .text :global(.toolrow) { gap: clamp(5px, 1.6svh - 7px, 8px) 22px; margin-top: clamp(9px, 3svh - 12px, 20px); }
+    .open { margin-top: clamp(1px, 1.6svh - 10px, 14px); }
+    .b1 { grid-column: span 7; --in: 46vw; }
+    .b2 { grid-column: span 5; --in: 30.5vw; }
+    .b5 { grid-column: span 5; --in: 30.5vw; }
+    .b6 { grid-column: span 7; --in: 46vw; }
     .b3, .b4, .b7, .b8 { grid-column: 1 / -1; }
+    .b3 { --form: 0.454; } .b4 { --form: 0.432; } .b7 { --form: 0.488; }
+    .show { width: 100%; }
+    :is(.b3, .b4, .b7) { --least: 800px; --say: clamp(270px, 500px - 14vw, 350px); }
     :is(.b3, .b4, .b7) .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: 0 clamp(40px, 6vw, 120px); }
-    :is(.b3, .b4, .b7) .text { padding-top: 64px; }
-    :is(.b3, .b7) h3 { font-size: clamp(2.25rem, 1.1rem + 2.5vw, 3.875rem); letter-spacing: -0.034em; line-height: 1.02; font-weight: 750; }
-    .b4 { margin-inline: calc(var(--gutter) * -1); border-radius: 0; padding: clamp(60px, 6vw, 116px) var(--gutter); }
-    .b4 h3 { font-size: clamp(2.5rem, 1.1rem + 3.4vw, 5rem); letter-spacing: -0.036em; line-height: 1; font-weight: 760; }
-    .b4 .power { right: var(--gutter); top: clamp(60px, 6vw, 116px); }
-    .b8 { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 24px clamp(36px, 4.4vw, 84px); }
-    .b8 h3 { font-size: clamp(2.375rem, 1.1rem + 2.9vw, 4.375rem); letter-spacing: -0.036em; line-height: 1; font-weight: 760; }
-    .b8 .show { margin: 0; grid-area: 1 / 2 / span 2; }
+    :is(.b3, .b4, .b7) .text { margin-top: 0; padding-top: clamp(44px, 5.8svh, 64px); } /* the switch stands above it */
+    :is(.b3, .b7) .name h3 { font-size: clamp(2.25rem, min(1.1rem + 2.5vw, 6.4svh), 3.875rem); letter-spacing: -0.034em; line-height: 1.02; font-weight: 750; }
+    .b4 { --least: 860px; --pad: clamp(28px, min(6vw, 9svh - 28px), 116px); --in: calc(100vw - 2 * var(--gutter)); margin-inline: calc(var(--gutter) * -1); border-radius: 0; padding-inline: var(--gutter); }
+    .b4 .name h3 { font-size: clamp(2.5rem, min(1.1rem + 3.4vw, 7.6svh), 5rem); letter-spacing: -0.036em; line-height: 1; font-weight: 760; }
+    .b4 .power { right: var(--gutter); }
+    /* This one is lower than the screen anyway, so it keeps its generous spaces */
+    .b8 { --pad: clamp(28px, 3vw, 56px); display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 24px clamp(36px, 4.4vw, 84px); min-height: 0; }
+    .b8 .name h3 { font-size: clamp(2.375rem, 1.1rem + 2.9vw, 4.375rem); letter-spacing: -0.036em; line-height: 1; font-weight: 760; }
+    .b8 .show { grid-area: 1 / 2 / span 2; align-self: start; display: block; min-height: 0; container-type: normal; }
     .b8 .power { position: relative; right: auto; top: auto; justify-self: start; grid-area: 2 / 1; }
-    .b8 .when { padding-right: 0; }
+    .b8 .when { min-height: 40px; margin-bottom: 12px; padding-right: 0; }
+    .b8 .when b { padding-block: 4px; }
+    .b8 .name + .text { margin-top: 12px; }
+    .b8 .say { font-size: 1em; line-height: 1.5; }
+    .b8 .text :global(.toolrow) { gap: 10px 22px; margin-top: 20px; }
+    .b8 .text :global(.toolrow li) { gap: 9px; line-height: inherit; }
+    .b8 .open { margin-top: 14px; }
     :global(.live) .trunk { display: block; position: absolute; z-index: 1; left: calc(var(--gutter) * -0.5 - 2px); top: 0; width: 4px; background: #b9c7da; }
     .trunk i { position: absolute; inset: 0 -0.5px; background: var(--gold-deep); transform: scaleY(0); transform-origin: 0 0; will-change: transform; }
+  }
+
+  /* A laptop whose browser shows all its bars: a little less room between the lines. The examples keep their size. */
+  @media (min-width: 67.5em) and (max-height: 43em) {
+    .block { gap: 10px; }
+    .when { min-height: 30px; margin-bottom: 3px; }
+    .name + .text { margin-top: 3px; }
+    .say { font-size: 1rem; line-height: 1.38; }
+    .text :global(.toolrow) { gap: 3px 18px; margin-top: 6px; }
+    .text :global(.toolrow li) { font-size: 1rem; }
+    .open { margin-top: 0; }
+    :is(.b3, .b4, .b7) .text { padding-top: 38px; }
   }
 
   /* The panel with the details: from the right on a wide screen, from below on a phone */

@@ -4,8 +4,8 @@ import Ghost from './Ghost.astro';
 import Icon from '../pictures/Icon.astro';
 import Logo from '../Logo.astro';
 const rows: [string, string, string, boolean?][] = [
-  ['Shop assistant', 'Retail', 'City centre'], ['Junior data analyst', 'Data', 'From home', true], ['Office helper', 'Admin', 'Old town'], ['Data entry assistant', 'Data', 'From home', true],
-  ['Reporting assistant', 'Data', 'City centre', true], ['Graphic designer', 'Design', 'From home'], ['Data support', 'Data', 'Old town', true], ['Warehouse helper', 'Logistics', 'Airport'],
+  ['Junior data analyst', 'Data', 'From home', true], ['Shop assistant', 'Retail', 'City centre'], ['Data entry assistant', 'Data', 'From home', true], ['Reporting assistant', 'Data', 'City centre', true],
+  ['Data support', 'Data', 'Old town', true], ['Office helper', 'Admin', 'Old town'], ['Graphic designer', 'Design', 'From home'], ['Warehouse helper', 'Logistics', 'Airport'],
   ['Cafe manager', 'Food', 'City centre'], ['Delivery driver', 'Logistics', 'Old town'], ['Front desk', 'Hotel', 'Airport'], ['Library helper', 'Admin', 'City centre'],
 ];
 ---
@@ -25,27 +25,27 @@ const rows: [string, string, string, boolean?][] = [
       <g class="wire n" data-from="edge l .47" data-to="phone l .85" data-in="0"></g>
       <g class="wire n" data-from="phone r .85" data-to="edge r .47" data-in="9.6"></g>
     </svg>
-    <div class="node at w" style="--x:524;--y:66;--s:170">
+    <div class="node at w" style="--x:524;--y:54;--s:170">
       <span class="b" data-part="ai"><span class="ai-w">AI</span><span class="ring" data-in="2-6.2 9-9.6"></span><span class="tick" data-in="6.2"></span></span>
       <span class="t side">AI agent</span>
     </div>
-    <div class="node at w" style="--x:524;--y:296;--s:170">
+    <div class="node at w" style="--x:524;--y:284;--s:170">
       <span class="b" data-part="search"><Icon of="search" /><span class="ring" data-in="2.9-3.9"></span><span class="tick" data-in="3.9"></span></span>
       <span class="t">Job search</span>
       <span class="doing" data-in="4">12 new jobs</span>
     </div>
   </div>
   <div class="lay near">
-    <div class="win sheet at" data-part="sheet" style="--x:772;--y:14;--s:600;--xn:14;--yn:270;--sn:362">
+    <div class="win sheet at" data-part="sheet" style="--x:772;--y:6;--s:600;--xn:14;--yn:225;--sn:362">
       <div class="cap"><Logo of="sheets" now />My jobs</div>
       <table role="none">
         <tr class="h"><td>1</td><td>Job</td><td class="c2">Type</td><td class="c3 w">Where</td></tr>
-        {rows.map((r, i) => <tr class:list={['new', { data: r[3], n4: i > 3 }]} data-in={(4.35 + i * 0.12).toFixed(2)} data-in-n={(3.3 + i * 0.12).toFixed(2)}><td>{i + 2}</td><td>{r[0]}{r[3] && <i data-in="9.5" data-in-n="7.3"></i>}</td><td>{r[1]}</td><td class="w">{r[2]}</td></tr>)}
+        {rows.map((r, i) => <tr class:list={['new', { data: r[3], w: i > 4 }]} data-in={(4.35 + i * 0.12).toFixed(2)} data-in-n={(3.3 + i * 0.12).toFixed(2)}><td>{i + 2}</td><td>{r[0]}{r[3] && <i data-in="9.5" data-in-n="7.3"></i>}</td><td>{r[1]}</td><td class="w">{r[2]}</td></tr>)}
       </table>
     </div>
   </div>
   <div class="lay front">
-    <div class="phone at" data-part="phone" style="--x:100;--y:4;--s:346;--xn:14;--yn:4;--sn:362">
+    <div class="phone at" data-part="phone" style="--x:100;--y:5;--s:346;--xn:14;--yn:4;--sn:362">
       <div class="scr">
         <div class="hd"><Logo of="telegram" now /><span><b>Job finder</b><small>bot</small></span></div>
         <div class="tk">
@@ -65,36 +65,39 @@ const rows: [string, string, string, boolean?][] = [
 
 <style>
   .c2 { width: 124u; } .c3 { width: 136u; }
-  .sheet td { font-size: 17u; }
+  .sheet .cap { height: 46u; font-size: 17u; }
+  .sheet td { padding-block: 5.3u; font-size: 17u; line-height: 1.2; }
   /* A new row lights up and calms down. The four data jobs stay marked. */
   .sheet .new td { background: #fff; font-weight: 400; }
   .sheet .data td { background: #ffe7a0; font-weight: 640; }
   :global(.live .film:not(.done)) .data:not(:has(i:global(.in))) td { background: #fff; font-weight: 400; }
   .sheet td i { display: inline-block; width: 13u; height: 13u; margin-left: 9u; border-radius: 50%; background: var(--ok); }
   .side { position: absolute; left: 0; right: 0; top: -47u; }
-  .phone { padding: 10u 10u 0; border-radius: 50u 50u 0 0; background: #050c1b; box-shadow: 0 0 0 2u #40587f, 0 34u 70u -14u rgba(3, 9, 22, 0.8); }
-  .scr { display: flex; flex-direction: column; height: 620u; border-radius: 41u 41u 0 0; background: #cfdfec; overflow: hidden; }
-  .hd { display: flex; align-items: center; gap: 13u; padding: 20u 22u 13u; background: #fff; }
+  .phone { padding: 10u; border-radius: 50u; background: #050c1b; box-shadow: 0 0 0 2u #40587f, 0 34u 70u -14u rgba(3, 9, 22, 0.8); }
+  .scr { display: flex; flex-direction: column; height: 446u; border-radius: 41u; background: #cfdfec; overflow: hidden; }
+  .hd { display: flex; align-items: center; gap: 13u; padding: 16u 22u 10u; background: #fff; }
   .hd :global(img) { width: 42u; height: 42u; }
   .hd b { display: block; font-size: 18.5u; line-height: 1.2; font-weight: 680; }
-  .hd small { display: block; font-size: 15u; line-height: 1.3; color: #5b6b82; }
-  .tk { display: flex; flex-direction: column; gap: 10u; padding: 16u 13u; height: 372u; }
+  .hd small { display: block; font-size: 16.8u; line-height: 1.2; color: #5b6b82; }
+  .tk { display: flex; flex-direction: column; gap: 9u; padding: 13u 13u 9u; flex: 1; }
   .tg { align-self: flex-start; max-width: 88%; padding: 9u 15u; border-radius: 19u; border-bottom-left-radius: 6u; background: #fff; font-size: 19u; line-height: 1.34; }
   .tg.me { align-self: flex-end; background: #d9f7c0; border-radius: 19u; border-bottom-right-radius: 6u; }
   .tg.dots { padding: 16u 17u; }
-  .wr { display: flex; align-items: center; gap: 10u; margin: 0 13u; padding: 5u 5u 5u 18u; border-radius: 26u; background: #fff; font-size: 18u; --caret: #2a9fd8; }
+  .wr { display: flex; align-items: center; gap: 10u; margin: 0 13u 14u; padding: 5u 5u 5u 18u; border-radius: 26u; background: #fff; font-size: 18u; --caret: #2a9fd8; }
   .wr .hint { color: #66728a; }
   .wr .send { background: #2a9fd8; }
-  @container stage (max-width: 1099.98px) {
-    .phone { padding: 0; border-radius: 20u; background: none; box-shadow: 0 34u 70u -14u rgba(3, 9, 22, 0.8); }
+  @container stage (max-width: 819.98px) or (max-aspect-ratio: 7/4) {
+    .phone { padding: 0; border-radius: 20u; background: none; box-shadow: 0 10u 22u -12u rgba(3, 9, 22, 0.6); } /* a small shadow, so that the title of the sheet stays bright */
     .scr { height: auto; border-radius: 20u; }
-    .hd { padding: 9u 15u; }
-    .hd :global(img) { width: 34u; height: 34u; }
-    .hd b { font-size: 17u; } .hd small { font-size: 14u; }
-    .tk { gap: 7u; height: 202u; padding: 11u 12u; }
-    .tg { padding: 6u 14u; font-size: 18u; line-height: 1.3; }
+    .hd { gap: 11u; padding: 5u 14u; }
+    .hd :global(img) { width: 32u; height: 32u; }
+    .hd > span { display: flex; align-items: baseline; gap: 8u; }
+    .hd b { font-size: 17u; } .hd small { font-size: 15.7u; }
+    .tk { flex: none; gap: 6u; padding: 8u 12u; }
+    .tg { padding: 4u 14u 5u; font-size: 17u; line-height: 1.25; }
+    .tg.dots { padding: 13u 15u; }
     .c2 { width: 92u; }
-    .sheet .cap { height: 42u; }
-    .sheet td { padding-block: 6u; font-size: 16.5u; }
+    .sheet .cap { height: 34u; }
+    .sheet td { padding-block: 2.6u; font-size: 15.7u; }
   }
 </style>

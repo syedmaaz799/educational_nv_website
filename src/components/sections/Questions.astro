@@ -28,8 +28,8 @@ const people = ['Ana', 'Ben', 'Chloe'].map((name, i) => { const at = i * 4.4; re
 const last = 15.2;
 const at2 = (k: number) => people.map((p) => `${t(p.on[k])}-${t(p.at + 4.5)}`).join(' ');
 const legs = [
-  vars([[118, 128], [170, 128], [266, 128], [318, 128]], [[70, 66], [96, 66], [130, 66], [156, 66]]),
-  vars([[358, 128], [410, 128], [506, 128], [558, 128]], [[194, 66], [220, 66], [254, 66], [280, 66]]),
+  vars([[118, 96], [170, 96], [266, 96], [318, 96]], [[70, 58], [96, 58], [130, 58], [156, 58]]),
+  vars([[358, 96], [410, 96], [506, 96], [558, 96]], [[194, 58], [220, 58], [254, 58], [280, 58]]),
 ];
 
 // The agent: every question needs another tool
@@ -40,8 +40,8 @@ const asks = [
   { ask: 'Who has not paid yet?', tool: 1, answer: 'Only Chloe. Shall I write to her?' },
 ].map((a, i) => { const at = i * round; const sent = at + 0.5 + a.ask.length / 34; return { ...a, at, sent, picks: sent + 0.75, back: sent + 1.75, to: at + round - 0.15 }; });
 const wires = [0, 1, 2].map((k) => ({
-  d: k === 1 ? 'M140 190H432' : `M140 190H268L284 ${k ? 206 : 174}V${k ? 288 : 92}L300 ${k ? 304 : 76}H432`,
-  n: k === 1 ? 'M80 150H166' : `M80 150H105L117 ${k ? 162 : 138}V${k ? 204 : 96}L129 ${k ? 216 : 84}H166`,
+  d: k === 1 ? 'M140 174H442' : `M140 174H268L284 ${k ? 190 : 158}V${k ? 250 : 98}L300 ${k ? 266 : 82}H442`,
+  n: k === 1 ? 'M80 119H166' : `M80 119H105L117 ${k ? 131 : 107}V${k ? 159 : 79}L129 ${k ? 171 : 67}H166`,
 }));
 const kit = ['Web search', 'My sheet', 'My calendar'];
 ---
@@ -51,37 +51,37 @@ const kit = ['Web search', 'My sheet', 'My calendar'];
     <h3 class="first">What do “AI agent” and “automation” mean?</h3>
     <div class="mean">
       <div class="half">
-        <div class="pic film" data-film={last} data-first="2.6" role="img" aria-label="Example: three people fill in a form. For each of them the automation does the same steps: it takes the form, saves it in a sheet and sends a reply.">
-          <div style="--w:680;--h:400;--nh:262">
-            <svg class="net w" viewBox="0 0 680 400"><path d="M170 128H506" /></svg>
-            <svg class="net n" viewBox="0 0 350 262"><path d="M96 66H254" /></svg>
+        <div class="pic slim film" data-film={last} data-first="2.6" role="img" aria-label="Example: three people fill in a form. For each of them the automation does the same steps: it takes the form, saves it in a sheet and sends a reply.">
+          <div style="--w:680;--h:336;--nh:192">
+            <svg class="net w" viewBox="0 0 680 336"><path d="M170 96H506" /></svg>
+            <svg class="net n" viewBox="0 0 350 192"><path d="M96 58H254" /></svg>
             {[['New form', '--x:32;--s:140;--xn:8;--sn:92'], ['Save it', '--x:270;--s:140;--xn:129;--sn:92'], ['Send a reply', '--x:508;--s:140;--xn:250;--sn:92']].map(([say, place], k) => (
-              <div class="box at" style={`${place};--y:58;--yn:20`}><span><i class="ring" data-in={at2(k)}></i>{k === 0 ? <Icon of="form" /> : <Logo of={k === 1 ? 'sheets' : 'gmail'} />}</span>{say}</div>
+              <div class="box at" style={`${place};--y:26;--yn:12`}><span><i class="ring" data-in={at2(k)}></i>{k === 0 ? <Icon of="form" /> : <Logo of={k === 1 ? 'sheets' : 'gmail'} />}</span>{say}</div>
             ))}
             {people.flatMap((p) => legs.map((leg, k) => <span class="parcel" data-in={`${t(p.on[k] + 0.05)}-${t(p.on[k] + 1.95)}`} style={leg}><b>{p.name}</b></span>))}
-            <ul class="names at" style="--x:32;--y:306;--s:616;--xn:8;--yn:198;--sn:334">{people.map((p) => <li>{p.name}<i class="tick2 pop" data-in={t(p.on[2])}></i></li>)}</ul>
+            <ul class="names at" style="--x:32;--y:262;--s:616;--xn:8;--yn:142;--sn:334">{people.map((p) => <li>{p.name}<i class="tick2 pop" data-in={t(p.on[2])}></i></li>)}</ul>
           </div>
         </div>
         <h4>An automation does the same steps every time</h4>
         <p>For example, a form comes in. The software saves it in a sheet and sends a reply. Nobody has to do it by hand.</p>
       </div>
       <div class="half dark">
-        <div class="pic film" data-film={t(round * asks.length)} data-first="2.4" role="img" aria-label="Example: an AI agent gets three questions. For each question it chooses another tool: a calendar, a web search or a sheet. Then it answers.">
-          <div style="--w:680;--h:400;--nh:326">
+        <div class="pic slim film" data-film={t(round * asks.length)} data-first="2.4" role="img" aria-label="Example: an AI agent gets three questions. For each question it chooses another tool: a calendar, a web search or a sheet. Then it answers.">
+          <div style="--w:680;--h:336;--nh:240">
             {(['w', 'n'] as const).map((form) => (
-              <svg class={`net ${form}`} viewBox={form === 'w' ? '0 0 680 400' : '0 0 350 326'}>
+              <svg class={`net ${form}`} viewBox={form === 'w' ? '0 0 680 336' : '0 0 350 240'}>
                 {wires.map((w) => <path d={form === 'w' ? w.d : w.n} />)}
                 {wires.map((w, k) => { const mine = asks.filter((a) => a.tool === k); const d = form === 'w' ? w.d : w.n; return <g class:list={['wire', { end: asks[0].tool === k }]} data-in={mine.map((a) => `${t(a.sent + 0.3)}-${t(a.to)}`).join(' ')} data-back={mine.map((a) => t(a.picks + 0.35)).join(' ')}><path class="w1" pathLength="1" d={d} /><path class="w2" pathLength="1" d={d} /></g>; })}
               </svg>
             ))}
             <div class="ask1 at" style="--x:0;--y:0;--s:440;--xn:0;--yn:0;--sn:350">{asks.map((a, i) => <p class:list={['bub', { end: i === 0 }]} data-in={`${t(a.at + 0.15)}-${t(a.to)}`}><span data-type={t(a.at + 0.35)} data-pace="34">{a.ask}</span></p>)}</div>
-            <div class="mind at" style="--x:30;--y:134;--s:112;--xn:0;--yn:110;--sn:80"><i class="ring" data-in={asks.map((a) => `${t(a.sent)}-${t(a.sent + 0.9)}`).join(' ')}></i>AI</div>
+            <div class="mind at" style="--x:30;--y:118;--s:112;--xn:0;--yn:79;--sn:80"><i class="ring" data-in={asks.map((a) => `${t(a.sent)}-${t(a.sent + 0.9)}`).join(' ')}></i>AI</div>
             {kit.map((name, k) => (
-              <div class="tool at" style={`--x:430;--y:${38 + k * 114};--s:250;--xn:164;--yn:${57 + k * 66};--sn:186`} data-now={asks[0].tool === k ? 'on' : 'off'} data-do={`0:off ${asks.filter((a) => a.tool === k).map((a) => `${t(a.picks)}:on ${t(a.to)}:off`).join(' ')}`}>
+              <div class="tool at" style={`--x:438;--y:${44 + k * 92};--s:242;--xn:164;--yn:${44 + k * 52};--sn:186`} data-now={asks[0].tool === k ? 'on' : 'off'} data-do={`0:off ${asks.filter((a) => a.tool === k).map((a) => `${t(a.picks)}:on ${t(a.to)}:off`).join(' ')}`}>
                 {k === 0 ? <Icon of="search" /> : <Logo of={k === 1 ? 'sheets' : 'gcal'} />}{name}
               </div>
             ))}
-            <div class="ask2 at" style="--x:0;--y:290;--s:420;--xn:0;--yn:266;--sn:350">{asks.map((a, i) => <p class:list={['bub', { end: i === 0 }]} data-in={`${t(a.back)}-${t(a.to)}`}>{a.answer}</p>)}</div>
+            <div class="ask2 at" style="--x:0;--y:240;--s:420;--xn:0;--yn:203;--sn:350">{asks.map((a, i) => <p class:list={['bub', { end: i === 0 }]} data-in={`${t(a.back)}-${t(a.to)}`}>{a.answer}</p>)}</div>
           </div>
         </div>
         <h4>An AI agent decides what to do</h4>
@@ -100,13 +100,13 @@ const kit = ['Web search', 'My sheet', 'My calendar'];
 </section>
 
 <style>
-  .first { margin-top: 30px; }
-  .mean { display: grid; gap: 16px; margin-top: 24px; }
-  .half { padding: 28px 20px 30px; border-radius: 26px; background: var(--paper); }
+  .first { margin-top: clamp(16px, 3.4svh, 30px); }
+  .mean { display: grid; gap: 12px; margin-top: clamp(14px, 2.6svh, 22px); }
+  .half { padding: 18px 20px 20px; border-radius: 26px; background: var(--paper); }
   .half.dark { background: var(--navy); }
-  .half h4 { margin-top: 24px; font-size: clamp(1.4375rem, 1.1rem + 1.1vw, 2.25rem); line-height: 1.1; letter-spacing: -0.026em; font-weight: 740; }
+  .half h4 { margin-top: 14px; font-size: clamp(1.25rem, 5.35vw, 1.4375rem); line-height: 1.1; letter-spacing: -0.026em; font-weight: 740; }
   .half p { max-width: 34em; color: var(--soft); }
-  .half h4 + p { margin-top: 10px; }
+  .half h4 + p { margin-top: 6px; font-size: clamp(1rem, 4.36vw, 1.0625rem); line-height: 1.4; }
 
   /* The automation */
   .half:not(.dark) .net path { stroke: #9fb0c8; stroke-width: 5; }
@@ -124,7 +124,7 @@ const kit = ['Web search', 'My sheet', 'My calendar'];
   .half.dark .net path:global(.w1) { stroke-width: 6; }
   .half.dark .net path:global(.w2) { stroke-width: 11; }
   .ask1, .ask2 { z-index: 2; display: grid; justify-items: start; align-items: start; }
-  .ask1 p, .ask2 p { grid-area: 1 / 1; max-width: 100%; padding: 14u 24u 16u; font-size: 26u; line-height: 1.26; }
+  .ask1 p, .ask2 p { grid-area: 1 / 1; max-width: 100%; padding: 13u 22u 15u; font-size: 25u; line-height: 1.26; }
   .ask1 p { border-radius: 26u 26u 26u 7u; background: var(--gold); color: var(--navy); font-weight: 640; }
   .ask2 p { border-radius: 7u 26u 26u 26u; background: #fff; color: var(--navy); }
   .mind { z-index: 2; display: grid; place-items: center; height: 112u; border-radius: 30u; background: #fff; color: var(--navy); font-size: 50u; font-weight: 800; letter-spacing: -0.03em; }
@@ -133,10 +133,10 @@ const kit = ['Web search', 'My sheet', 'My calendar'];
   :global(.live) .tool { transition: background-color 240ms ease, color 240ms ease, transform 420ms cubic-bezier(0.3, 1.6, 0.5, 1); }
   .tool :global(:is(img, svg)) { flex: none; width: 42u; height: 42u; padding: 6u; border-radius: 12u; background: #fff; color: var(--navy); object-fit: contain; }
   .tool[data-now='on'] { background: var(--gold); color: var(--navy); transform: scale(1.04); }
-  @container (max-width: 500px) {
+  @container (max-width: 400px) {
     .half:not(.dark) .net path { stroke-width: 3; }
-    .box { font-size: 16.5u; }
-    .box > span { height: 92u; margin-bottom: 9u; border-radius: 24u; }
+    .box { font-size: 16u; letter-spacing: -0.015em; white-space: nowrap; }
+    .box > span { height: 92u; margin-bottom: 8u; border-radius: 24u; }
     .box :global(:is(img, svg)) { width: 46u; height: 46u; }
     .half .parcel { --x0: var(--nx0) !important; --x1: var(--nx1) !important; --x2: var(--nx2) !important; --x3: var(--nx3) !important; --y0: var(--ny0) !important; --y1: var(--ny1) !important; --y2: var(--ny2) !important; --y3: var(--ny3) !important; z-index: 4; }
     .half .parcel b { padding: 4u 12u 5u; border-radius: 9u; font-size: 17u; }
@@ -146,27 +146,51 @@ const kit = ['Web search', 'My sheet', 'My calendar'];
     .half.dark .net path { stroke-width: 3; }
     .half.dark .net path:global(.w1) { stroke-width: 4; }
     .half.dark .net path:global(.w2) { stroke-width: 7; }
-    .ask1 p, .ask2 p { padding: 9u 16u 10u; font-size: 18.5u; border-radius: 19u 19u 19u 5u; }
-    .ask2 p { border-radius: 5u 19u 19u 19u; }
+    .ask1 p, .ask2 p { padding: 7u 13u 8u; font-size: 16.5u; border-radius: 18u 18u 18u 5u; }
+    .ask2 p { border-radius: 5u 18u 18u 18u; }
     .mind { height: 80u; border-radius: 22u; font-size: 36u; }
-    .tool { height: 54u; gap: 11u; padding: 0 11u; border-radius: 16u; font-size: 18u; }
-    .tool :global(:is(img, svg)) { width: 32u; height: 32u; padding: 5u; border-radius: 9u; }
+    .tool { height: 46u; gap: 11u; padding: 0 9u; border-radius: 15u; font-size: 17.5u; }
+    .tool :global(:is(img, svg)) { width: 30u; height: 30u; padding: 4.5u; border-radius: 9u; }
   }
 
   .list { margin-top: 44px; }
   .list h3 { font-size: clamp(1.375rem, 1.1rem + 1vw, 2.125rem); font-weight: 680; }
   .answer { max-width: 44em; padding-bottom: 26px; color: var(--soft); }
 
-  @media (min-width: 40em) { .half { padding: 36px; border-radius: 34px; } }
+  @media (min-width: 40em) { .half { padding: 28px; border-radius: 34px; } }
+  /* Tablets: side by side, with the narrow pictures. The titles stand in one line, although one picture is lower. */
+  @media (min-width: 46em) and (max-width: 67.49em) and (min-height: 32.01em) {
+    .mean { grid-template: auto auto auto / 1fr 1fr; gap: 0 16px; }
+    .half { display: grid; grid-template-rows: subgrid; grid-row: span 3; }
+    .half .pic { align-self: center; }
+    .half .pic > div { --most: calc((var(--room) - 430px) / var(--tall)); }
+    .half h4 { font-size: clamp(1.375rem, 2.7vw, 1.8125rem); }
+  }
+  /* A phone on its side: the words stand beside the picture */
+  @media (max-width: 67.49em) and (max-height: 32em) and (orientation: landscape) {
+    .half { display: grid; grid-template: 1fr auto auto 1fr / 1fr 1fr; column-gap: clamp(20px, 3.4vw, 36px); padding: 16px clamp(16px, 3vw, 28px); }
+    .half .pic { grid-row: 1 / -1; align-self: center; }
+    .half .pic > div { --most: calc((var(--room) - 48px) / var(--tall)); }
+    .half h4 { grid-area: 2 / 2; margin-top: 0; }
+    .half h4 + p { grid-area: 3 / 2; }
+  }
+  /* The title, both examples and both explanations are one screen: on low screens the spaces get smaller first, then the pictures */
   @media (min-width: 67.5em) {
-    .first { margin-top: 44px; }
-    .mean { grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
-    .half { padding: clamp(36px, 3.6vw, 72px); border-radius: 40px; }
-    .half h4 { margin-top: 36px; }
+    .first { margin-top: clamp(16px, 9.2svh - 47px, 44px); }
+    .mean { grid-template-columns: 1fr 1fr; gap: 24px; margin-top: clamp(14px, 7.1svh - 38px, 32px); }
+    .half { padding: clamp(20px, min(3.6vw, 14svh - 82px), 72px) clamp(36px, 3.6vw, 72px); border-radius: 40px; }
+    .half .pic > div { --most: clamp(0.6px, (var(--room) - var(--h2) - 24svh - 176px) / var(--h), 2px); }
+    .half h4 { margin-top: clamp(16px, 8.5svh - 48px, 36px); font-size: clamp(1.4375rem, 1.1rem + 1.1vw, 2.25rem); }
+    .half h4 + p { margin-top: 10px; font-size: inherit; line-height: 1.45; }
     .list { margin-top: clamp(56px, 6vw, 110px); }
     .list button { padding-block: 27px; }
     .list .sign { width: 32px; height: 32px; }
     .list .sign::before, .list .sign::after { left: 3px; top: 14px; width: 26px; height: 3px; }
     .answer { padding: 0 90px 34px 0; font-size: clamp(1.1875rem, 1.35vw, 1.5rem); line-height: 1.46; }
+  }
+  /* A laptop whose browser shows all its bars */
+  @media (min-width: 67.5em) and (max-height: 43em) {
+    .first, .mean { margin-top: 10px; }
+    .half h4 { margin-top: 12px; }
   }
 </style>

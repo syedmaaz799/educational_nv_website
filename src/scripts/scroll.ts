@@ -72,11 +72,12 @@ export function wake() {
 
 const near = new IntersectionObserver((entries) => {
   entries.forEach((e) => list.filter((f) => f.el === e.target).forEach((f) => {
+    const jumped = e.isIntersecting && !f.seen; // it comes into sight: after a jump over the page, it stands at its place at once and does not run through everything before
     f.near = true; // one last step also when it leaves, so that it ends at 0 or 1
     f.seen = e.isIntersecting;
     if (e.isIntersecting || f.last < 0) measure(f);
     if (!e.isIntersecting) requestAnimationFrame(() => requestAnimationFrame(() => { f.near = f.seen; })); // it may be back by then
-    if (f.last < 0) f.now = clamp((scrollY - f.a) / (f.b - f.a || 1));
+    if (f.last < 0 || jumped) f.now = clamp((scrollY - f.a) / (f.b - f.a || 1));
   }));
   wake();
 }, { rootMargin: '60% 0px 60% 0px' });

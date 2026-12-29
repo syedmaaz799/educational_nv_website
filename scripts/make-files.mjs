@@ -70,7 +70,7 @@ await share.addStyleTag({ content: `
   .hero .prog :is(b, b + span) { display: block; }
   .hero .prog b { margin-bottom: 3px; font-size: 29px !important; }
   .hero h1 { margin-top: 14px !important; font-size: 60px !important; }
-  .hero .stage { flex: none !important; height: 402px; min-height: 0 !important; margin-top: 26px; }
+  .hero .stage { flex: 1 1 0px !important; min-height: 0 !important; margin-top: 20px; } /* the example takes what is left, so it is complete */
   .share { position: absolute; right: 48px; top: 36px; display: flex; align-items: center; gap: 16px; color: #fff; font-size: 31px; }
   .share img { height: 86px; width: auto; }
 ` });

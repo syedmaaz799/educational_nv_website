@@ -5,7 +5,10 @@ import { button, openAll } from './folds';
 /** Where the page should stop, so that the bar at the top does not cover the target. */
 function placeOf(target: HTMLElement) {
   if (target.id === 'top') return () => 0;
-  const room = target.matches('section') ? barHeight() - 1 : barHeight() + 18;
+  const style = getComputedStyle(target);
+  // A part of the page stops with its title close under the bar, so that the example under it is on the screen too
+  const air = Math.max(8, Math.min(28, innerHeight * 0.2 - 152));
+  const room = target.matches('section') ? barHeight() - Math.max(1, parseFloat(style.paddingTop) - air) : parseFloat(style.scrollMarginTop) || barHeight() + 18;
   const line = target.matches('.fold') ? button(target) : target;
   return () => line.getBoundingClientRect().top + scrollY - room;
 }

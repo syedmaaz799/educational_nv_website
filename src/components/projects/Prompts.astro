@@ -9,7 +9,7 @@ const parts = [
 ];
 ---
 <div class="pic slim film" data-film="14" data-first="3.2" role="img" aria-label="Example: a short prompt, Write a post about plants, gives a boring answer that could be for any shop. Then the prompt gets four parts: who the AI is, the situation, the task and the answer. Now the post fits the shop and its customers. The good prompt is saved in a library of 15 prompts.">
-  <div style="--w:460;--h:600;--nh:644">
+  <div style="--w:460;--h:472;--nh:458">
     <div class="win prompt at" style="--x:0;--y:0;--s:460">
       <p class="cap">Your prompt</p>
       <div class="swap">
@@ -17,13 +17,13 @@ const parts = [
         <dl class="end" data-in="4.7-99">{parts.map(([name, say], i) => <div class="from-l" data-in={(4.8 + i * 0.75).toFixed(2)}><dt>{name}</dt><dd>{say}</dd></div>)}</dl>
       </div>
     </div>
-    <div class="answer at" style="--x:28;--y:324;--s:432;--xn:0;--yn:376;--sn:350">
+    <div class="answer at" style="--x:28;--y:276;--s:432;--xn:0;--yn:261;--sn:350">
       <div class="swap">
         <div class="card bad up" data-in="1.9-6.9"><p>Plants are nice. Everyone needs plants. Buy a plant today!</p><span class="say pop" data-in="3-6.9"><Icon of="cross" />Could be for any shop</span></div>
         <div class="card good up end" data-in="8.1-99"><p data-type="8.2" data-pace="52" data-by="word">Is your desk plant looking sad? Bring it to our free plant care class for students. Which plant do you want to save?</p><span class="say pop" data-in="10.6"><Icon of="tick" />Made for your customers</span></div>
       </div>
     </div>
-    <div class="library at" style="--x:0;--y:532;--s:460;--yn:582">
+    <div class="library at" style="--x:0;--y:430;--s:460;--yn:418">
       <span class="cards">{Array.from({ length: 14 }, () => <i></i>)}<i class="new drop" data-in="11.6"></i></span>
       <span class="num swap"><b data-in="0-11.8">14 prompts</b><b class="end" data-in="11.9-99">15 prompts</b></span>
     </div>
@@ -31,34 +31,39 @@ const parts = [
 </div>
 
 <style>
-  .prompt { min-height: 296u; }
-  .weak { padding: 22u 22u; font-size: 30u; line-height: 1.22; font-weight: 680; letter-spacing: -0.02em; --caret: var(--gold-deep); }
-  dl { padding: 2u 20u 6u; }
-  dl div { padding: 9u 0 10u; }
+  .prompt { min-height: 266u; }
+  .prompt .cap { height: 42u; }
+  .weak { padding: 18u 20u; font-size: 29u; line-height: 1.22; font-weight: 680; letter-spacing: -0.02em; --caret: var(--gold-deep); }
+  dl { padding: 1u 20u 3u; }
+  dl div { padding: 5u 0 6u; }
   dl div + div { border-top: 1px solid #dfe6ef; }
-  dt { width: max-content; padding: 0 7u; margin-left: -7u; background: var(--gold); font-size: 15.5u; line-height: 1.45; font-weight: 680; }
-  dd { margin-top: 1u; font-size: 18u; line-height: 1.35; }
-  .card { position: relative; min-height: 168u; padding: 20u 22u 54u; border-radius: 22u 22u 6u 22u; font-size: 20u; line-height: 1.38; color: var(--ink); }
+  dt { width: max-content; padding: 0 7u; margin-left: -7u; background: var(--gold); font-size: 15u; line-height: 1.4; font-weight: 680; }
+  dd { font-size: 17.5u; line-height: 1.32; }
+  .card { position: relative; min-height: 146u; padding: 15u 20u 48u; border-radius: 22u 22u 6u 22u; font-size: 19u; line-height: 1.36; color: var(--ink); }
   .bad { background: #b7c5db; }
   .good { background: #cdebdb; }
-  .say { position: absolute; left: 15u; bottom: 14u; display: flex; align-items: center; gap: 7u; padding: 4u 12u 4u 8u; border-radius: 16u; background: #fff; font-size: 16u; font-weight: 680; }
+  .say { position: absolute; left: 14u; bottom: 11u; display: flex; align-items: center; gap: 7u; padding: 3u 12u 3u 8u; border-radius: 16u; background: #fff; font-size: 16u; font-weight: 680; }
   .say :global(svg) { width: 17u; height: 17u; }
   .bad .say { color: #b63a1c; }
   .good .say { color: #0b6645; }
-  .library { display: flex; align-items: flex-end; justify-content: space-between; gap: 14u; height: 62u; color: #fff; }
+  .library { display: flex; align-items: flex-end; justify-content: space-between; gap: 14u; height: 42u; color: #fff; }
   .cards { display: flex; align-items: flex-end; }
-  .cards i { width: 27u; height: 54u; margin-right: -7u; border-radius: 6u 6u 3u 3u; background: #fff; box-shadow: 0 0 0 1px rgba(15, 31, 58, 0.24); }
-  .cards i:nth-child(3n + 1) { height: 48u; background: #dbe5f2; }
-  .cards i:nth-child(4n) { height: 58u; background: #b7c5db; }
-  .cards .new { height: 62u; background: var(--gold); }
-  .num b { font-size: 20u; font-weight: 700; white-space: nowrap; }
+  .cards i { width: 27u; height: 37u; margin-right: -7u; border-radius: 6u 6u 3u 3u; background: #fff; box-shadow: 0 0 0 1px rgba(15, 31, 58, 0.24); }
+  .cards i:nth-child(3n + 1) { height: 33u; background: #dbe5f2; }
+  .cards i:nth-child(4n) { height: 40u; background: #b7c5db; }
+  .cards .new { height: 42u; background: var(--gold); }
+  .num b { font-size: 20u; line-height: 1.2; font-weight: 700; white-space: nowrap; }
   @container (max-width: 400px) {
-    .prompt { min-height: 372u; }
-    .weak { padding: 18u; font-size: 27u; }
-    dl { padding: 0 18u 4u; }
-    dd { font-size: 17u; }
-    .card { min-height: 180u; padding: 17u 18u 52u; font-size: 18u; }
-    .cards i { margin-right: -11u; }
+    .prompt { min-height: 253u; }
+    .prompt .cap { height: 40u; padding: 0 16u; }
+    .weak { padding: 16u; font-size: 27u; }
+    dl { padding: 0 16u 3u; }
+    dl div { padding: 4u 0 5u; }
+    dd { font-size: 16u; line-height: 1.3; letter-spacing: -0.008em; }
+    .card { min-height: 148u; padding: 12u 16u 43u; font-size: 17u; line-height: 1.34; }
+    .say { bottom: 9u; font-size: 15.5u; }
+    .library { height: 40u; }
+    .cards i { margin-right: -11.6u; }
     .num b { font-size: 18u; }
   }
 </style>

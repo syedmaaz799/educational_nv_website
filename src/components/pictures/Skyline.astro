@@ -2,7 +2,8 @@
 /*
  * The end of the page: the eight projects as a street at night. "You" walk along the 24 days, and behind you the lights go on,
  * one project after another, each one taller than the last. The last house is the student's own idea, and "You" end up on its roof.
- * On a phone the houses are as large as on a computer, and the picture travels along the street with "You".
+ * On a phone the houses are as large as on a computer, and the picture travels along the street with "You". The part around it decides
+ * how high the picture may be (Join.astro), and the whole street gets smaller or larger with it. The words over it stand in the free sky.
  *
  * A house: day, then x, width and height in units for the wide form (the street is 1400 units long) and for a phone (the screen is 390 units wide).
  */
@@ -13,17 +14,16 @@ import { projects } from '../../data/program';
 import type { ToolName } from '../../data/tools';
 const day = (n: number) => projects[n - 1].days.at(-1);
 const wide: [number, number][] = [[128, 128], [138, 158], [148, 194], [160, 236], [176, 330], [190, 428], [206, 526], [218, 632]];
-const phone: [number, number][] = [[150, 212], [152, 236], [156, 262], [160, 290], [166, 320], [172, 352], [178, 386], [190, 420]];
+const phone: [number, number][] = [[150, 232], [152, 246], [156, 258], [162, 272], [172, 288], [184, 304], [182, 320], [188, 336]];
 const row = (list: [number, number][], from: number, gap: number) => list.map(([w, h], i) => ({ w, h, x: from + list.slice(0, i).reduce((sum, [b]) => sum + b + gap, 0) }));
 const W = row(wide, 0, (1400 - wide.reduce((sum, [w]) => sum + w, 0)) / 7);
 const N = row(phone, 20, 8);
-const end = N[7].x + N[7].w + 20 - 390;
+const long = N[7].x + N[7].w + 12;
 const r = (n: number) => String(Math.round(n * 10) / 10);
-// Where "You" stand at each step, and how far the picture has travelled on a phone. Step 0 is the start of the street, step 9 is the roof.
+// Where "You" stand at each step. Step 0 is the start of the street, step 9 is the roof.
 const at = [22, ...W.map((b) => b.x + b.w / 2)];
 const atN = [40, ...N.map((b) => b.x + b.w / 2)];
-const cam = atN.map((x) => Math.min(end, Math.max(0, x - 195)));
-const places = [...at.map((x, i) => `--a${i}:${r(x)}`), ...atN.map((x, i) => `--b${i}:${r(x)}`), ...cam.map((x, i) => `--m${i}:${r(x)}`)].join(';');
+const places = [...at.map((x, i) => `--a${i}:${r(x)}`), ...atN.map((x, i) => `--b${i}:${r(x)}`), `--long:${long}`].join(';');
 const step = 1.12;
 const t = (n: number) => String(Math.round(n * 100) / 100);
 const when = (i: number) => 0.7 + i * step; // "You" start walking to house i
@@ -33,6 +33,7 @@ const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
 <div class="sky film" data-film="16.5" data-first="2.3" role="img" aria-label="Picture: your eight projects stand in a street, like houses, from small to tall. The first is ready on Day 6. The last and tallest is your own idea, on Day 24. You stand on its roof.">
   <p class="cap3" aria-hidden="true">Your eight projects, day by day</p>
   <div class="street" data-do={steps} style={places} aria-hidden="true">
+    <div class="view">
     <ol>
       {W.map((b, i) => (
         <li class={`h${i + 1}`} style={`--i:${i};--x:${r(b.x)};--w:${b.w};--h:${b.h};--xn:${r(N[i].x)};--wn:${N[i].w};--hn:${N[i].h}`}>
@@ -49,23 +50,25 @@ const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
             {i === 4 && <div class="book"><b>Time off</b><i></i><i class="m"></i><i class="m"></i><i></i><i></i><p class="q">How many days off do I get?</p><p>18 days.<small><Icon of="doc" />Page 4</small></p></div>}
             {i === 5 && <div class="tele"><header><Logo of="telegram" />Job finder</header><p class="q">Find jobs</p><p>I found 12 new jobs.</p><p class="q">Any data jobs?</p><p>Yes, four of them.</p><p class="q">Thank you!</p><p class="think"><i></i><i></i><i></i></p></div>}
             {i === 6 && <div class="shop"><header><i></i>Online</header><div><strong>Plants for small rooms</strong><em>Ask a question</em><Plant ground="#b5dfc8" /></div><Plant of="cactus" ground="#f7dfae" /><Plant of="fern" ground="#bcd8ec" /></div>}
-            {i === 7 && <div class="own"><strong data-type={t(when(8) + 1.7)} data-pace="16">Your own idea</strong><svg viewBox="0 0 180 420"><path d="M4 4h172v86H4zM4 112h80v64H4zM98 112h78v64H98zM4 198h172v40H4zM4 260h112v30H4zM4 312h172v104H4z" /></svg></div>}
+            {i === 7 && <div class="own"><strong data-type={t(when(8) + 1.7)} data-pace="16">Your own idea</strong><svg class="wide" viewBox="0 0 180 420"><path d="M4 4h172v86H4zM4 112h80v64H4zM98 112h78v64H98zM4 198h172v40H4zM4 260h112v30H4zM4 312h172v104H4z" /></svg><svg class="low" viewBox="0 0 180 214"><path d="M4 4h172v68H4zM4 90h80v48H4zM98 90h78v48H98zM4 156h172v54H4z" /></svg></div>}
           </div>
         </li>
       ))}
     </ol>
+    </div>
     <span class="walk" data-in="0"><b><i></i>You</b></span>
   </div>
 </div>
 
 <style>
   .sky { container-type: inline-size; position: relative; }
-  .street { --u: calc(100cqw / 1400); --at: var(--a8); --up: 1; position: relative; height: 711u; color: var(--ink); line-height: 1.3; text-wrap: wrap; -webkit-user-select: none; user-select: none; }
-  .cap3 { position: absolute; left: var(--in, 0px); bottom: calc(100cqw * 262 / 1400); font-size: clamp(1.1875rem, 1.5vw, 1.625rem); font-weight: 680; }
-  .street ol { position: absolute; inset: 0; }
-  .street li { --W: var(--w); position: absolute; left: calc(var(--x) * var(--u)); bottom: 0; width: calc(var(--W) * var(--u)); height: calc(var(--h) * var(--u)); border-radius: 13u 13u 0 0; background: var(--rise); overflow: clip; }
-  .lit { position: absolute; inset: 0; display: flex; flex-direction: column; border-radius: inherit; background: #fff; overflow: hidden; font-size: calc(var(--W) * var(--u) / 10); }
-  .h5 .lit, .h6 .lit, .h7 .lit { font-size: max(14px, var(--W) * var(--u) / 10); } /* houses with words */
+  /* --v is the unit for heights. On a low window it is smaller than --u, and the houses get lower (Join.astro) */
+  .street { --u: calc(100cqw / 1400); --at: var(--a8); --up: 1; position: relative; height: calc(632 * var(--v, var(--u)) + 79 * var(--u)); color: var(--ink); line-height: 1.3; text-wrap: wrap; -webkit-user-select: none; user-select: none; }
+  .cap3 { position: absolute; left: var(--in, 0px); bottom: calc(236 * var(--v, 100cqw / 1400) + 26 * 100cqw / 1400); font-size: clamp(1.1875rem, 1.5vw, 1.625rem); font-weight: 680; }
+  .view, .street ol { position: absolute; inset: 0; }
+  .street li { --W: var(--w); position: absolute; left: calc(var(--x) * var(--u)); bottom: 0; width: calc(var(--W) * var(--u)); height: calc(var(--h) * var(--v, var(--u))); border-radius: 13u 13u 0 0; background: var(--rise); overflow: clip; }
+  .lit { position: absolute; inset: 0; display: flex; flex-direction: column; border-radius: inherit; background: #fff; overflow: hidden; font-size: calc(var(--W) * var(--v, var(--u)) / 10); }
+  .h5 .lit, .h6 .lit, .h7 .lit { font-size: max(11px, var(--W) * var(--v, var(--u)) / 10); } /* houses with words */
   .sign { flex: none; display: flex; align-items: center; justify-content: center; height: max(30px, 34u); background: #dfe6f0; font-size: max(1rem, 17u); line-height: 1; font-weight: 720; letter-spacing: -0.01em; white-space: nowrap; }
   li > .sign { background: #223a66; color: var(--steel); }
   .h8 .lit .sign { background: var(--go); color: #fff; }
@@ -75,18 +78,18 @@ const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
   .street::after, .walk::before { content: ''; position: absolute; bottom: -2px; width: calc(100vw + 1500u); height: 5px; background: var(--gold); }
   .street::after { left: -50vw; background: var(--edge); }
   .walk::before { right: 0; transform: translateX(calc(var(--up) * 100vw)); }
-  .walk > b { position: absolute; left: -37u; bottom: -37u; display: grid; place-items: center; width: 74u; height: 74u; border-radius: 50%; background: var(--gold); font-size: 25u; font-weight: 780; letter-spacing: -0.03em; box-shadow: 0 0 0 5u var(--navy); transform: translateY(calc(var(--up) * -1 * 674 * var(--u))); }
+  .walk > b { position: absolute; left: -37u; bottom: -37u; display: grid; place-items: center; width: 74u; height: 74u; border-radius: 50%; background: var(--gold); font-size: 25u; font-weight: 780; letter-spacing: -0.03em; box-shadow: 0 0 0 5u var(--navy); transform: translateY(calc(var(--up) * -1 * (632 * var(--v, var(--u)) + 42 * var(--u)))); }
   .walk i { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 3px var(--gold); opacity: 0; }
 
   /* While it plays */
-  :global(.live) .street:global([data-now='0']) { --at: var(--a0); --cam: var(--m0); }
-  :global(.live) .street:global([data-now='1']) { --at: var(--a1); --cam: var(--m1); }
-  :global(.live) .street:global([data-now='2']) { --at: var(--a2); --cam: var(--m2); }
-  :global(.live) .street:global([data-now='3']) { --at: var(--a3); --cam: var(--m3); }
-  :global(.live) .street:global([data-now='4']) { --at: var(--a4); --cam: var(--m4); }
-  :global(.live) .street:global([data-now='5']) { --at: var(--a5); --cam: var(--m5); }
-  :global(.live) .street:global([data-now='6']) { --at: var(--a6); --cam: var(--m6); }
-  :global(.live) .street:global([data-now='7']) { --at: var(--a7); --cam: var(--m7); }
+  :global(.live) .street:global([data-now='0']) { --at: var(--a0); }
+  :global(.live) .street:global([data-now='1']) { --at: var(--a1); }
+  :global(.live) .street:global([data-now='2']) { --at: var(--a2); }
+  :global(.live) .street:global([data-now='3']) { --at: var(--a3); }
+  :global(.live) .street:global([data-now='4']) { --at: var(--a4); }
+  :global(.live) .street:global([data-now='5']) { --at: var(--a5); }
+  :global(.live) .street:global([data-now='6']) { --at: var(--a6); }
+  :global(.live) .street:global([data-now='7']) { --at: var(--a7); }
   :global(.live) .street:global([data-now]:not([data-now='9'])) { --up: 0; }
   :global(.live) .sky .walk { transition: transform 640ms cubic-bezier(0.6, 0, 0.3, 1), opacity 320ms ease; }
   :global(.live) .walk > b { transition: transform 820ms cubic-bezier(0.6, 0, 0.25, 1); }
@@ -129,7 +132,7 @@ const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
   .auto span:nth-child(4) { left: 5.7em; top: 10.2em; }
   .auto :global(:is(img, svg)) { width: 1.7em; height: 1.7em; object-fit: contain; }
 
-  .book { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.62em; padding: 1em; }
+  .book { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.56em; padding: 0.9em 1em; }
   .book > b { font-size: 1.35em; line-height: 1.1; font-weight: 760; letter-spacing: -0.02em; }
   .book .m { height: 0.95em; border-radius: 0; background: var(--gold); }
   .book .m + .m { width: 58%; }
@@ -137,7 +140,7 @@ const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
   .lit p { font-weight: 560; }
   .book p, .tele p { width: max-content; max-width: 94%; padding: 0.5em 0.8em 0.6em; border-radius: 0.9em 0.9em 0.9em 0.3em; background: #e3ebf5; font-size: 1em; line-height: 1.28; }
   .book .q, .tele .q { justify-self: end; border-radius: 0.9em 0.9em 0.3em 0.9em; background: var(--navy); color: #fff; }
-  .book .q { margin-top: 0.7em; }
+  .book .q { margin-top: 0.35em; }
   .book small { display: flex; align-items: center; gap: 0.3em; margin-top: 0.35em; font-size: 0.95em; font-weight: 640; color: #096749; }
   .book small :global(svg) { width: 1.1em; height: 1.1em; }
 
@@ -173,17 +176,19 @@ const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
     :global(.live) :global(.join:has(.btn:hover)) .street li { transform: translateY(-11u); }
   }
 
-  /* Large phones: the houses are close, so the words take two lines */
-  @container (min-width: 500.02px) and (max-width: 740px) { .cap3 { max-width: calc(39cqw - var(--in, 0px)); line-height: 1.2; } }
+  /* The ground hides the lowest part of a house, but never half of a sentence: the answer stands over it, and the next message is not there yet */
+  .own .low, .book i:nth-of-type(n + 4), .tele p:nth-of-type(n + 5) { display: none; }
 
-  /* A phone: the picture travels along the street */
-  @container (max-width: 500px) {
-    .cap3 { position: static; padding: 0 20px 18px; }
-    .street { --u: calc(100cqw / 390); --at: var(--b8); --cam: var(--m8); height: 492u; overflow-x: clip; overflow-y: visible; }
+  /* A phone: the picture travels along the street, so that "You" stay in the middle. 400 units are the last house, and "You" on its roof. */
+  @container (max-width: 960px) and (min-height: 1px) {
+    .cap3 { top: 0; bottom: auto; max-width: 11em; font-size: clamp(1rem, 4.75cqh, 1.1875rem); line-height: 1.2; }
+    .street { --u: min(100cqw / 390, 100cqh / 400); --at: var(--b8); position: absolute; inset: auto 0 0; height: 400u; }
+    .view { overflow: clip; overflow-clip-margin: 0px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--soft-edge, 0px)); mask-image: linear-gradient(90deg, transparent, #000 var(--soft-edge, 0px)); }
     .street li { --W: var(--wn); left: calc(var(--xn) * var(--u)); height: calc(var(--hn) * var(--u)); }
-    .street ol, .walk { translate: calc(var(--cam) * -1 * var(--u)); }
+    .street ol, .walk { translate: calc(-1 * clamp(0px, var(--at) * var(--u) - 50cqw, var(--long) * var(--u) - 100cqw)); }
+    .sign { height: max(24px, 34u); font-size: max(13px, 17u); }
     .walk > b { left: -30u; bottom: -30u; width: 60u; height: 60u; font-size: 21u; box-shadow: 0 0 0 4u var(--navy); }
-    .walk > b { transform: translateY(calc(var(--up) * -454 * var(--u))); }
+    .walk > b { transform: translateY(calc(var(--up) * -370 * var(--u))); }
     :global(.live) .street ol { transition: translate 640ms cubic-bezier(0.6, 0, 0.3, 1); }
     :global(.live) .sky .walk { transition: transform 640ms cubic-bezier(0.6, 0, 0.3, 1), translate 640ms cubic-bezier(0.6, 0, 0.3, 1), opacity 320ms ease; }
     :global(.live) .street:global([data-now='0']) { --at: var(--b0); }
@@ -194,5 +199,42 @@ const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
     :global(.live) .street:global([data-now='5']) { --at: var(--b5); }
     :global(.live) .street:global([data-now='6']) { --at: var(--b6); }
     :global(.live) .street:global([data-now='7']) { --at: var(--b7); }
+    /* The houses are lower here, and everything in them is complete. "You" stand in front of the lowest 34 units, so nothing important is there. */
+    .kit { gap: 0.66em; padding-bottom: 0; }
+    .h2 .lit { font-size: 12.8u; }
+    .lines { gap: 0.8em; padding: 0.9em 1em 0; }
+    .h5 .lit, .h6 .lit { font-size: max(10px, 14.4u); }
+    .h7 .lit { font-size: 15.2u; }
+    .h8 .lit { font-size: 17u; }
+    .auto::before { top: 1em; height: 7.2em; }
+    .auto::after { top: 8em; height: 1.4em; }
+    .auto span { top: 0.55em; }
+    .auto span:nth-child(2) { top: 4.55em; }
+    .auto span:is(:nth-child(3), :nth-child(4)) { top: 8.8em; }
+    .book { gap: 0.42em; padding: 0.8em 0.9em 0; }
+    .book .q { margin-top: 0.15em; }
+    .book p, .tele p { max-width: 100%; padding: 0.36em 0.7em 0.46em; line-height: 1.25; }
+    .tele { gap: 0.42em; padding-inline: 0.55em; }
+    .tele header { margin: 0 -0.55em 0.2em; padding-block: 0.5em; }
+    .tele header :global(img) { width: 1.7em; height: 1.7em; }
+    .think { padding-block: 0.8em !important; }
+    .shop > :global(svg) { display: none; } /* under the ground */
+    .own .wide { display: none; }
+    .own .low, .book i:nth-of-type(n + 4), .tele p:nth-of-type(n + 5) { display: block; }
+    .tele .think.think { display: flex; }
+  }
+  /* On a low phone the houses are small. Their smallest words stay readable, and everything keeps its place. */
+  @container (max-width: 960px) and (min-height: 1px) and (max-height: 313px) {
+    .shop header { height: 32.8u; padding-block: 0; font-size: max(10px, 0.9em); }
+    .shop em { margin-top: 10.2u; padding-block: 0; font-size: max(10px, 0.84em); line-height: 29.4u; }
+    .book small { font-size: max(10px, 0.95em); }
+  }
+  /* A very low screen: only the grey lines go, no word */
+  @container (max-width: 960px) and (max-height: 255px) {
+    .book i:not(.m), .tele .think.think { display: none; }
+    .book { gap: 0.35em; }
+    .tele { gap: 0.3em; }
+    .book p, .tele p { padding: 0.28em 0.6em 0.36em; line-height: 1.2; }
+    .tele header { margin-bottom: 0.1em; padding-block: 0.35em; }
   }
 </style>

@@ -25,12 +25,15 @@
   --gutter: clamp(20px, 4.4vw, 88px);
   --bar: 64px;
   --space: clamp(84px, 10.5vw, 184px); /* above and below a part */
+  --room: calc(100svh - var(--bar)); /* the height that a visitor sees under the bar. svh does not change while the bars of a phone's browser come and go */
+  --h2: clamp(2.375rem, 1.35rem + 3.9vw, 5.75rem); /* the size of a big title: a part that must fit on one screen calculates with it */
 
   --out: cubic-bezier(0.23, 1, 0.32, 1);
   --inout: cubic-bezier(0.77, 0, 0.175, 1);
   --drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
+@media (min-width: 67.5em) { :root { --h2: min(clamp(2.375rem, 1.35rem + 3.9vw, 5.75rem), 10svh); } } /* a laptop whose browser shows all its bars */
 @media (min-width: 40em) { :root { --bar: 76px; } }
 /* A phone on its side has little height. Every part that needs its own layout there uses this same line. */
 @media (max-width: 67.49em) and (max-height: 32em) and (orientation: landscape) { :root { --bar: 58px; } }
@@ -61,7 +64,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 p, li, dd { text-wrap: pretty; }
 
 h1, h2, h3, h4 { text-wrap: balance; }
-h2 { font-size: clamp(2.375rem, 1.35rem + 3.9vw, 5.75rem); line-height: 1; letter-spacing: -0.036em; font-weight: 760; }
+h2 { font-size: var(--h2); line-height: 1; letter-spacing: -0.036em; font-weight: 760; }
 h3 { font-size: clamp(1.625rem, 1.25rem + 1.3vw, 2.625rem); line-height: 1.08; letter-spacing: -0.024em; font-weight: 720; }
 .lead { font-size: clamp(1.1875rem, 1.08rem + 0.55vw, 1.625rem); line-height: 1.42; color: var(--soft); max-width: 34em; }
 h2 + .lead { margin-top: clamp(16px, 1.6vw, 28px); }

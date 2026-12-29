@@ -25,9 +25,9 @@ import Icon from '../pictures/Icon.astro';
     </div>
   </div>
   <div class="lay near">
-    <div class="paper p3 at w" style="--x:108;--y:18;--s:436"></div>
-    <div class="paper p2 at w" style="--x:92;--y:11;--s:436"></div>
-    <div class="paper page at" data-part="page" style="--x:74;--y:4;--s:438;--xn:32;--yn:6;--sn:326">
+    <div class="paper p3 at w" style="--x:108;--y:20;--s:436"></div>
+    <div class="paper p2 at w" style="--x:92;--y:13;--s:436"></div>
+    <div class="paper page at" data-part="page" style="--x:74;--y:5;--s:438;--xn:20;--yn:4;--sn:350">
       <p class="name">Staff handbook<span>Page 4</span></p>
       <p class="big">Time off</p>
       <p><mark data-in="4.6" data-in-n="3.2">Everyone who works full time gets 18 days of paid leave a year.</mark> Please ask your manager two weeks before the first day.</p>
@@ -43,7 +43,7 @@ import Icon from '../pictures/Icon.astro';
     </div>
   </div>
   <div class="lay front">
-    <div class="win chat at" data-part="chat" style="--x:806;--y:12;--s:544;--xn:14;--yn:154;--sn:362">
+    <div class="win chat at" data-part="chat" style="--x:806;--y:9;--s:544;--xn:14;--yn:145;--sn:362">
       <div class="head"><span class="face"><Icon of="book" /></span><span><b>Handbook assistant</b><small>Answers from the staff handbook</small></span></div>
       <div class="talk"><div class="roll" data-do="0:first 8.9:second" data-do-n="0:first">
         <p class="msg me bub" data-in="1.9" data-in-n="1.5">How many days off do I get?</p>
@@ -63,32 +63,40 @@ import Icon from '../pictures/Icon.astro';
 </div>
 
 <style>
-  .paper { height: 640u; padding: 24u 30u; font-size: 18u; line-height: 1.5; }
+  .paper { height: 468u; padding: 19u 28u; font-size: 17u; line-height: 1.38; }
   .page { overflow: hidden; }
-  .p2 { transform: rotate(1.6deg); background: #dfe7f1; }
-  .p3 { transform: rotate(3.4deg); background: #c3cfdf; }
-  .name { display: flex; justify-content: space-between; padding-bottom: 11u; border-bottom: 1px solid #d5dde8; font-size: 15.5u; color: #56627a; }
-  .big { margin: 17u 0 6u; font-size: 32u; line-height: 1.15; font-weight: 720; letter-spacing: -0.02em; }
-  .mid2 { margin: 17u 0 3u; font-size: 19u; font-weight: 680; }
+  .p2 { height: 456u; transform: rotate(1.6deg); background: #dfe7f1; }
+  .p3 { height: 440u; transform: rotate(3.4deg); background: #c3cfdf; }
+  .name { display: flex; justify-content: space-between; padding-bottom: 9u; border-bottom: 1px solid #d5dde8; font-size: 16.8u; color: #56627a; }
+  .big { margin: 11u 0 4u; font-size: 30u; line-height: 1.15; font-weight: 720; letter-spacing: -0.02em; }
+  .mid2 { margin: 11u 0 1u; font-size: 18.5u; font-weight: 680; }
   .scan { position: absolute; left: 0; right: 0; top: 0; height: 90u; border-bottom: 3u solid var(--gold-deep); background: linear-gradient(transparent, rgba(255, 200, 61, 0.32)); }
   :global(.live .film) .scan.in { animation: scan 1.2s linear both; }
-  @keyframes scan { from { transform: translateY(20u); } to { transform: translateY(470u); } }
-  .talk { display: block; flex: none; height: 330u; padding-top: 22u; overflow: hidden; }
-  .roll { display: flex; flex-direction: column; gap: 14u; transition: transform 560ms var(--inout); }
-  :global(.film:not(.done)) .roll:global([data-now='second']) { transform: translateY(-76u); }
+  @keyframes scan { from { transform: translateY(20u); } to { transform: translateY(376u); } }
+  .head small { font-size: 16.8u; }
+  .talk { display: block; flex: none; height: 320u; padding-top: 20u; overflow: hidden; }
+  .roll { display: flex; flex-direction: column; gap: 10u; transition: transform 560ms var(--inout); }
+  :global(.film:not(.done)) .roll:global([data-now='second']) { transform: translateY(-76u); } /* the first question leaves, and both answers stay complete */
   :global(.film.cut) .roll { transition: none; }
   .msg { font-size: 21u; }
-  .src { font-size: 17u; }
+  .src { margin-top: 5u; font-size: 17u; }
   .ask { font-size: 19u; min-height: 56u; }
 
-  @container stage (max-width: 1099.98px) {
-    .paper { height: 214u; padding: 15u 20u; font-size: 17u; line-height: 1.42; }
-    .big { margin: 9u 0 4u; font-size: 23u; }
-    .talk { height: auto; padding: 13u 14u; }
-    .roll { gap: 10u; }
-    .msg { font-size: 18.5u; padding: 9u 15u; }
-    .head { padding: 10u 16u; }
-    .ask { margin: 0 12u 12u; min-height: 46u; font-size: 17.5u; }
-    @keyframes scan { from { transform: translateY(0); } to { transform: translateY(100u); } }
+  @container stage (max-width: 819.98px) or (max-aspect-ratio: 7/4) {
+    .paper { height: 158u; padding: 9u 18u; font-size: 15.7u; line-height: 1.34; } /* its empty end lies under the chat */
+    .name { padding-bottom: 6u; font-size: 15.5u; }
+    .big { margin: 6u 0 1u; font-size: 21.5u; }
+    .talk { height: auto; padding: 10u 13u 11u; }
+    .roll { gap: 8u; }
+    .msg { max-width: 97%; font-size: 17.3u; line-height: 1.35; padding: 7u 14u 8u; }
+    .src { padding-block: 3u; font-size: 15.7u; }
+    .head { gap: 11u; padding: 6u 14u; }
+    .head .face { width: 34u; height: 34u; border-radius: 10u; }
+    .head .face :global(svg) { width: 21u; height: 21u; }
+    .head b { font-size: 16.5u; line-height: 1.16; }
+    .head small { font-size: 15.5u; line-height: 1.2; }
+    .ask { margin: 0 11u 9u; min-height: 42u; padding: 3u 4u 3u 16u; font-size: 16.8u; }
+    .ask .send { width: 34u; height: 34u; }
+    @keyframes scan { from { transform: translateY(-24u); } to { transform: translateY(54u); } }
   }
 </style>

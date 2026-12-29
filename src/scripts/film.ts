@@ -4,6 +4,7 @@
  *   data-film="12"        on the root: the film is 12 seconds long, then it starts again (data-film-n: on a phone)
  *   data-in="1.2"         the part appears after 1.2 seconds. "1.2-4": it also leaves after 4. "1-2 5-6": it comes twice
  *   data-type="0.8"       its text is typed from 0.8 seconds on. data-pace="30": letters in a second. data-by="word": like an AI answer
+ *                         data-line: a field with one line. The styles get the typed part as --typed, and move a long text to the left
  *   data-do="0:shut 3:open"   its data-now attribute changes at these seconds
  *   data-in-n, data-type-n, data-do-n   the same for the narrow form on a phone, when it has its own timing
  *
@@ -13,7 +14,7 @@
  * A film is prepared when it comes near the screen, not when the page opens. That keeps the start of the page fast.
  * A film runs only while it is on the screen. Visitors who asked for less motion see the finished picture.
  */
-interface Typed { el: HTMLElement; at: number; pace: number; words: boolean; full: string; a: Text; b: Text; n: number }
+interface Typed { el: HTMLElement; at: number; pace: number; words: boolean; line: boolean; full: string; a: Text; b: Text; n: number }
 interface Cue { at: number; run: () => void }
 
 const root = document.documentElement;
@@ -69,7 +70,7 @@ export class Film {
       t.replaceChildren(a, b);
       t.classList.add('ready');
       const texts = { a: a.appendChild(new Text(full)), b: b.appendChild(new Text('')) };
-      this.typed.push({ el: t, at: 0, pace: Number(t.dataset.pace ?? 30), words: t.dataset.by === 'word', full, ...texts, n: full.length });
+      this.typed.push({ el: t, at: 0, pace: Number(t.dataset.pace ?? 30), words: t.dataset.by === 'word', line: 'line' in t.dataset, full, ...texts, n: full.length });
     });
   }
 
@@ -113,6 +114,7 @@ export class Film {
     t.n = n;
     t.a.data = t.full.slice(0, n);
     t.b.data = t.full.slice(n);
+    if (t.line) t.el.style.setProperty('--typed', (n / t.full.length).toFixed(3));
   }
 
   /** Back to the start, at once. */

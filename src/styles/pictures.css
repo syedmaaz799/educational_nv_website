@@ -7,20 +7,31 @@
  *   <div class="pic film" data-film="12" role="img" aria-label="Example: …"><div style="--w:760;--h:520;--nh:600"> … </div></div>
  *
  * --w and --h: the size of the wide form in units. On a phone the narrow form is 350 units wide and --nh units high.
+ * --most: the largest size of a unit. It keeps an example so small that it fits on the screen together with its text (see .fit below).
  * .w: only in the wide form. .n: only in the narrow form.
  * --narrow: 1 is there while the narrow form is on the screen. The scripts read it (isNarrow in film.ts), so the times and the
  * wires always belong to the form that the visitor sees. The width at which the form changes stands only in the styles.
  */
+/* The unit is a real length, so the browser works out its formula once for every picture, and not again for each of the many sizes in it.
+   That makes the styles of a picture about five times faster. Not in Safari (only Safari knows hanging-punctuation): there it helps little,
+   and when a visitor zooms the page, Safari enlarges such a length twice. */
+@supports not (hanging-punctuation: first) {
+  @property --u { syntax: '<length>'; inherits: true; initial-value: 0px; }
+}
 .pic { container-type: inline-size; width: 100%; }
 .pic > div, .set {
   position: relative;
   color: var(--ink); font-size: 16u; line-height: 1.42; text-align: left; letter-spacing: 0; text-wrap: wrap;
   -webkit-user-select: none; user-select: none;
 }
-.pic > div { --u: min(100cqw / var(--w), var(--most, 2px)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); margin-inline: auto; }
+.pic > div { --tall: var(--h); --u: min(100cqw / var(--w), var(--most, 2px)); width: calc(var(--w) * var(--u)); height: calc(var(--tall) * var(--u)); margin-inline: auto; }
 .pic .n, .set .n { display: none !important; }
+/* Safari may give a "pretty" text (global.css) one line more than it needs. In a picture there is room for exactly the lines it needs. */
+@supports (hanging-punctuation: first) {
+  :is(.pic, .set, .street, .chatw) :is(p, li, dd) { text-wrap: wrap; }
+}
 @container (max-width: 500px) {
-  .pic:not(.slim) > div { --narrow: 1; --w: 350 !important; height: calc(var(--nh) * var(--u)); }
+  .pic:not(.slim) > div { --narrow: 1; --w: 350 !important; --tall: var(--nh); }
   .pic:not(.slim) .w { display: none !important; }
   .pic:not(.slim) .n { display: var(--as, block) !important; }
 }
@@ -31,10 +42,14 @@
 }
 /* .slim: a picture for a small column. It changes to its narrow form later. */
 @container (max-width: 400px) {
-  .slim > div { --narrow: 1; --w: 350 !important; height: calc(var(--nh) * var(--u)); }
+  .slim > div { --narrow: 1; --w: 350 !important; --tall: var(--nh); }
   .slim .w { display: none !important; }
   .slim .n { display: var(--as, block) !important; }
 }
+/* .fit: a box whose height does not come from its example (for the eight projects it is what the text leaves of the screen).
+   The example grows until it fills the width or the height of the box, whichever comes first. So it is always complete. */
+.fit { container-type: size; display: grid; align-items: end; }
+.fit > .pic > div { --most: min(2px, 100cqh / var(--tall)); }
 
 /* ---------- A film ----------
  * The HTML holds the finished picture. src/scripts/film.ts gives each part the class "in" when its second has come.
@@ -64,6 +79,11 @@
 /* The cursor is painted at the end of the typed text and takes no room. A box of its own between two letters would let the browser
    break the line in the middle of a word, and a border is rounded to whole pixels, so a bubble would get too narrow for its text. */
 .typing .typed-a { margin-right: -2.4u; padding-right: 2.4u; background: linear-gradient(var(--caret, currentColor), var(--caret, currentColor)) right 55% / 2.4u 84% no-repeat; }
+
+/* A long text in an input: it stays on one line. While it is written, the line moves to the left, so the newest word is always on
+   the screen. film.ts says in --typed how much is written already (data-line). */
+.oneline { container-type: inline-size; min-width: 0; overflow: hidden; white-space: nowrap; }
+.oneline > [data-type] { display: block; width: max-content; transform: translateX(min(0px, calc(100cqw - 4u - 100% * var(--typed, 1)))); }
 
 /* A line of text that gets marked */
 mark { color: inherit; background: linear-gradient(var(--mark, #ffd975), var(--mark, #ffd975)) no-repeat 0 0 / 100% 100%; }
@@ -116,7 +136,7 @@ mark { color: inherit; background: linear-gradient(var(--mark, #ffd975), var(--m
 .win .cap { flex: none; display: flex; align-items: center; gap: 11u; height: 50u; padding: 0 18u; border-bottom: 1px solid #e1e7ef; font-size: 16u; font-weight: 650; white-space: nowrap; }
 .win .cap img { height: 21u; width: auto; }
 .win .cap .end { margin-left: auto; }
-.sent { display: inline-flex; align-items: center; gap: 6u; padding: 4u 11u 4u 7u; border-radius: 20u; background: #dcf3e6; color: #0b6645; font-size: 14.5u; font-weight: 650; }
+.sent { display: inline-flex; align-items: center; gap: 6u; padding: 4u 11u 4u 7u; border-radius: 20u; background: #dcf3e6; color: #0b6645; font-size: 14.7u; font-weight: 650; }
 .sent svg { width: 15u; height: 15u; }
 .switch { margin-left: auto; display: flex; align-items: center; gap: 9u; font-weight: 550; font-size: 14.5u; color: var(--soft); }
 .switch i { position: relative; width: 36u; height: 21u; border-radius: 11u; background: var(--ok); }
@@ -154,7 +174,7 @@ mark { color: inherit; background: linear-gradient(var(--mark, #ffd975), var(--m
 .chat .face { flex: none; display: grid; place-items: center; width: 42u; height: 42u; border-radius: 13u; background: var(--ink); color: #fff; }
 .chat .face svg { width: 25u; height: 25u; }
 .chat .head b { display: block; font-size: 17.5u; line-height: 1.22; font-weight: 680; }
-.chat .head small { display: block; font-size: 14.5u; line-height: 1.3; color: #56627a; }
+.chat .head small { display: block; font-size: 14.7u; line-height: 1.3; color: #56627a; }
 .talk { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 13u; padding: 20u; }
 .msg { max-width: 86%; padding: 11u 16u; border-radius: 19u; font-size: 18u; line-height: 1.38; }
 .msg.me { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-right-radius: 6u; }

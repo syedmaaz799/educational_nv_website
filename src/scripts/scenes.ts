@@ -83,8 +83,8 @@ function journey() {
   };
   follow(way, (p) => { if (wide.matches) show(p); }, { from: [0, 0.09], to: [1, 1] });
   const weeks = way.querySelector<HTMLElement>('.weeks')!;
-  follow(weeks, (p) => { if (!wide.matches && !side.matches) show(p); }, { from: [0, 0.82], to: [1, 0.98] });
-  follow(weeks, (p) => { if (side.matches) show(p); }, { from: [0, 0.55], to: [1, 1] });
+  follow(weeks, (p) => { if (!wide.matches && !side.matches) show(p); }, { from: [0, 0.82], to: [1, 1.1] });
+  follow(weeks, (p) => { if (side.matches) show(p); }, { from: [0, 0.55], to: [1, 1.2] });
   onStop(play);
 }
 

@@ -3,7 +3,8 @@
  * How does it grow? One board, four weeks. It starts with one question to an AI. Every week adds something,
  * and the same AI ends as your own assistant that other people use.
  * The scroll moves the visitor through the 24 days (src/scripts/scenes.ts, journey). While they stay in a week, its part of the film plays again and again.
- * Wide screens: the board fills the screen, the text of the week stands beside it. Phones: the board stays on top, the texts run under it.
+ * Wide screens: the board fills the screen, the text of the week stands beside it.
+ * Phones and tablets: the board, the day and the text of the week are one screen. The texts change in their place, so only one of them is ever there.
  * Without JavaScript, or with less motion: the finished board and four short texts.
  */
 import { days, weeks } from '../../data/program';
@@ -441,48 +442,77 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
   .weeks .ab { max-width: 27em; margin-top: 10px; color: var(--steel); }
   .way { margin-top: 40px; }
 
-  /* Phones: the board stays, the texts run */
+  /* Phones: the board, the day and the text of the week are one screen. It stays while the scroll goes through the days: one text leaves,
+     and the next one arrives at the same place. The board takes the height that the text leaves.
+     --words is the height of the longest text, --side the height of the board, --at the way from the bar to the texts. */
   @media (max-width: 67.49em) {
+    :global(.live) .way {
+      --words: 206px; --gap: clamp(22px, 5svh - 14px, 44px); --pad: clamp(16px, 5svh - 20px, 40px); --end: 14px; --days: calc(2.7 * 1.0625rem + 29px);
+      --side: min(100vw - 2 * var(--gutter), var(--room) - var(--pad) - var(--days) - var(--end) - var(--gap) - var(--words) - 12px);
+      --at: calc(var(--pad) + var(--side) + var(--days) + var(--end));
+    }
     :global(.live) .hold { display: contents; }
-    :global(.live) .stage { position: sticky; top: var(--bar); z-index: 3; margin-inline: calc(var(--gutter) * -1); padding: 16px var(--gutter) 14px; background: var(--deep); }
-    :global(.live) .stage::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 26px; background: linear-gradient(var(--deep), rgba(10, 23, 46, 0)); pointer-events: none; }
-    :global(.live) .stage .board { --most: calc(44svh / 350); }
-    :global(.live) .way { --stage: calc(min(100vw - 2 * var(--gutter), 44svh) + 56px + 3.1875rem); }
-    :global(.live) .weeks li { min-height: 78svh; padding-top: 24px; }
-    :global(.live) .weeks li > div { position: sticky; top: calc(var(--bar) + var(--stage) + 20px); }
-    :global(.live) .weeks li:last-child { min-height: 62svh; }
+    /* The margins let the board and the last text leave the screen together */
+    :global(.live) .stage { position: sticky; top: var(--bar); z-index: 3; margin: 0 calc(var(--gutter) * -1) calc(var(--gap) + var(--words)); padding: var(--pad) var(--gutter) var(--end); background: var(--deep); }
+    :global(.live) .stage .board { --most: calc(var(--side) / 350); }
+    :global(.live) .weeks { margin-top: calc(-1 * (var(--gap) + var(--words))); }
+    /* A week is 70% of the screen long. The last one is longer, so that all four change at the same place (journey in scenes.ts). */
+    :global(.live) .weeks li { display: flow-root; min-height: 70svh; padding-top: var(--gap); opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    :global(.live) .weeks li:last-child { min-height: 103svh; }
+    :global(.live) .weeks li > div { position: sticky; top: calc(var(--bar) + var(--at) + var(--gap)); min-height: var(--words); margin-bottom: calc(-1 * var(--words)); transform: translateY(26px); transition: transform 600ms var(--out) 150ms; }
+    :global(.live) .weeks li + li > div { margin-top: calc(var(--at) - var(--room)); }
+    :global(.live) .weeks li:last-child > div { margin-bottom: 0; }
+    :global(.live) .weeks li:global([data-side='past']) > div { transform: translateY(-26px); }
+    :global(.live) .weeks li:global([data-side='on']) { opacity: 1; pointer-events: auto; transition: opacity 340ms ease 170ms; }
+    :global(.live) .weeks li:global([data-side='on']) > div { transform: none; }
   }
-  /* A phone or a tablet on its side: the texts run on the left, the board stays on the right, and the days stay under the texts */
-  @media (max-width: 67.49em) and (orientation: landscape) {
-    :global(.live) .way { --side: min(46vw, 100svh - var(--bar) - 20px); --free: calc((100svh - var(--bar) - var(--side)) / 2); display: grid; grid-template-columns: minmax(0, 1fr) var(--side); column-gap: clamp(22px, 3.4vw, 36px); }
-    :global(.live) .stage { display: contents; }
-    :global(.live) .stage::after { content: none; }
-    :global(.live) .stage .board { --most: 2px; grid-area: 1 / 2; align-self: start; position: sticky; top: calc(var(--bar) + var(--free)); }
-    :global(.live) .track { grid-area: 1 / 1; align-self: end; position: sticky; bottom: 0; z-index: 2; padding: 4px 0 14px; background: var(--deep); }
-    :global(.live) .track::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 22px; background: linear-gradient(rgba(10, 23, 46, 0), var(--deep)); pointer-events: none; }
-    .reel { font-size: 1rem; }
-    :global(.live) .weeks { grid-area: 1 / 1; }
-    :global(.live) .weeks li { min-height: calc((100svh - var(--bar)) * 0.92); padding-top: 14px; }
-    :global(.live) .weeks li:last-child { min-height: calc((100svh - var(--bar)) * 1.5); }
-    :global(.live) .weeks li > div { top: calc(var(--bar) + var(--free) + 4px); }
-    .weeks h3 { font-size: clamp(1.375rem, 3.2vw, 2.375rem); }
-    .weeks .ab { margin-top: 8px; font-size: clamp(1.0625rem, 1.9vw, 1.3125rem); line-height: 1.42; }
-  }
-  /* Very small phones: the names of the days leave their place to the texts */
-  @media (max-width: 40em) and (max-height: 31em) and (orientation: portrait) {
-    .reel { display: none; }
-    :global(.live) .way { --stage: calc(min(100vw - 2 * var(--gutter), 44svh) + 52px); }
+  /* From here on the board has its wide form */
+  @media (min-width: 34.3em) and (max-width: 67.49em) and (orientation: portrait) {
+    :global(.live) .way { --side: min((100vw - 2 * var(--gutter)) * 0.7917, 48svh, var(--room) - var(--pad) - var(--days) - var(--end) - var(--gap) - var(--words) - 12px); }
+    :global(.live) .stage .board { --most: calc(var(--side) / 760); }
   }
   @media (min-width: 40em) and (max-width: 67.49em) and (orientation: portrait) {
-    :global(.live) .stage .board { --most: calc(48svh / 760); }
+    :global(.live) .way { --words: 236px; --days: calc(1.5 * 1.0625rem + 29px); }
+    .reel, .reel li { height: 1.5em; }
     :global(.live) .weeks li > div { display: grid; grid-template: auto auto 1fr / auto minmax(0, 1fr); column-gap: 40px; align-items: start; }
     :global(.live) .num { display: contents; }
     :global(.live) .num span { font-size: 1.5rem; }
     :global(.live) .num b { grid-area: 1 / 1 / 4 / 2; min-width: 0.62em; font-size: clamp(13rem, 25vw, 18rem); line-height: 0.84; letter-spacing: -0.06em; font-weight: 780; }
     :global(.live) .weeks h3 { font-size: clamp(2.25rem, 5.4vw, 3.5rem); line-height: 1.04; }
     :global(.live) .weeks .ab { font-size: 1.3125rem; }
-    .reel, .reel li { height: 1.5em; }
-    :global(.live) .way { --stage: calc(min((100vw - 2 * var(--gutter)) * 0.7917, 48svh) + 56px + 1.6rem); }
+  }
+  /* A phone or a tablet on its side: the text stands on the left with the days under it, the board stays on the right */
+  @media (max-width: 67.49em) and (orientation: landscape) {
+    :global(.live) .way { --side: min(46vw, var(--room) - 20px); --at: calc((var(--room) - var(--side)) / 2); --gap: 4px; --words: calc(var(--room) - var(--at) - var(--gap)); display: grid; grid-template-columns: minmax(0, 1fr) var(--side); column-gap: clamp(22px, 3.4vw, 36px); }
+    :global(.live) .stage { display: contents; }
+    :global(.live) .stage .board { --most: 2px; grid-area: 1 / 2; align-self: start; position: sticky; top: calc(var(--bar) + var(--at)); margin-bottom: var(--at); }
+    :global(.live) .track { grid-area: 1 / 1; align-self: end; position: sticky; bottom: 0; z-index: 2; padding: 4px 0 14px; background: var(--deep); }
+    .reel { font-size: 1rem; }
+    :global(.live) .weeks { grid-area: 1 / 1; margin-top: 0; }
+    :global(.live) .weeks li { min-height: 76svh; }
+    :global(.live) .weeks li:last-child { min-height: 146svh; }
+    .weeks h3 { font-size: clamp(1.375rem, 3.2vw, 2.375rem); }
+    .weeks .ab { margin-top: 8px; font-size: clamp(1.0625rem, 1.9vw, 1.3125rem); line-height: 1.42; }
+  }
+  /* Low phones, or phones whose browser shows all its bars: less space between the lines */
+  @media (max-width: 40em) and (max-height: 45em) and (orientation: portrait) {
+    :global(.live) .way { --words: 186px; --gap: 14px; --pad: 10px; --end: 8px; --days: calc(2.7 * 1.0625rem + 25px); }
+    .track { padding-top: 10px; }
+    .num { font-size: 1.125rem; line-height: 1.4; }
+    .weeks h3 { font-size: 1.5rem; }
+    .weeks .ab { margin-top: 8px; font-size: 1.0625rem; line-height: 1.42; }
+  }
+  @media (max-width: 40em) and (max-height: 37.5em) and (orientation: portrait) {
+    :global(.live) .way { --words: clamp(132px, 309px - 47.3vw, 158px); }
+    .num { float: left; margin-right: 0.4em; font-size: 1.5rem; line-height: 1.08; } /* "Week 3" and the title are one line */
+    .weeks h3 { margin-top: 0; }
+  }
+  /* Very small phones have no room for the board and a complete text. Here the names of the days leave, and the texts run under the board. */
+  @media (max-width: 40em) and (max-height: 33em) and (orientation: portrait) {
+    .reel { display: none; }
+    :global(.live) .way { --side: min(100vw - 2 * var(--gutter), 44svh); --days: 25px; --words: 0px; }
+    :global(.live) .weeks li, :global(.live) .weeks li:global([data-side]) { opacity: 1; pointer-events: auto; }
+    :global(.live) .weeks li > div, :global(.live) .weeks li + li > div, :global(.live) .weeks li:global([data-side]) > div { margin: 0; transform: none; }
   }
 
   @media (min-width: 67.5em) {

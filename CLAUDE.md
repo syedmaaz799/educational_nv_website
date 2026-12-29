@@ -15,11 +15,12 @@ Read `DESIGN.md` before changing how anything looks, moves or sounds. The rules 
 - Put program text on a page with `<Text of={...} />`. It keeps words such as "low-cost" on one line. Inside a flex box, put a `<span>` around it.
 - Link to a place on the page with its id: `#projects`, `#project-4`, `#journey`, `#how`, `#tools`, `#syllabus`, `#week-2`, `#day-17`, `#questions`, `#join`. The script opens what the link points to.
 - After a click, the answer must be on the screen, and nothing else may jump.
+- A visitor must never scroll up and down to understand one example. Its title, its words and the whole example fit on one screen (see "How everything fits the screen").
 
 ## Before you finish
 
 1. `npm run check`, `npm run build`, `npm test`.
-2. Look at it at 390, 1440 and 1920px wide, and at 844 x 390 (a phone on its side), **while it moves**. A still picture does not show an overlap that lasts for a moment. Record a video, or take many pictures one after the other.
+2. Look at it at 390 x 844, 1366 x 768, 1440 x 900, 1920 x 1080 and at 844 x 390 (a phone on its side), **while it moves**. A still picture does not show an overlap that lasts for a moment. Record a video, or take many pictures one after the other.
 3. Look at the wide and the narrow form of every example you touched. They are designed separately.
 4. After a change to the plan or to the top of the page: `npm run build && npm run files`. It makes the PDF and the link picture again. The PDF is the syllabus part of the page with the paper sizes from `scripts/plan.css`.
 
@@ -35,6 +36,17 @@ An example is a small film made of HTML. The HTML holds the **finished** picture
 - No headings inside an example. It has `role="img"` and an `aria-label` that tells the whole story. When you change a word in the picture, change it there too.
 - All details in an example must agree: names, numbers, times and the order of the rows. Somebody will read them.
 
+## How everything fits the screen
+
+- `--room` in `global.css` is the screen without the bar. It uses `svh`, so nothing jumps when a phone hides its own bars. For sizes on phones, never use `vh` or `dvh`.
+- An example in a `.fit` frame takes the largest size that fits into its width **and** its height. It never decides the height itself. `--tall` in `pictures.css` is the height of the form that is in use.
+- A project is one screen: the block is as high as the screen, the text takes what it needs, and the example gets the rest. The numbers are at the top of the styles in `Projects.astro`: `--form` is height divided by width of the example, `--least` is the smallest width at which people can still read it. When you change the height of an example (`--h`, `--nh`), change `--form` too.
+- The hero's examples are 1400 x 485 units in the wide form and 390 x 420 in the narrow form. Everything must lie inside. The shape of the stage chooses the form, not the width of the screen.
+- On phones and tablets, the board, the day, the line and the text of the week are one pinned picture (`Journey.astro`). Only the text of this week is visible (`data-side="on"`).
+- In "How to join", the part around the street decides how high it may be. With a height of its own the street takes its form for phones, and the view travels along with "You".
+- A link stops with the title close under the bar (`placeOf` in `links.ts`), so the whole part fits under it.
+- The checks: `npm test fits` (the finished pictures on 17 screens), and while they play `npm test stage` (hero), `films` and `flight` (projects), `flows` (Day 1, class, tools, questions), `weeks` (journey), `leaves` (calendar) and `street`.
+
 ## Traps
 
 These cost time before. Please don't step into them again.
@@ -49,12 +61,18 @@ These cost time before. Please don't step into them again.
 - **Low screens.** A phone on its side needs its own rules. They all begin with the same line, `(max-width: 67.49em) and (max-height: 32em) and (orientation: landscape)`. The journey has no `max-height`, because a tablet on its side needs the two columns too, and `side` in `scenes.ts` must stay the same as there.
 - **Sticky things can hide their own text.** If a pinned part is taller than the screen, its last lines are never seen. `scenes.ts` writes the height of the lesson into `--high` for this reason. `npm test pinned` measures every line.
 - **What follows the scroll must finish by itself.** A visitor can stop anywhere. Use `itself()` in `scenes.ts`, or `between` in `scroll.ts`.
-- **The wall in the hero has its numbers in two files.** The places and the zoom in `Hero.astro` and in `tour.ts` must be the same.
+- **The wall in the hero has its numbers in two files.** The places and the zoom in `Hero.astro` and in `tour.ts` must be the same, for phones and for large screens.
+- **A frame with `container-type: size` has no height of its own.** In a flex box its `flex-basis` needs a length. With `auto`, everything inside gets the height 0. The same is true for the stage of the hero: with `flex: 1` alone, the browser lays out all four examples twice, and the page starts more slowly.
+- **The unit `--u` is a real length** (`@property` in `pictures.css`). The browser works out its formula once for every picture. As normal text, the formula would be worked out again for each of the hundreds of sizes, and scrolling would stutter on slow phones. Because of that, `--u` always has a value, and `var(--u, something else)` never uses the something else. Safari is the exception: when a visitor zooms the page, it enlarges such a length twice, so there the unit stays normal text. Use `u` only inside an example, then both ways give the same picture.
+- **Safari may give a `pretty` text one line more than it needs.** In a picture with a fixed height, the last line would then be cut. So `pictures.css` sets `text-wrap: wrap` for Safari in every picture. Chrome does not add lines, so its tests cannot see this.
+- **In the launch kit, a new paper flies in behind the older ones** (`--z`). In front of them it would cover their text on its way.
+- **A long question in a field with one line** (`data-line`) moves to the left while it is typed, like in a real field.
 - **The calendar and the list of days belong together.** `calendar.ts` marks the day in the list, and `folds.ts` tells the calendar what a visitor opens.
 - **Pictures far from the screen are not drawn** (`content-visibility` in `pictures.css`), so the page starts fast. Nothing may stick out of a picture by more than 200px. A screenshot of the whole page shows empty places for the same reason: scroll through it instead.
 - **Read sizes first, change things afterwards.** A script that reads and writes in turns makes the page stutter.
 - **`translate` and `transform` make a box the anchor** of everything inside it that is placed with `position: absolute`.
 - Only `transform`, `opacity` and drawn lines may move. Never use `transition: all`.
+- The build shortens the marks that Astro puts on every element (`data-astro-cid-…` becomes `data-c0`, see `astro.config.mjs`), because the page must stay below 100 KB. Never write such a mark by hand.
 - Everything that moves or opens starts in `src/scripts/site.ts`. Keep it as the only bundled script, so that the site still opens by double-clicking `dist/index.html`. Small shared scripts use `is:inline`.
 - Rows that open use the same markup everywhere: `data-folds`, `.fold`, a button in a heading, and `.body` (see `src/scripts/folds.ts`).
 - The page on paper has its own rules in `src/styles/print.css`. A new part probably needs a line there.

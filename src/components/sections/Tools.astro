@@ -71,7 +71,7 @@ const long = 8;
 const when = (i: number) => { const s = i * long; return { from: s, on: [s + 0.4, s + 2.7, s + 5.2], wire: [s + 0.6, s + 3.1], go: [s + 0.9, s + 3.4], to: s + 7.6 }; };
 
 /* The wide board, in units */
-const size = { w: 1296, h: 486, tile: 88, step: 104, top: 168, low: 318 };
+const size = { w: 1296, h: 444, tile: 88, step: 104, top: 166, low: 278 };
 const spot = {} as Record<ToolName, { x: number; low: boolean }>;
 const board = shelves.map((shelf, row) => {
   const count = shelf.reduce((n, j) => n + j.tools.length, 0);
@@ -89,7 +89,7 @@ const cut = 15;
 function way(a: ToolName, b: ToolName, second: boolean) {
   const from = { x: spot[a].x + 44 + (second ? 13 : 0), y: spot[a].low ? size.low : size.top };
   const to = { x: spot[b].x + 44 - (second ? 0 : 13), y: spot[b].low ? size.low : size.top };
-  const lane = (size.top + size.low) / 2 + (second ? 24 : -24);
+  const lane = (size.top + size.low) / 2 + (second ? 20 : -20);
   const [sx, sa, sb] = [Math.sign(to.x - from.x), Math.sign(lane - from.y), Math.sign(to.y - lane)];
   return {
     d: `M${t(from.x)} ${from.y}V${lane - sa * cut}L${t(from.x + sx * cut)} ${lane}H${t(to.x - sx * cut)}L${t(to.x)} ${lane + sb * cut}V${to.y}`,
@@ -98,8 +98,8 @@ function way(a: ToolName, b: ToolName, second: boolean) {
 }
 /** The same on the small stage: three tools in a row on a tablet, in a triangle on a phone. */
 const small = [
-  { d: 'M136 98H302', n: 'M94 60H256', points: [[120, 98], [170, 98], [268, 98], [318, 98]], narrow: [[76, 60], [118, 60], [232, 60], [274, 60]] },
-  { d: 'M398 98H564', n: 'M292 96V169L277 184H211', points: [[382, 98], [432, 98], [530, 98], [580, 98]], narrow: [[292, 76], [292, 108], [286, 182], [196, 184]] },
+  { d: 'M136 98H302', n: 'M94 56H256', points: [[120, 98], [170, 98], [268, 98], [318, 98]], narrow: [[76, 56], [118, 56], [232, 56], [274, 56]] },
+  { d: 'M398 98H564', n: 'M292 92V143L277 158H211', points: [[382, 98], [432, 98], [530, 98], [580, 98]], narrow: [[292, 72], [292, 101], [286, 156], [196, 158]] },
 ];
 const vars = (points: number[][], narrow: number[][] = points) => points.map(([x, y], i) => `--x${i}:${t(x)};--y${i}:${t(y)};--nx${i}:${narrow[i][0]};--ny${i}:${narrow[i][1]}`).join(';');
 
@@ -119,9 +119,9 @@ const done = (tool: ToolName) => works.map((w, i) => (w.stops[2][0] === tool ? `
 
   <div class="wrap film" data-film={works.length * long} data-tools>
     <div class="pic small noprint" aria-hidden="true">
-      <div style="--w:700;--h:196;--nh:244">
+      <div style="--w:700;--h:196;--nh:214">
         {(['w', 'n'] as const).map((form) => (
-          <svg class={`net ${form}`} viewBox={form === 'w' ? '0 0 700 196' : '0 0 350 244'}>
+          <svg class={`net ${form}`} viewBox={form === 'w' ? '0 0 700 196' : '0 0 350 214'}>
             {small.map((s, k) => <g class="wire end" data-in={works.map((_, i) => `${t(when(i).wire[k])}-${t(when(i).to)}`).join(' ')}><path class="w0" pathLength="1" d={form === 'w' ? s.d : s.n} /><path class="w1" pathLength="1" d={form === 'w' ? s.d : s.n} /></g>)}
           </svg>
         ))}
@@ -175,13 +175,14 @@ const done = (tool: ToolName) => works.map((w, i) => (w.stops[2][0] === tool ? `
 
 <style>
   .tools { overflow-x: clip; }
-  .film { position: relative; display: grid; margin-top: 36px; }
+  .film { position: relative; display: grid; margin-top: clamp(20px, 4.2svh, 36px); }
   .channel { display: none; }
   h3 { font-size: 1.1875rem; line-height: 1.25; letter-spacing: -0.012em; font-weight: 700; }
 
   /* A tool in its place. The empty place is always there, so the pile knows where to go. */
   .job ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 6px; margin-top: 14px; }
-  @media (min-width: 23.75em) and (max-width: 74.99em) { .job.five ul { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 3px; } .job.five .name { font-size: 14px; letter-spacing: -0.022em; } }
+  @media (min-width: 22.5em) and (max-width: 74.99em) { .job.five ul { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 3px; } .job.five .name { font-size: 14px; letter-spacing: -0.022em; } }
+  @media (min-width: 22.5em) and (max-width: 39.99em) { .job.five .name { font-size: min(14px, (100cqw - 12px) / 24.6); } }
   .job li { position: relative; }
   .job li::before { content: ''; position: absolute; left: 50%; top: 0; width: 68u; height: 68u; margin-left: -34u; border-radius: 19u; box-shadow: inset 0 0 0 2px var(--line); }
   .job button { position: relative; display: grid; justify-items: center; width: 100%; text-align: center; touch-action: manipulation; }
@@ -209,18 +210,18 @@ const done = (tool: ToolName) => works.map((w, i) => (w.stops[2][0] === tool ? `
   .s0 { left: 40u; } .s1 { left: 302u; } .s2 { left: 564u; }
   .spot .tick { grid-area: auto; }
   @container (max-width: 500px) {
-    .spot { width: 76u; height: 76u; top: 22u; border-radius: 22u; }
+    .spot { width: 76u; height: 76u; top: 18u; border-radius: 22u; }
     .spot :global(img) { width: 44u; height: 44u; }
-    .s0 { left: 20u; } .s1 { left: 254u; } .s2 { left: 137u; top: 146u; }
+    .s0 { left: 20u; } .s1 { left: 254u; } .s2 { left: 137u; top: 120u; }
     .small .parcel { --x0: var(--nx0) !important; --x1: var(--nx1) !important; --x2: var(--nx2) !important; --x3: var(--nx3) !important; --y0: var(--ny0) !important; --y1: var(--ny1) !important; --y2: var(--ny2) !important; --y3: var(--ny3) !important; }
     .small .parcel b { padding: 6u 13u 7u; font-size: 18.5u; }
   }
 
   /* What happens, in words */
-  .tell { order: -1; display: grid; margin-top: 20px; }
+  .tell { order: -1; display: grid; margin-top: clamp(14px, 2.4svh, 20px); }
   :global(.live) .tell > li { grid-area: 1 / 1; transition: opacity 160ms ease, transform 0s !important; }
   :global(.live) .tell > li:global(.in) { transition: opacity 260ms ease 170ms !important; }
-  .tell li { display: grid; gap: 12px; align-content: start; }
+  .tell li { display: grid; gap: clamp(8px, 1.4svh, 12px); align-content: start; }
   .tell p { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 13px; align-items: start; line-height: 1.35; }
   .tell :global(img) { width: 28px; height: 28px; margin-top: -1px; object-fit: contain; }
   .tell b { font-weight: 700; }
@@ -232,7 +233,7 @@ const done = (tool: ToolName) => works.map((w, i) => (w.stops[2][0] === tool ? `
   html:not(.live) .tell > li { display: grid !important; }
   html:not(.js) :is(.hint, .tip) { display: none; }
 
-  .board { margin-top: 48px; }
+  .board { margin-top: clamp(32px, 5svh, 48px); }
   .hint { margin-top: 26px; color: var(--soft); font-size: 1.0625rem; }
   .hint .point { display: none; }
   @media (hover: hover) and (pointer: fine) {
@@ -254,34 +255,54 @@ const done = (tool: ToolName) => works.map((w, i) => (w.stops[2][0] === tool ? `
   @media (max-width: 74.99em) {
     .board > div { --u: 1px; width: auto; height: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 36px 48px; }
     .board > div > .net, .board > div > .parcel { display: none; }
+    .job .tick { top: -7u; } /* not on the name of the group */
   }
+  /* Phones: smaller logos and less empty space, so that almost all tools are on one screen. The last two groups are small and share a row. */
+  @media (min-width: 22.5em) and (max-width: 39.99em) {
+    .board > div { --u: min(0.2324vw, 1px); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 4px; }
+    .job { grid-column: 1 / -1; }
+    .job:nth-last-child(2) { grid-column: span 2; }
+    .job:last-child { grid-column: span 3; padding-left: 12px; }
+    .job:nth-last-child(2) ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .job:last-child ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .job ul { margin-top: 11px; }
+    .job .name { margin-top: 7px; }
+    .job button { grid-template-columns: minmax(0, 1fr); }
+    .job:last-child li:last-child .name { justify-self: end; } /* a long name at the edge of the screen */
+  }
+  @media (min-width: 40em) and (max-width: 59.99em) { .board > div { --u: 0.88px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); } .job.five .name { font-size: 12.75px; } }
+  /* A phone on its side: the stage leaves room for its words */
+  @media (max-width: 67.49em) and (max-height: 32em) and (orientation: landscape) { .small > div { --most: calc((var(--room) - 138px) / var(--h)); } }
 
   @media (min-width: 67.5em) { .intro { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: clamp(40px, 5vw, 100px); align-items: end; } }
 
   /* Two shelves and the channel between them */
   @media (min-width: 75em) {
-    .film { margin-top: clamp(40px, 4.4vw, 76px); }
+    /* The title, the board and the words under it are one screen. On low screens the empty space gets smaller first, then the board. */
+    .tools { --air: clamp(24px, min(4.4vw, 5.4svh), 76px); --air2: clamp(18px, min(3vw, 3.5svh), 54px); --words: clamp(1.25rem, 1.5vw, 1.75rem); }
+    .film { margin-top: var(--air); }
     .small { display: none; }
     .board { margin-top: 0; }
-    .board > div { --most: 2px; }
-    .channel { display: block; position: absolute; left: 50%; top: 124u; width: 100vw; height: 238u; margin-left: -50vw; background: var(--navy); }
+    .board > div { --most: clamp(0.66px, (var(--room) - 2 * var(--h2) - var(--air) - var(--air2) - 2.7 * var(--words) - 48px) / var(--h), 2px); }
+    .channel { display: block; position: absolute; left: 50%; top: 122u; width: 100vw; height: 200u; margin-left: -50vw; background: var(--navy); }
     .job { position: absolute; left: calc(var(--x) * var(--u)); top: 0; width: calc((var(--n) * 104 - 16) * var(--u)); }
-    .job.low { top: 318u; }
+    .job.low { top: 278u; }
     .job h3 { position: absolute; left: 0; right: 0; top: 0; height: 26u; font-size: 19.5u; line-height: 26u; white-space: nowrap; }
-    .job.low h3 { top: 142u; }
-    .job ul { position: absolute; left: 0; top: 80u; display: flex; gap: 16u; margin: 0; }
+    .job.low h3 { top: 140u; }
+    .job ul { position: absolute; left: 0; top: 78u; display: flex; gap: 16u; margin: 0; }
     .job.low ul { top: 0; }
     .job li, .job li::before { width: 88u; }
     .job li::before { left: 0; margin: 0; height: 88u; border-radius: 24u; box-shadow: inset 0 0 0 2px #c3cfde; }
     .tile { width: 88u; height: 88u; border-radius: 24u; }
     .tile :global(img) { width: 50u; height: 50u; }
-    .name { position: absolute; left: -8u; right: -8u; bottom: calc(100% + 9u); margin: 0; font-size: 16.5u; }
-    .job.low .name { bottom: auto; top: calc(100% + 9u); }
+    .name { position: absolute; left: -8u; right: -8u; bottom: calc(100% + 11u); margin: 0; font-size: 16.5u; }
+    .job.low .name { bottom: auto; top: calc(100% + 11u); }
+    .job:not(.low) .tick { top: auto; bottom: -11u; } /* on the side of the channel, where no name is */
     :global(.live) .tile { translate: calc(var(--fx) * var(--q, 1) * var(--u)) calc(var(--fy) * var(--q, 1) * var(--u)); scale: calc(1 + var(--q, 1) * 0.5); }
     .net :global(.w1) { stroke-width: 5; }
-    .tell { order: 0; margin-top: clamp(30px, 3vw, 54px); }
+    .tell { order: 0; margin-top: var(--air2); }
     .tell li { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 80px); }
-    .tell p { grid-template-columns: 42px minmax(0, 1fr); gap: 16px; font-size: clamp(1.25rem, 1.5vw, 1.75rem); letter-spacing: -0.012em; }
+    .tell p { grid-template-columns: 42px minmax(0, 1fr); gap: 16px; font-size: var(--words); letter-spacing: -0.012em; }
     .tell :global(img) { width: 40px; height: 40px; }
     .hint { margin-top: 34px; }
   }

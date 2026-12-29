@@ -3,6 +3,7 @@
  * How do I join? The text and the button stand at the left, and a street of eight projects grows from there to the right (pictures/Skyline.astro).
  * Details that are not known yet come from src/settings.ts, and one friendly sentence says what is still missing.
  * With three details or more, they stand at the right, above the tall houses.
+ * On a phone, the text and the street are one screen: the street gets the height that the text leaves.
  */
 import { settings as s } from '../../settings';
 import { join, stillSetting, ways } from '../../data/contact';
@@ -51,23 +52,51 @@ const facts = ([
   .facts dt { color: var(--steel); font-size: 1rem; }
   .facts dd { margin-top: 2px; font-size: 1.25rem; line-height: 1.35; font-weight: 640; }
   .ask2 + :global(.sky) { margin-top: 64px; }
-  @media (max-width: 39.99em) {
-    .btn { width: 100%; padding-inline: 16px; }
-    .ask2 + :global(.sky) { --in: var(--gutter); margin-inline: calc(var(--gutter) * -1); }
+  @media (max-width: 39.99em) { .btn { width: 100%; padding-inline: 10px; font-size: clamp(1rem, 4.8vw, 1.1875rem); } }
+  /* Phones, and tablets held upright: the picture gets a height of its own. Then the street takes its form for phones: large houses, and a view that travels along them. */
+  @media (max-width: 59.99em) { .ask2 + :global(.sky) { --in: var(--gutter); container-type: size; height: clamp(300px, var(--room) - 470px, 480px); margin-inline: calc(var(--gutter) * -1); } }
+  /* --say: about the height of the text. 56px: the space over the title, and the lower half of "You" on the ground. */
+  @media (max-width: 500px) {
+    .join { padding-top: clamp(60px, 10svh, 84px); }
+    .wrap { --say: 326px; display: flex; flex-direction: column; min-height: min(calc(var(--room) - 56px), calc(var(--say) + 100vw * 400 / 390)); }
+    .btn { margin-top: clamp(16px, 2.9svh, 26px); }
+    .ask2 + :global(.sky) { flex: 1 1 246px; min-height: 246px; margin-top: clamp(14px, 2.5svh, 24px); }
+  }
+  /* Small phones */
+  @media (max-width: 500px) and (max-height: 47em) {
+    .join h2 { font-size: 2.5rem; }
+    .lead { margin-top: 10px; font-size: 1.0625rem; line-height: 1.38; }
+    .btn { min-height: 54px; }
+  }
+  /* A phone on its side: the text stands beside the street */
+  @media (max-width: 67.49em) and (max-height: 32em) and (orientation: landscape) {
+    .join { padding-top: 40px; }
+    .join h2 { font-size: clamp(2.125rem, 14svh - 12px, 3rem); }
+    .wrap { display: grid; grid-template-columns: minmax(0, 1fr) min(46%, 460px); gap: clamp(20px, 3vw, 36px); align-items: start; }
+    .lead { margin-top: 8px; font-size: 1.0625rem; line-height: 1.36; }
+    .btn { min-height: clamp(46px, 18svh - 14px, 56px); margin-top: clamp(10px, 8svh - 16px, 20px); padding-inline: 16px; font-size: clamp(1rem, 2.3vw, 1.1875rem); }
+    .ask2 + :global(.sky) { --soft-edge: 48px; container-type: size; height: min(calc(var(--room) - 38px), 400px); margin: 0 calc(var(--gutter) * -1) 0 0; }
+    .join :global(.street) { content-visibility: visible; } /* the ground goes on under the text, up to the edge of the screen */
   }
   @media (min-width: 40em) {
     .facts { grid-template-columns: 1fr 1fr; }
     .facts div:last-child:nth-child(odd) { grid-column: 1 / -1; }
   }
-  @media (min-width: 67.5em) {
+  /* On a computer, and on a tablet on its side, the text stands over the first four houses */
+  @media (min-width: 67.5em), (min-width: 60em) and (min-height: 32.01em) and (orientation: landscape) {
     .join { padding-top: clamp(72px, 6.4vw, 130px); }
-    .wrap { display: grid; container-type: inline-size; }
+    .join h2 { font-size: min(clamp(2.75rem, 1.6rem + 5.2vw, 8.5rem), max(14svh - 26px, 9svh)); }
+    .lead { font-size: min(clamp(1.1875rem, 1.08rem + 0.55vw, 1.625rem), 2.9svh); }
+    .btn { margin-top: clamp(14px, 7.8svh - 42px, 28px); }
+    /* The street is 1400 units long, and its tallest house with "You" on the roof is 632 + 79 units high. On a low window the houses get
+       lower (--v), so that the title and the street are still seen together. */
+    .wrap { --u1: calc(100cqw / 1400); --v: clamp(0.78 * var(--u1), (var(--room) - 30px - 119 * var(--u1)) / 632, var(--u1)); display: grid; container-type: inline-size; }
     .ask2, .ask2 + :global(.sky) { grid-area: 1 / 1; margin-top: 0; }
-    .ask2 { position: relative; z-index: 1; width: 40%; padding-bottom: calc(17cqw + 86px); } /* over the first four houses */
+    .ask2 { position: relative; z-index: 1; width: 40%; padding-bottom: calc(238 * var(--v) + clamp(56px, 16svh - 50px, 86px)); } /* over the first four houses */
     .ask2 + :global(.sky) { align-self: end; }
     .many { display: grid; grid-template-columns: 40cqw 1fr; column-gap: 6cqw; align-content: start; justify-items: start; width: auto; }
     .many > * { grid-column: 1; }
-    .many .facts { grid-area: 1 / 2 / span 6; justify-self: stretch; margin-block: 12px calc(34cqw - 30px); } /* over the tallest house */
+    .many .facts { grid-area: 1 / 2 / span 6; justify-self: stretch; margin-block: 12px calc(396 * var(--v) + 80 * var(--u1) - 30px); } /* over the tallest house */
     .many .facts div { padding-block: 16px 20px; }
     .many .facts dd { font-size: 1.375rem; }
   }

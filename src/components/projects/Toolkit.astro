@@ -8,18 +8,17 @@ const rows: [string, ToolName, string, number][] = [
   ['Write an email', 'claude', 'Claude', 3], ['Find facts with sources', 'perplexity', 'Perplexity', 0], ['Make a picture', 'canva', 'Canva', 4],
   ['Get new ideas', 'chatgpt', 'ChatGPT', 1], ['Understand a long text', 'gemini', 'Gemini', 2],
 ];
-const step = 58; // from line to line
 ---
 <div class="pic film" data-film="14" data-film-n="13" data-first="2.2" role="img" aria-label="Example: a page called My AI toolkit. Every task gets the right tool, such as Claude for an email and Perplexity for facts with sources. Beside it, AI writes the texts for a small plant shop: a product description, three posts and a reply to a customer.">
-  <div style="--w:680;--h:636;--nh:640">
+  <div style="--w:680;--h:496;--nh:474">
     <div class="win kit at" style="--x:0;--y:0;--s:372;--sn:350">
       <p class="big">My AI toolkit</p>
       <p class="sub">Which tool for which task?</p>
       <ul>{rows.map(([task, , tool], i) => <li><span>{task}</span><b data-in={(0.95 + i * 0.6).toFixed(2)}>{tool}</b></li>)}</ul>
       <p class="box"><span data-in="4.1"><Icon of="tick" />Every task has its tool</span></p>
-      {rows.map(([, logo, , from], i) => <span class="tile soft-in" data-in={(0.5 + i * 0.6).toFixed(2)} style={`--i:${i};--fx:${-176 + from * 63};--fy:${(5 - i) * step + 22}`}><Logo of={logo} /></span>)}
+      {rows.map(([, logo, , from], i) => <span class="tile soft-in" data-in={(0.5 + i * 0.6).toFixed(2)} style={`--i:${i};--from:${from}`}><Logo of={logo} /></span>)}
     </div>
-    <div class="win shop at" style="--x:388;--y:30;--s:292;--yn:404;--sn:350">
+    <div class="win shop at" style="--x:388;--y:14;--s:292;--yn:278;--sn:350">
       <div class="photo"><Plant /></div>
       <div class="about"><b>Peace lily</b><p data-type="4" data-pace="44">A calm green plant for a room with little sun. Water it once a week.</p></div>
       <div class="posts w">
@@ -28,7 +27,7 @@ const step = 58; // from line to line
         <div class="pop" data-in="6.7"><Plant ground="#f3c3b5" /></div>
       </div>
     </div>
-    <div class="win reply up at" data-in="7.6" data-in-n="6.6" style="--x:250;--y:498;--s:430;--yn:532;--xn:0;--sn:350">
+    <div class="win reply up at" data-in="7.6" data-in-n="6.6" style="--x:250;--y:368;--s:430;--yn:361;--xn:0;--sn:350">
       <p class="who"><b>Maria</b> My lily has brown leaves. What now?</p>
       <div class="ans">
         <p data-type="8.9" data-type-n="7.9" data-pace="46" data-by="word">Give it less sun, and water it only once a week. It will grow new leaves.</p>
@@ -40,51 +39,52 @@ const step = 58; // from line to line
 </div>
 
 <style>
-  .kit { height: 486u; padding: 24u 24u 0; }
-  .big { font-size: 26u; line-height: 1.15; font-weight: 740; letter-spacing: -0.02em; }
-  .sub { margin-top: 3u; font-size: 17u; color: var(--soft); }
-  ul { margin-top: 14u; }
-  li { display: flex; align-items: center; justify-content: space-between; height: 58u; border-top: 1px solid #dfe6ef; font-size: 16.5u; }
+  .kit { --row: 44.5; --t0: 82; --tray: 5.5; --x0: -163; --gap: 63; height: 360u; padding: 16u 22u 0; }
+  .big { font-size: 24u; line-height: 1.15; font-weight: 740; letter-spacing: -0.02em; }
+  .sub { margin-top: 2u; font-size: 16.5u; color: var(--soft); }
+  ul { margin-top: 8u; }
+  li { display: flex; align-items: center; justify-content: space-between; height: calc(var(--row) * var(--u)); border-top: 1px solid #dfe6ef; font-size: 16.5u; }
   li b { width: 92u; font-size: 17.5u; font-weight: 680; }
-  .box { position: absolute; left: 24u; right: 24u; bottom: 20u; display: grid; place-items: center; height: 60u; border-radius: 14u; background: #e6edf6; box-shadow: inset 0 2u 5u rgba(15, 31, 58, 0.16); font-size: 17.5u; font-weight: 660; }
+  .box { position: absolute; left: 22u; right: 22u; bottom: 12u; display: grid; place-items: center; height: 42u; border-radius: 13u; background: #e6edf6; box-shadow: inset 0 2u 5u rgba(15, 31, 58, 0.16); font-size: 17u; font-weight: 660; }
   .box span { display: flex; align-items: center; gap: 9u; color: #0b5c42; }
   .box :global(svg) { width: 20u; height: 20u; }
-  .tile { position: absolute; left: 206u; top: calc((104 + 58 * var(--i)) * var(--u)); display: grid; place-items: center; width: 39u; height: 39u; border-radius: 11u; background: #fff; box-shadow: 0 0 0 1px #cfd9e6, 0 3u 6u rgba(15, 31, 58, 0.12); }
-  .tile :global(img) { width: 23u; height: 23u; object-fit: contain; }
+  /* The place of a logo is beside its line (--t0 is the first line). Before that it lies in the box, --tray under the last line. */
+  .tile { position: absolute; left: 206u; top: calc((var(--t0) + var(--row) * var(--i)) * var(--u)); display: grid; place-items: center; width: 34u; height: 34u; border-radius: 10u; background: #fff; box-shadow: 0 0 0 1px #cfd9e6, 0 3u 6u rgba(15, 31, 58, 0.12); }
+  .tile :global(img) { width: 21u; height: 21u; object-fit: contain; }
   :global(.live) .film .tile { transition: transform 720ms cubic-bezier(0.5, 0, 0.1, 1); }
-  :global(.live) .film:not(:global(.done)) .tile:not(:global(.in)) { transform: translate(calc(var(--fx) * var(--u)), calc(var(--fy) * var(--u))); }
+  :global(.live) .film:not(:global(.done)) .tile:not(:global(.in)) { transform: translate(calc((var(--x0) + var(--from) * var(--gap)) * var(--u)), calc(((5 - var(--i)) * var(--row) + var(--tray)) * var(--u))); }
   html:not(:global(.live)) .film .tile { transform: none; }
-  .photo :global(svg) { width: 100%; height: 196u; }
-  .about { padding: 16u 20u 0; }
-  .about b { font-size: 21u; line-height: 1.2; font-weight: 720; letter-spacing: -0.01em; }
-  .about p { margin-top: 4u; font-size: 17u; line-height: 1.4; }
-  .posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9u; padding: 16u 20u 84u; }
+  .photo :global(svg) { width: 100%; height: 140u; }
+  .about { padding: 12u 20u 0; }
+  .about b { font-size: 20u; line-height: 1.2; font-weight: 720; letter-spacing: -0.01em; }
+  .about p { margin-top: 3u; font-size: 16.5u; line-height: 1.36; }
+  .posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9u; padding: 12u 20u 44u; }
   .posts div { border-radius: 10u; overflow: hidden; }
-  .posts :global(svg) { width: 100%; height: 92u; }
-  .reply { padding: 15u 18u 17u; font-size: 17u; line-height: 1.38; }
-  .who { padding-bottom: 9u; margin-bottom: 9u; border-bottom: 1px solid #dfe6ef; color: var(--soft); }
+  .posts :global(svg) { width: 100%; height: 74u; }
+  .reply { padding: 13u 18u 16u; font-size: 16.5u; line-height: 1.36; }
+  .who { padding-bottom: 8u; margin-bottom: 8u; border-bottom: 1px solid #dfe6ef; color: var(--soft); }
   .who b { color: var(--ink); font-weight: 680; }
   .ans { position: relative; }
   .ans .dots { position: absolute; left: 0; top: 0; padding: 7u 0; }
   .reply { overflow: visible; }
-  .reply .sent { position: absolute; right: 16u; top: auto; bottom: -16u; box-shadow: 0 0 0 3u #fff, 0 8u 18u rgba(10, 23, 46, 0.25); }
+  .reply .sent { position: absolute; right: 16u; top: auto; bottom: -14u; box-shadow: 0 0 0 3u #fff, 0 8u 18u rgba(10, 23, 46, 0.25); }
   @container (max-width: 500px) {
-    .kit { height: 392u; padding: 18u 18u 0; }
-    .big { font-size: 23u; }
-    .sub { font-size: 16.5u; }
-    li { font-size: 16u; }
-    ul { margin-top: 10u; }
-    .box { left: 18u; right: 18u; bottom: 14u; height: 52u; }
-    li { height: 47u; }
+    .kit { --row: 33.5; --t0: 66.7; --tray: 6.8; --x0: -154.5; --gap: 58; height: 284u; padding: 12u 16u 0; }
+    .big { font-size: 21u; }
+    .sub { margin-top: 1u; font-size: 15.5u; }
+    ul { margin-top: 6u; }
+    li { font-size: 15.8u; }
     li b { width: 86u; font-size: 16.5u; }
-    .tile { left: 198u; top: calc((84 + 47 * var(--i)) * var(--u)); }
-    :global(.live) .film:not(:global(.done)) .tile:not(:global(.in)) { transform: translate(calc((var(--fx) + 6) * var(--u)), calc((5 - var(--i)) * 47u + 11u)); }
-    .shop { display: grid; grid-template-columns: 118u minmax(0, 1fr); }
-    .photo { position: relative; min-height: 146u; background: #dfeadf; }
+    .box { left: 16u; right: 16u; bottom: 10u; height: 36u; font-size: 16.5u; }
+    .tile { left: 198u; width: 30u; height: 30u; }
+    .tile :global(img) { width: 19u; height: 19u; }
+    .shop { display: grid; grid-template-columns: 72u minmax(0, 1fr); }
+    .photo { position: relative; background: #dfeadf; }
     .photo :global(svg) { position: absolute; inset: 0; height: 100%; }
-    .about { padding: 13u 14u 32u; }
-    .about b { font-size: 19u; }
-    .about p { font-size: 16u; }
-    .reply { font-size: 16u; padding: 12u 15u 14u; }
+    .about { padding: 9u 10u 14u 13u; }
+    .about b { display: block; font-size: 18u; }
+    .about p { margin-top: 1u; font-size: 15.5u; }
+    .reply { padding: 10u 14u 14u; font-size: 15.5u; }
+    .who { padding-bottom: 6u; margin-bottom: 6u; }
   }
 </style>

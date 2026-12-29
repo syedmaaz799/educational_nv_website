@@ -1,3 +1,4 @@
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
 
 /**
@@ -24,6 +25,26 @@ const growingSize = {
   },
 };
 
+/**
+ * Astro marks every element of a component with a long name, such as data-astro-cid-7ycogkfb, thousands of times in one page.
+ * After the build they get short names (data-c0, data-c1 …), so the page stays light. Nothing else changes.
+ */
+const shortMarks = {
+  name: 'short-marks',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      for (const name of (await readdir(dir)).filter((n) => n.endsWith('.html'))) {
+        const marks = new Map();
+        const page = await readFile(new URL(name, dir), 'utf8');
+        await writeFile(new URL(name, dir), page.replace(/data-astro-cid-(\w{8})/g, (_, id) => {
+          if (!marks.has(id)) marks.set(id, marks.size);
+          return `data-c${marks.get(id)}`;
+        }));
+      }
+    },
+  },
+};
+
 // The site is plain files: no server is needed.
 // "relative" paths and inlined styles and scripts mean it works from any folder or web host,
 // and also when someone opens index.html directly from their computer.
@@ -32,5 +53,6 @@ export default defineConfig({
   build: { format: 'file', inlineStylesheets: 'always' },
   compressHTML: true,
   devToolbar: { enabled: false },
+  integrations: [shortMarks],
   vite: { build: { assetsInlineLimit: 300_000 }, css: { postcss: { plugins: [pictureUnit, growingSize] } } },
 });

@@ -39,12 +39,13 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
 </section>
 
 <style>
-  .hero { display: flex; flex-direction: column; min-height: calc(100svh - var(--bar)); overflow: clip; }
-  .band { padding-block: 14px 22px; }
+  /* The text takes what it needs, and the stage takes the rest of the screen. So the complete example is on the first screen. */
+  .hero { display: flex; flex-direction: column; min-height: var(--room); overflow: clip; }
+  .band { padding-block: 10px 16px; }
   .prog { font-size: 1.0625rem; line-height: 1.35; color: var(--steel); }
   .prog b { display: block; color: var(--gold); font-size: 1.25rem; font-weight: 720; letter-spacing: -0.01em; }
-  h1 { margin-top: 12px; font-size: clamp(1.9rem, 10.35vw, 4.25rem); line-height: 1; letter-spacing: -0.038em; word-spacing: 0.05em; font-weight: 780; }
-  .do { display: grid; gap: 8px; margin-top: 18px; }
+  h1 { margin-top: 10px; font-size: clamp(1.9rem, 10.35vw, 4.25rem); line-height: 1; letter-spacing: -0.038em; word-spacing: 0.05em; font-weight: 780; }
+  .do { display: grid; gap: 8px; margin-top: 14px; }
   .do .go { display: none; } /* on a phone the examples follow at once */
 
   /* The names of the examples. The line above each name fills while its example plays. */
@@ -57,7 +58,7 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
   html:not(.js) .tabs { display: none; }
   html:not(.live) .tabs button[aria-pressed='true'] .line i { transform: none; }
 
-  .stage { position: relative; flex: 1; min-height: 448px; overflow: clip; touch-action: pan-y pinch-zoom; }
+  .stage { --low: 270px; position: relative; flex: 1 1 var(--low); min-height: var(--low); overflow: clip; touch-action: pan-y pinch-zoom; } /* with a length after "1 1", the browser lays out the examples once and not twice, so the page starts faster */
   .box, .world, .scene { position: absolute; inset: 0; }
   .box { container: stage / size; } /* the box has a fixed size, so the examples can measure themselves by its height */
   .world { isolation: isolate; transition: transform 1150ms cubic-bezier(0.72, 0, 0.16, 1); }
@@ -67,11 +68,11 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
   .scene::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(#2a4371 1.5px, transparent 1.8px) center / 30px 30px; }
   .scene:nth-child(n + 2) { visibility: hidden; }
 
-  /* The wall: all four examples at once. The script (tour.ts) makes the same picture, and then dives into the first example. */
+  /* The wall: all four examples at once, with a little ground under them. The script (tour.ts) makes the same picture, and then dives into the first example. */
   .world { transform-origin: 0 0; }
   .scene:nth-of-type(2n) { left: 102.4%; }
   .scene:nth-of-type(n + 3) { top: 106%; }
-  :global(.live) .all .wall { transform: translate(0.874%, 0) scale(0.48544); }
+  :global(.live) .all .wall { transform: translate(2.039%, 0) scale(0.47393); }
   :global(.live) .all .scene { visibility: visible; }
   :global(.live) .wall .scene { overflow: clip; border-radius: 40px; }
   .scene::after { content: ''; position: absolute; inset: 0; z-index: 4; border-radius: 40px; box-shadow: inset 0 0 0 4px var(--edge); opacity: 0; pointer-events: none; }
@@ -80,12 +81,14 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
   :global(.live) .all .stage { cursor: pointer; }
   .name { display: none; }
 
-  .stage :global(.set) { --u: min(100cqw / 1400, 100cqh / 505); position: absolute; left: calc(50% - 700 * var(--u)); top: 0; width: calc(1400 * var(--u)); height: calc(505 * var(--u)); }
+  /* An example is 1400 units wide and 485 units high, and everything in it ends above 475. It always fits into the stage. */
+  .stage :global(.set) { --u: min(100cqw / 1400, 100cqh / 485); position: absolute; left: calc(50% - 700 * var(--u)); top: calc((100cqh - 485 * var(--u)) * 0.45); width: calc(1400 * var(--u)); height: calc(485 * var(--u)); }
   .stage :global(.lay) { position: absolute; inset: 0; }
   .stage :global(.far) { z-index: -1; }
   .stage :global(.near) { z-index: 1; }
   .stage :global(.front) { z-index: 2; }
   .stage :global(.at) { left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--s) * var(--u)); }
+  .stage :global(.node.at) { position: absolute; }
   .stage :global(.node .b) { width: 124u; height: 124u; border-radius: 30u; }
   .stage :global(.node .b > :is(img, svg)) { width: 56u; height: 56u; }
   .stage :global(.node .ai-w) { font-size: 46u; }
@@ -105,26 +108,35 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
   .scene:global([data-side='before']) :global(.front) { transform: translateX(-15%); }
   .hero:global(.drag) .world, .hero:global(.drag) :global(.lay) { transition: none; }
 
-  /* Phones and tablets have their own scenes: 390 units wide, one thing above the other. */
-  @container stage (max-width: 1099.98px) {
-    .stage :global(.set) { --narrow: 1; --u: min(100cqw / 390, 100cqh / 448); left: calc(50% - 195 * var(--u)); width: calc(390 * var(--u)); height: calc(448 * var(--u)); }
+  /* A narrow or a high stage (phones and upright tablets) has its own scenes: 390 units wide and 420 high, one thing above the other. */
+  @container stage (max-width: 819.98px) or (max-aspect-ratio: 7/4) {
+    .stage :global(.set) { --narrow: 1; --u: min(100cqw / 390, 100cqh / 420); left: calc(50% - 195 * var(--u)); top: calc((100cqh - 420 * var(--u)) * 0.45); width: calc(390 * var(--u)); height: calc(420 * var(--u)); }
     .stage :global(.at) { left: calc(var(--xn) * var(--u)); top: calc(var(--yn) * var(--u)); width: calc(var(--sn) * var(--u)); }
     .stage :global(.set .w) { display: none !important; }
     .stage :global(.set .n) { display: var(--as, block) !important; }
+    .stage :global(.front > .win) { box-shadow: 0 10u 22u -12u rgba(3, 9, 22, 0.6); } /* small shadows, so that the thing below stays bright */
   }
 
   @media (max-width: 47.99em) {
     /* On a phone: one name, and four lines like in a story */
-    .tabs { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; height: 48px; }
+    .tabs { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; height: 44px; }
     .tabs button { min-height: 44px; padding: 0; }
-    .tabs button span { position: absolute; left: 0; top: 14px; white-space: nowrap; font-size: 1.125rem; opacity: 0; pointer-events: none; transition: opacity 140ms ease; }
+    .tabs button span { position: absolute; left: 0; top: 12px; white-space: nowrap; font-size: 1.125rem; opacity: 0; pointer-events: none; transition: opacity 140ms ease; }
     .tabs button[aria-pressed='true'] span { opacity: 1; transition: opacity 200ms ease 150ms; } /* the old name leaves first */
     .tabs button:nth-of-type(2) span { left: calc(-100% - 6px); }
     .tabs button:nth-of-type(3) span { left: calc(-200% - 12px); }
     .tabs button:nth-of-type(4) span { left: calc(-300% - 18px); }
-    .four { display: block; position: absolute; left: var(--gutter); top: 14px; font-size: 1.125rem; font-weight: 640; line-height: 1.2; opacity: 0; transition: opacity 140ms ease; }
+    .four { display: block; position: absolute; left: var(--gutter); top: 12px; font-size: 1.125rem; font-weight: 640; line-height: 1.2; opacity: 0; transition: opacity 140ms ease; }
     :global(.live) .all .four { opacity: 1; transition: opacity 200ms ease 150ms; }
     :global(.live) .all .tabs button span { opacity: 0; transition: opacity 140ms ease; }
+  }
+  /* A phone with little height: the text gives a little, so that the example still ends on the screen */
+  @media (max-width: 29.99em) and (max-height: 45em) {
+    .band { padding-block: 8px 12px; }
+    .prog { font-size: clamp(1rem, 4.6vw, 1.0625rem); }
+    h1 { margin-top: 8px; font-size: clamp(1.9rem, min(10.35vw, 2.6svh + 19px), 4.25rem); }
+    .do { margin-top: 12px; }
+    .do .btn { min-height: 54px; }
   }
   @media (min-width: 30em) { .do { display: flex; align-items: center; gap: 28px; } .do .go { display: inline-block; } }
   @media (min-width: 48em) {
@@ -132,7 +144,7 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
     .prog { font-size: 1.3125rem; }
     .prog b { font-size: 1.5625rem; }
     h1 { font-size: 4.25rem; }
-    .stage { min-height: 560px; }
+    .stage { --low: 300px; }
     .tabs button { min-height: 58px; padding-top: 14px; font-size: 1.0625rem; }
 
     /* In the wall every name stands above its own screen: two in the row of names, two between the screens */
@@ -142,33 +154,36 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
     :global(.live) .all .tabs button:nth-of-type(2) span { transform: translateX(calc((100cqi + var(--between)) / 4)); }
     :global(.live) .all .tabs button:nth-of-type(n + 3) span { opacity: 0; transition: opacity 160ms ease; }
     .scene:nth-of-type(2n) { left: 102%; }
-    .scene:nth-of-type(n + 3) { top: 119%; }
-    :global(.live) .all .wall { transform: translate(3.881%, 0) scale(0.45662); }
-    :global(.live) .name { position: absolute; left: 1%; top: 100%; display: flex; align-items: center; height: 19%; font-size: calc(1.0625rem * 2.19); font-weight: 640; line-height: 1.2; white-space: nowrap; opacity: 0; transition: opacity 160ms ease; }
+    .scene:nth-of-type(n + 3) { top: 115%; }
+    :global(.live) .all .wall { transform: translate(4.402%, 0) scale(0.45147); }
+    :global(.live) .name { position: absolute; left: 0; top: 100%; display: flex; align-items: center; height: 15%; font-size: calc(1.0625rem * 2.215); font-weight: 640; line-height: 1.2; white-space: nowrap; opacity: 0; transition: opacity 160ms ease; }
     :global(.live) .all .name { opacity: 1; transition: opacity 300ms ease 500ms; }
-    .fourth { left: 103% !important; }
+    .fourth { left: 102% !important; }
   }
-  @media (min-width: 68.75em) {
-    .band { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 40px; padding-block: clamp(12px, 1.5vw, 30px) clamp(22px, 2vw, 38px); }
-    .prog { font-size: clamp(1.1875rem, 1.5vw, 1.75rem); }
+  /* Computers, and tablets on their side */
+  @media (min-width: 68.75em), (min-width: 60em) and (orientation: landscape) {
+    .band { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: min(40px, 2.8vw); padding-block: clamp(8px, min(1.5vw, 4svh - 14px), 30px) clamp(12px, min(2vw, 5svh - 17px), 38px); }
+    .prog { font-size: clamp(1.0625rem, 1.5vw, 1.75rem); }
     .prog b { display: inline; margin-right: 0.35em; font-size: inherit; }
-    h1 { margin-top: 0.14em; font-size: clamp(3.5rem, 5.15vw, 6.5rem); }
+    h1 { margin-top: 0.14em; font-size: clamp(3rem, min(5.15vw, 12svh - 24px), 6.5rem); }
     .do { display: grid; justify-items: stretch; gap: 10px; margin: 0; padding-bottom: 6px; }
     .do .btn { min-height: 68px; padding-inline: 44px; font-size: 1.375rem; }
     .tabs { --between: clamp(16px, 1.8vw, 34px); gap: var(--between); }
-    :global(.live) .name { font-size: calc(clamp(1.0625rem, 1.32vw, 1.5rem) * 2.19); }
-    .tabs button { min-height: 66px; padding-top: 15px; font-size: clamp(1.0625rem, 1.32vw, 1.5rem); }
-    .stage { min-height: max(500px, 29vw); }
+    :global(.live) .name { font-size: calc(clamp(1.0625rem, 1.32vw, 1.5rem) * 2.215); }
+    .tabs button { min-height: clamp(48px, 10svh - 24px, 66px); padding-top: clamp(11px, 1.7svh, 15px); font-size: clamp(1.0625rem, 1.32vw, 1.5rem); }
+    .stage { --low: 340px; }
   }
-  /* A phone on its side: a flat headline, so that the button is on the first screen, and a stage that fits on the next one */
+  /* A phone on its side: a flat headline, so that the button is on the first screen. The names and the complete example are the next screen. */
   @media (max-width: 67.49em) and (max-height: 32em) and (orientation: landscape) {
     .band { padding-block: 10px 18px; }
     .prog { font-size: 1.0625rem; }
     .prog b { display: inline; margin-right: 0.35em; font-size: inherit; }
     h1 { margin-top: 8px; font-size: clamp(1.75rem, 5.8vw, 3.375rem); }
     .do { margin-top: 16px; }
-    .stage { min-height: 400px; }
+    .tabs button { min-height: 44px; padding-top: 11px; font-size: 1rem; letter-spacing: -0.01em; }
+    .stage { --low: 270px; }
   }
+  @media (min-width: 48em) and (max-width: 67.49em) and (max-height: 32em) and (orientation: landscape) { .stage { --low: calc(var(--room) - 46px); } }
   @media (hover: hover) and (pointer: fine) {
     .tabs button:hover { color: var(--white); }
     .stage { cursor: grab; }

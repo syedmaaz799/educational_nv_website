@@ -61,7 +61,7 @@ const shown = chats.map((_, c) => plan.filter((p) => p.on === c).map((p) => `${t
         <div class="talks">
           {plan.map((p) => (
             <div class="talk2" data-in={`${t(p.from)}-${t(p.to)}`}>
-              <p class="me bub" data-in={`${t(p.sent)}-${t(p.to)}`}>{p.ask}</p>
+              <p class="me" data-in={`${t(p.sent)}-${t(p.to)}`}>{p.ask}</p>
               <div class="ans">
                 {p.answer.length === 1
                   ? <p data-type={t(p.sent + 0.95)} data-pace="62" data-by="word">{p.answer[0]}</p>
@@ -72,7 +72,7 @@ const shown = chats.map((_, c) => plan.filter((p) => p.on === c).map((p) => `${t
           ))}
         </div>
         <div class="write" aria-hidden="true">
-          <span class="box"><span class="hint">Write a message</span>{plan.map((p) => <span class="typed" data-in={`${t(p.from + 0.2)}-${t(p.sent)}`}><span data-type={t(p.from + 0.35)} data-pace={p.pace}>{p.ask}</span></span>)}</span>
+          <span class="box"><span class="hint">Write a message</span>{plan.map((p) => <span class="typed" data-in={`${t(p.from + 0.2)}-${t(p.sent)}`}><span data-type={t(p.from + 0.35)} data-pace={p.pace} data-line>{p.ask}</span></span>)}</span>
           <span class="go2"><Icon of="up" /></span>
         </div>
       </div>
@@ -92,33 +92,33 @@ const shown = chats.map((_, c) => plan.filter((p) => p.on === c).map((p) => `${t
   :global(.live) .no span:not(:global(.drawn)) { background-size: 0 0.085em; color: var(--ink); transition: none; }
   :global(.live) .yes span:not(:global(.drawn)) { background-size: 0 0.62em; transition: none; }
 
-  /* Day 1 */
-  .first { display: grid; gap: 26px; margin-top: clamp(64px, 8vw, 130px); margin-inline: calc(var(--gutter) * -1); padding: 34px var(--gutter) 40px; background: var(--gold); }
+  /* Day 1. On a phone the complete yellow block fits on the screen: the tasks and their chat belong together. */
+  .first { display: grid; gap: 20px; margin-top: clamp(64px, 8vw, 130px); margin-inline: calc(var(--gutter) * -1); padding: 28px var(--gutter) 40px; background: var(--gold); }
   .first h3 { font-size: clamp(2.125rem, 1.4rem + 2.6vw, 4.25rem); letter-spacing: -0.034em; font-weight: 760; }
-  .say-it > p { max-width: 22em; margin-top: 12px; }
-  .tasks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-  .tasks button { position: relative; min-height: 46px; padding: 6px 17px; border-radius: 11px; background: color-mix(in srgb, var(--gold) 72%, white); font-weight: 680; font-size: 1.0625rem; overflow: hidden; touch-action: manipulation; transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--out); }
+  .say-it > p { max-width: 22em; margin-top: 8px; }
+  .tasks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .tasks button { position: relative; min-height: 44px; padding: 6px min(17px, 4vw); border-radius: 11px; background: color-mix(in srgb, var(--gold) 72%, white); font-weight: 680; font-size: 1.0625rem; overflow: hidden; touch-action: manipulation; transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--out); }
   .tasks button:active { transform: scale(0.97); }
   .tasks button[aria-pressed='true'] { background: var(--navy); color: var(--white); }
   .tasks button span { position: relative; z-index: 1; }
   .line { position: absolute; inset: 0; }
   .line i { display: block; height: 100%; background: #2d4a80; transform: scaleX(0); transform-origin: 0 50%; }
 
-  .chatw { display: flex; flex-direction: column; border-radius: 20px; background: var(--white); box-shadow: 0 2px 6px rgba(80, 52, 0, 0.12), 0 40px 80px -24px rgba(80, 52, 0, 0.5); overflow: hidden; }
-  .tabs { display: flex; gap: 2px; padding: 9px 9px 0; background: #dfe6f0; font-size: 1rem; }
-  .tabs span { position: relative; isolation: isolate; display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 13px; }
+  .chatw { display: flex; flex-direction: column; border-radius: 20px; background: var(--white); box-shadow: 0 2px 6px rgba(80, 52, 0, 0.12), 0 var(--fall, 40px) 80px -24px rgba(80, 52, 0, 0.5); overflow: hidden; } /* --fall: a thin yellow edge needs a shorter shadow */
+  .tabs { display: flex; gap: 2px; padding: 8px 9px 0; background: #dfe6f0; font-size: 1rem; }
+  .tabs span { position: relative; isolation: isolate; display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 13px; }
   .tabs .on { position: absolute; inset: 0; z-index: -1; border-radius: 12px 12px 0 0; background: var(--white); }
   :global(.live) .film:not(:global(.done)) .on:not(:global(.in)) { opacity: 0; }
   html:not(.live) .film .on:not(.end) { opacity: 0; }
   .tabs :global(img) { width: auto; height: 19px; }
   @media (max-width: 22.5em) { .tabs span { padding: 0 9px; gap: 7px; } }
   .tabs b { font-weight: 640; }
-  .talks { display: grid; gap: 26px; padding: 24px 20px 8px; }
-  .talk2 { display: flex; flex-direction: column; gap: 18px; }
-  .me { align-self: flex-end; max-width: 88%; padding: 12px 18px; border-radius: 20px 20px 6px 20px; background: var(--navy); color: var(--white); }
-  .ans { position: relative; font-size: 1.1875rem; }
+  .talks { display: grid; gap: 26px; padding: 18px 18px 6px; }
+  .talk2 { display: flex; flex-direction: column; gap: 14px; }
+  .me { align-self: flex-end; max-width: 92%; padding: 10px 16px; border-radius: 20px 20px 6px 20px; font-size: 1.0625rem; line-height: 1.42; background: var(--navy); color: var(--white); }
+  .ans { position: relative; font-size: 1.125rem; line-height: 1.45; }
   .ans li { position: relative; padding-left: 26px; }
-  .ans li + li { margin-top: 7px; }
+  .ans li + li { margin-top: 5px; }
   .ans li::before { content: ''; position: absolute; left: 3px; top: 0.55em; width: 9px; height: 9px; border-radius: 50%; background: var(--gold-deep); }
   .wait { position: absolute; left: 0; top: 6px; display: flex; gap: 7px; }
   :global(.live) .film .wait { transition-duration: 90ms; }
@@ -126,11 +126,12 @@ const shown = chats.map((_, c) => plan.filter((p) => p.on === c).map((p) => `${t
   .wait i:nth-child(2) { animation-delay: 150ms; }
   .wait i:nth-child(3) { animation-delay: 300ms; }
   @keyframes think { 0%, 55%, 100% { transform: none; opacity: 0.55; } 26% { transform: translateY(-42%); opacity: 1; } }
-  .write { display: none; align-items: center; gap: 12px; margin: 14px 14px 14px; padding: 7px 7px 7px 20px; border: 2px solid #c3cedd; border-radius: 30px; --caret: var(--gold-deep); }
-  .box { position: relative; flex: 1; min-width: 0; height: 1.5em; }
+  .write { display: none; align-items: center; gap: 12px; margin: 12px 12px 12px; padding: 5px 5px 5px 18px; border: 2px solid #c3cedd; border-radius: 30px; --caret: var(--gold-deep); }
+  .box { container-type: inline-size; position: relative; flex: 1; min-width: 0; height: 1.5em; }
   .hint { color: #66728a; }
-  .typed { position: absolute; inset: 0; display: flex; justify-content: flex-end; overflow: hidden; background: var(--white); white-space: nowrap; }
-  .typed > span { flex: 1 0 auto; }
+  .typed { position: absolute; inset: 0; overflow: hidden; background: var(--white); white-space: nowrap; }
+  /* A question that is longer than the line moves to the left while it is typed, so the new letters are always seen. --typed: the part that is typed */
+  .typed > span { display: block; width: max-content; transform: translateX(min(0px, calc(100cqw - 1.6em - 100% * var(--typed, 1)))); }
   :global(.live) .film .typed { transition: none; } /* like in a real chat: the line is empty at once when the message is sent */
   .go2 { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--navy); color: var(--white); }
   .go2 :global(svg) { width: 21px; height: 21px; }
@@ -139,28 +140,68 @@ const shown = chats.map((_, c) => plan.filter((p) => p.on === c).map((p) => `${t
   :global(.live) .write { display: flex; }
   :global(.live) .talks { gap: 0; }
   :global(.live) .talk2 { grid-area: 1 / 1; }
+  html:not(.live) .first { align-items: start; }
+  html:not(.live) .talks { padding-bottom: 22px; }
   html:not(.live) .tasks { display: none; }
-  html:not(.live) .talk2:nth-child(n) { display: flex !important; }
+  html:not(.live) .chatw .talk2:nth-child(n) { display: flex !important; } /* stronger than the rule for things that come and go (pictures.css) */
   html:not(.live) .talk2 :is(.me, li) { display: block !important; }
 
+  /* A phone with little height, or on its side */
+  @media (max-width: 39.99em) and (max-height: 47em), (max-width: 67.49em) and (max-height: 32em) and (orientation: landscape) {
+    .first { --fall: 20px; gap: 14px; padding-block: 18px 20px; }
+    .first h3 { font-size: 1.9375rem; }
+    .say-it > p { margin-top: 6px; font-size: 1.0625rem; line-height: 1.4; }
+    .tasks { gap: 7px; margin-top: 11px; }
+    .tasks button { min-height: 42px; padding: 4px min(16px, 3vw); font-size: 1rem; }
+    .tabs { padding-top: 6px; }
+    .tabs span { height: 38px; }
+    .talks { padding: 13px 15px 2px; }
+    .talk2 { gap: 11px; }
+    .me { padding: 8px 14px; font-size: 1rem; line-height: 1.4; }
+    .ans { font-size: 1.0625rem; line-height: 1.4; }
+    .ans li + li { margin-top: 3px; }
+    .write { margin: 9px; padding: 3px 3px 3px 16px; }
+    .go2 { width: 40px; height: 40px; }
+  }
+
   @media (hover: hover) and (pointer: fine) { .tasks button:not([aria-pressed='true']):hover { background: var(--white); } }
-  @media (min-width: 40em) {
-    .first { margin-inline: 0; padding: clamp(28px, 4vw, 72px); border-radius: clamp(24px, 2.6vw, 44px); }
+  @media (min-width: 40em) and (min-height: 32.01em), (min-width: 67.5em) {
+    .first { gap: 26px; margin-inline: 0; padding: clamp(28px, min(4vw, 11svh - 28px), 72px) clamp(28px, 4vw, 72px); border-radius: clamp(24px, 2.6vw, 44px); }
+    .tasks { margin-top: 20px; }
+    .tasks button { min-height: 46px; padding-inline: 17px; }
     .talks { padding: 34px 38px 16px; }
-    .me, .ans { font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.625rem); }
+    .talk2 { gap: 18px; }
+    .me { max-width: 88%; padding: 12px 18px; }
+    .me, .ans { font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.625rem); line-height: 1.5; }
+    .ans li + li { margin-top: 7px; }
     .tabs { padding: 11px 14px 0; font-size: 1.125rem; }
     .tabs span { height: 54px; padding: 0 24px 0 18px; gap: 11px; }
     .tabs :global(img) { height: 23px; }
-    .write { margin: 18px 26px 26px; padding-left: 26px; font-size: 1.25rem; }
+    .write { margin: 18px 26px 26px; padding: 7px 7px 7px 26px; font-size: 1.25rem; }
+  }
+  /* A phone on its side: the tasks stand beside the chat */
+  @media (max-width: 67.49em) and (max-height: 32em) and (orientation: landscape) {
+    .first { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 30px); align-items: center; }
   }
   @media (min-width: 67.5em) {
     .need { grid-template-columns: 1fr 1fr; gap: clamp(40px, 5vw, 96px); margin-top: clamp(52px, 5.2vw, 96px); }
     .need p { margin-bottom: 12px; font-size: clamp(1.25rem, 1.6vw, 1.75rem); }
     .need li { font-size: min(4.9vw, 6.125rem); }
-    .first { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: clamp(36px, 5vw, 96px); align-items: center; }
+  }
+  /* Computers, and tablets on their side */
+  @media (min-width: 67.5em), (min-width: 60em) and (min-height: 32.01em) and (orientation: landscape) {
+    .first { grid-template-columns: minmax(330px, 0.62fr) minmax(0, 1fr); gap: clamp(36px, 5vw, 96px); align-items: center; }
     .say-it > p { font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.625rem); }
     .tasks { display: grid; justify-items: start; gap: 6px; margin-top: 34px; }
     .tasks button { min-height: 58px; padding: 8px 24px; border-radius: 14px; font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.75rem); background: transparent; }
     .chatw { margin-right: calc(clamp(28px, 4vw, 72px) * -0.4); }
+  }
+  /* A laptop whose browser shows all its bars */
+  @media (min-width: 67.5em) and (max-height: 43em) {
+    .first { --fall: 14px; padding-block: 24px; }
+    .tasks { margin-top: 20px; }
+    .tasks button { min-height: 50px; }
+    .talks { padding-block: 22px 8px; }
+    .write { margin-block: 14px 16px; }
   }
 </style>

@@ -51,6 +51,8 @@ The look comes from the crest: its navy, and its circuit lines. The lines became
 - **The website is one page.** The menu and the links go to a part of it. Never move the projects, the syllabus or anything else to a page of its own.
 - Parts use the full width, up to 1760px plus the margins. On screens wider than 2000px everything grows with the screen, so nothing looks small or lost.
 - Every part has its own layout and its own idea of movement. Two parts never share one.
+- **What belongs together is seen together.** On every screen there is a place to stop where the title, the words and the complete example are visible at the same time, from the first to the last moment of the film. So the layout looks at the height of the screen, not only at its width. When there is too little room, first take away empty space, then make the example a little smaller. Never cut something off, hide it, or make its words smaller than 10px.
+- Only long lists go on below the screen: the 24 days, the collection of tools and the answers to the questions.
 - A plus sign stands only in the syllabus and in the questions. Everything else is on the page without a click.
 - Say each thing once. A project and the days on which students build it link to each other, so neither repeats the other.
 - Layouts change at 640px (`40em`), 736px (`46em`, the full menu), 768px (`48em`, the hero), 1080px (`67.5em`, the computer layout) and 1200px (`75em`, the wide board of tools).
@@ -63,17 +65,17 @@ The look comes from the crest: its navy, and its circuit lines. The lines became
 | The top: what is this? | Navy | Four examples run in one large room. The view travels along the wire from one to the next, steps back, shows all four and starts again. It never ends | |
 | You can start from zero: is it for me? | White, gold | Day 1: five small tasks in a real chat | Crosses out what nobody needs and marks what you need |
 | What you will build | Mixed | All eight projects run. Each has its own film | A wire runs down beside the projects and switches each one on |
-| From beginner to builder | Deep | One board, where the visitor's own work grows | The week changes, and the board grows with it |
+| From beginner to builder | Deep | One board, where the visitor's own work grows | The week changes, and the board grows with it. Only the text of this week is on the screen |
 | Every learning day has two parts | Paper, then navy | The lesson, then the class where a student fixes a mistake | The door of the lesson opens, and the page goes through it into the class |
 | You learn which tool does which job | White, navy | Tools work together in three small jobs | A pile of 24 tools sorts itself |
 | All 24 days | Paper | A page-a-day calendar turns and marks the day in the list | |
 | Questions | White, navy | An automation and an AI agent work side by side | |
-| How to join | Navy | "You" walks past eight projects that grow like houses in a street | |
+| How to join | Navy | "You" walks past eight projects that grow like houses in a street. On a phone, the view travels along the street with "You" | |
 | The end | Deep | | The name, as wide as the page |
 
 ## The hero
 
-- It fills the first screen. The live examples are the star. They are large, they run off the edges of the screen, and they have three depths: far shapes, the windows and near details, which move at different speeds.
+- It fills the first screen. The live examples are the star. They are large and complete, and only the pale shapes behind them run off the edges of the screen. They have three depths: far shapes, the windows and near details, which move at different speeds.
 - Title, program name, who it is for and the gold button stand above the examples, all in view. No layout with text on the left and a small picture on the right.
 - The page opens with all four finished examples, like a wall of screens. Then the view goes into the first one.
 - The names above the examples are buttons. A finger or the mouse can also pull the examples to the side.

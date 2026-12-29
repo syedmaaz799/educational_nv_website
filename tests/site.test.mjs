@@ -35,9 +35,16 @@ async function open(name, width, height, more = {}) {
 const close = (page) => page.context().close();
 /** Clicks like a hand: at the place on the screen where the thing is (its first line), without moving the page first. */
 async function press(page, what) {
-  const [x, y] = await page.locator(what).first().evaluate((e) => { const r = e.getClientRects()[0]; return [r.left + Math.min(r.width / 2, 60), r.top + r.height / 2]; });
+  const [x, y] = await page.locator(what).first().evaluate(async (e) => { // on a busy computer, a part that opens may still be pushing the button down
+    const at = () => { const r = e.getClientRects()[0]; return [r.left + Math.min(r.width / 2, 60), r.top + r.height / 2]; };
+    for (let was = at(), i = 0; i < 40; i++) { await new Promise((r) => setTimeout(r, 25)); const now = at(); if (now.join() === was.join()) break; was = now; }
+    return at();
+  });
   await page.mouse.click(x, y);
 }
+/** Where the page stopped: how far the title is under the bar, and how much of the screen is free under the end of what belongs to it. */
+const stopped = (page, title, end) => page.evaluate((all) => { const [a, b] = all.map((q) => document.querySelector(q).getBoundingClientRect()); return [Math.round(a.top - document.querySelector('.top').getBoundingClientRect().bottom), Math.round(innerHeight - b.bottom)]; }, [title, end]);
+const together = ([title, free]) => title >= 4 && title <= 60 && free >= 0;
 /** Scrolls until something is at a part of the screen: 0 is the top, 1 is the bottom. */
 const bring = (page, what, part = 0.45) => page.locator(what).first().evaluate((e, p) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight * p, behavior: 'instant' }), part);
 
@@ -129,8 +136,8 @@ async function layout(name, width, height) {
         sideways: document.documentElement.scrollWidth - wide, outside: outside.slice(0, 3), cut: cut.slice(0, 4), split: [...split], small,
         twice: ids.filter((id, i) => ids.indexOf(id) !== i),
         broken: [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.src.split('/').pop()),
-        // In the pictures: everything with letters. The houses in "How to join" are only pictures of pictures.
-        faint: [...document.querySelectorAll('.pic *, .set *, .chatw *')].filter((e) => shown(e) && [...e.childNodes].some((n) => n.nodeType === 3 && /[a-z]{2}/i.test(n.data)) && parseFloat(getComputedStyle(e).fontSize) < 9.9).map((e) => `${e.textContent.trim().slice(0, 24)} ${parseFloat(getComputedStyle(e).fontSize).toFixed(1)}px`),
+        // In the pictures: everything with letters. In the houses of "How to join": every word.
+        faint: [...document.querySelectorAll('.pic *, .set *, .chatw *, .street :is(p, small, em, header, strong)')].filter((e) => shown(e) && [...e.childNodes].some((n) => n.nodeType === 3 && /[a-z]{2}/i.test(n.data)) && parseFloat(getComputedStyle(e).fontSize) < 9.9).map((e) => `${e.textContent.trim().slice(0, 24)} ${parseFloat(getComputedStyle(e).fontSize).toFixed(1)}px`),
         tiny: [...document.querySelectorAll('body *')].filter((e) => shown(e) && !e.closest('.pic, .stage, .street, .vh, .skip, .tell, [data-tools] .name') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 15.9).map((e) => e.textContent.trim().slice(0, 30)),
       };
     });
@@ -361,8 +368,10 @@ async function pinned(width, height) {
       const range = document.createRange();
       const lines = [...way.querySelectorAll(texts)].filter((e) => !e.closest('.pic') && e.getClientRects().length).flatMap((e) => {
         range.selectNodeContents(e);
-        const top = e.getBoundingClientRect().top;
-        return [...new Set([...range.getClientRects()].filter((q) => q.width > 4).map((q) => Math.round(q.top - top + q.height / 2)))].map((y, i) => ({ e, y, say: `${e.textContent.trim().slice(0, 30)} (line ${i + 1})`, seen: 0 }));
+        const box = e.getBoundingClientRect();
+        const rows = new Map(); // the middle of each line, and where its words start
+        for (const q of range.getClientRects()) if (q.width > 4) { const y = Math.round(q.top - box.top + q.height / 2); rows.set(y, Math.min(rows.get(y) ?? Infinity, q.left - box.left + Math.min(20, q.width / 2))); }
+        return [...rows].map(([y, x], i) => ({ e, x, y, say: `${e.textContent.trim().slice(0, 30)} (line ${i + 1})`, seen: 0 }));
       });
       const step = 24;
       for (let y = from - innerHeight; y < from + way.offsetHeight; y += step) {
@@ -370,7 +379,7 @@ async function pinned(width, height) {
         await new Promise((r) => setTimeout(r, 30));
         for (const line of lines) {
           const q = line.e.getBoundingClientRect();
-          const at = q.top + line.y > 4 && q.top + line.y < innerHeight - 4 && document.elementFromPoint(q.left + Math.min(20, q.width / 2), q.top + line.y);
+          const at = q.top + line.y > 4 && q.top + line.y < innerHeight - 4 && document.elementFromPoint(q.left + line.x, q.top + line.y);
           if (at && (line.e.contains(at) || at.contains(line.e)) && getComputedStyle(line.e.closest('li') ?? line.e).visibility === 'visible') line.seen += step;
         }
       }
@@ -570,15 +579,18 @@ async function moving(width, height) {
   const y = () => page.evaluate(() => Math.round(scrollY));
   const marked = () => page.locator('.top nav [aria-current]').allInnerTexts();
   if (width >= 1000) {
-    for (const [say, id] of [['Projects', 'projects'], ['Syllabus', 'syllabus'], ['How to join', 'join']]) {
+    let line = 0;
+    for (const [say, id, end] of [['Projects', 'projects', '.lead'], ['Syllabus', 'syllabus', '.calendar'], ['How to join', 'join', '.sky']]) {
+      if (id === 'join') line = await top('#syllabus');
       await press(page, `.top nav >> text=${say}`);
       await page.waitForTimeout(1000);
-      ok(at, `"${say}" goes to its part`, Math.abs(await top(`#${id}`) - bar) < 5 && page.url().endsWith(`#${id}`), await top(`#${id}`));
+      const at_ = await stopped(page, `#${id} h2`, `#${id} ${end}`);
+      ok(at, `"${say}" goes to its part: the title is close under the bar, and what belongs to it is on the screen`, together(at_) && page.url().endsWith(`#${id}`), at_.join(' and '));
       ok(at, `the menu marks ${say}`, (await marked()).join() === (id === 'join' ? '' : say), (await marked()).join());
     }
     await page.goBack();
     await page.waitForTimeout(250);
-    ok(at, 'Back returns to the same line', Math.abs(await top('#syllabus') - bar) < 5, await top('#syllabus'));
+    ok(at, 'Back returns to the same line', Math.abs(await top('#syllabus') - line) < 5, `${line} and ${await top('#syllabus')}`);
   }
   // From a part above to a day, from the day to its project, and back again
   if (width >= 1080) await page.evaluate(() => { const way = document.querySelector('[data-day]'); scrollTo({ top: way.getBoundingClientRect().top + scrollY + (way.offsetHeight - innerHeight) * 0.85, behavior: 'instant' }); }); // through the door
@@ -602,7 +614,8 @@ async function moving(width, height) {
   const line = await top('#day-22 .part a');
   await press(page, '#day-22 .part a');
   await page.waitForTimeout(1000);
-  ok(at, 'the link in Day 22 goes to project 6', Math.abs(await top('#project-6') - bar - 19) < 6, await top('#project-6'));
+  const six = await stopped(page, '#project-6 .power', '#project-6 .film > div');
+  ok(at, 'the link in Day 22 goes to project 6, and its whole example is on the screen', together(six), six.join(' and '));
   await page.goBack();
   await page.waitForTimeout(250);
   ok(at, 'Back returns to the same line of Day 22', Math.abs(await top('#day-22 .part a') - line) < 5, `${line} and ${await top('#day-22 .part a')}`);
@@ -728,7 +741,8 @@ async function calm() {
   ok('less motion', 'the calendar shows the week that somebody opens', await still.evaluate(() => document.querySelector('.calendar li.on .big').textContent) === '7');
   await still.locator('.top nav >> text=Projects').click();
   await still.waitForTimeout(60);
-  ok('less motion', 'a link arrives at once', await still.evaluate(() => Math.abs(document.getElementById('projects').getBoundingClientRect().top - 75) < 5));
+  const there = await stopped(still, '#projects h2', '#projects .lead');
+  ok('less motion', 'a link arrives at once', together(there), there.join(' and '));
   await close(still);
   for (const [name, width, height] of [['index.html', 390, 844], ['index.html', 1440, 900]]) {
     const page = await open(name, width, height);
@@ -747,6 +761,331 @@ async function calm() {
   }
 }
 
+/* 9. Every example is seen together with its text. A visitor must not scroll up and down to understand it. */
+
+/** Runs in the page. look([…]) tells where some things are really seen: their words, pictures and painted boxes, without what a box around them cuts off.
+ *  `cut` names the words and the pictures that lose a part. */
+function eyes() {
+  const range = document.createRange();
+  const pen = document.createElement('canvas').getContext('2d');
+  const fonts = {};
+  /** The place of the letters themselves: a line of text also has some empty room over and under them. */
+  const letters = (r, e) => {
+    const { fontWeight, fontFamily } = getComputedStyle(e);
+    const font = `${fontWeight} 100px ${fontFamily}`;
+    if (!fonts[font]) {
+      pen.font = font;
+      const m = pen.measureText('Hlgy');
+      const high = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent;
+      fonts[font] = [(m.fontBoundingBoxAscent - m.actualBoundingBoxAscent) / high, (m.fontBoundingBoxDescent - m.actualBoundingBoxDescent) / high];
+    }
+    const [over, under] = fonts[font];
+    return { left: r.left, right: r.right, width: r.width, top: r.top + r.height * over, bottom: r.bottom - r.height * under, height: r.height * (1 - over - under) };
+  };
+  const shown = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+  const left = (r, e) => { // what is left of a place
+    const v = { l: r.left, r: r.right, t: r.top, b: r.bottom };
+    for (let p = e; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+      const c = p.getBoundingClientRect();
+      const more = s.overflowY === 'clip' ? parseFloat(s.overflowClipMargin) || 0 : 0;
+      if (s.overflowX !== 'visible') { v.l = Math.max(v.l, c.left - more); v.r = Math.min(v.r, c.right + more); }
+      if (s.overflowY !== 'visible') { v.t = Math.max(v.t, c.top - more); v.b = Math.min(v.b, c.bottom + more); }
+    }
+    return v;
+  };
+  window.look = (list) => {
+    const all = { top: Infinity, bottom: -Infinity, left: Infinity, right: -Infinity, cut: [] };
+    const add = (say, r, e) => {
+      if (r.width < 3 || r.height < 3) return;
+      const v = left(r, e);
+      const gone = v.r - v.l < 1 || v.b - v.t < 1;
+      if (say && Math.max(v.l - r.left, r.right - v.r, v.t - r.top, r.bottom - v.b) > 3 && !(gone && e.closest('.roll, .reel')) && !e.closest('[data-line]')) all.cut.push(say); // in a chat or a list that rolls up, an old line may be gone, but never half gone. In a field with one line, a long question moves to the left while it is typed
+      if (gone) return;
+      all.top = Math.min(all.top, v.t); all.bottom = Math.max(all.bottom, v.b);
+      all.left = Math.min(all.left, v.l); all.right = Math.max(all.right, v.r);
+    };
+    for (const what of list) for (const root of document.querySelectorAll(what)) {
+      const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+        const e = t.parentElement;
+        if (!t.data.trim() || !shown(e) || e.closest('.vh') || /, 0\)$/.test(getComputedStyle(e).color)) continue; // the rest of a text that is still being typed has no colour
+        range.selectNodeContents(t);
+        for (const r of range.getClientRects()) add(t.data.trim().slice(0, 30), letters(r, e), e);
+      }
+      for (const e of [root, ...root.querySelectorAll('*')]) {
+        const picture = e.matches('img, svg');
+        if ((e instanceof SVGElement && !picture) || e.closest('.net, .branch, .far') || !shown(e)) continue;
+        const s = getComputedStyle(e);
+        if (picture || s.borderTopWidth !== '0px' || !/, 0\)$/.test(s.backgroundColor)) add(picture && !e.closest('.street') && !/slice/.test(e.getAttribute('preserveAspectRatio')) && 'a picture', e.getBoundingClientRect(), e.parentElement); // a drawing that fills its frame may lose its edges, and the houses stand in the ground
+      }
+    }
+    all.cut = [...new Set(all.cut)];
+    return all;
+  };
+  /** The lines of text inside a picture that a window, a paper or a logo lies on at this moment. */
+  window.covered = (what) => {
+    const found = new Set();
+    const alpha = (c) => (/^rgb\(/.test(c) ? 1 : parseFloat(c.match(/[\d.]+\)$/)?.[0] ?? 0));
+    const painted = (e) => { const s = getComputedStyle(e); return (alpha(s.backgroundColor) > 0.5 || e.tagName === 'IMG') && s.opacity > 0.5 && s.visibility === 'visible'; };
+    for (const root of document.querySelectorAll(what)) {
+      const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+        const e = t.parentElement;
+        if (!t.data.trim() || !shown(e) || /, 0\)$/.test(getComputedStyle(e).color)) continue;
+        if (e.closest('.fly')?.getAnimations().length) continue; // this paper is still on its way, out of the window where it was made
+        range.selectNodeContents(t);
+        for (const q of range.getClientRects()) {
+          if (q.width < 6 || q.top < 0 || q.bottom > innerHeight) continue;
+          for (const part of [0.04, 0.3, 0.55, 0.8, 0.96]) {
+            const stack = document.elementsFromPoint(q.left + q.width * part, q.top + q.height / 2);
+            const me = stack.findIndex((o) => o === e || e.contains(o));
+            if (me < 0) break; // cut off by its own window
+            const over = stack.slice(0, me).find((o) => !o.contains(e) && painted(o) && shown(o));
+            if (over) { found.add(`"${t.data.trim().slice(0, 30)}" under .${String(over.className).split(' ').slice(0, 2).join('.')}`); break; }
+          }
+        }
+      }
+    }
+    return [...found];
+  };
+}
+/** Is there a place to stop where all of this is on the screen at the same time? Goes there and measures the free room over and under it. */
+const place = (page, list) => page.evaluate(async (list) => {
+  const bar = document.querySelector('.top').getBoundingClientRect().bottom;
+  const free = () => { const { top, bottom, cut } = look(list); return { over: Math.round(top - bar), under: Math.round(innerHeight - bottom), cut }; };
+  for (let i = 0; i < 3; i++) { // some parts stay on the screen while the page moves, so one step is not always enough
+    const { over, under } = free();
+    scrollBy({ top: (over - under) / 2, behavior: 'instant' });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }
+  return free();
+}, list);
+/** Stops where all of this stands in the middle of the screen, also what has not appeared yet. Then seen() looks at every moment, and the page never moves again: a visitor does not scroll either. */
+const stop = (page, list) => page.evaluate(async (list) => {
+  for (let i = 0; i < 3; i++) {
+    const boxes = list.flatMap((what) => [...document.querySelectorAll(what)]).map((e) => e.getBoundingClientRect());
+    scrollBy({ top: (Math.min(...boxes.map((r) => r.top)) - document.querySelector('.top').getBoundingClientRect().bottom - innerHeight + Math.max(...boxes.map((r) => r.bottom))) / 2, behavior: 'instant' });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }
+}, list);
+const seen = (page, list) => page.evaluate((list) => { const { top, bottom, cut } = look(list); return { over: Math.round(top - document.querySelector('.top').getBoundingClientRect().bottom), under: Math.round(innerHeight - bottom), cut }; }, list);
+const whole = (r) => r.over >= 0 && r.under >= 0 && !r.cut.length;
+const tell = (r) => `${r.over}px free over it, ${r.under}px under it${r.cut.length ? `, cut: ${r.cut.slice(0, 4).join(' | ')}` : ''}`;
+
+/** The finished pictures, with everything that belongs to them. */
+async function fits(width, height) {
+  const page = await open('index.html', width, height, { reducedMotion: 'reduce' }); // without movement, every picture is finished
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(eyes);
+  const wide = width >= 1080;
+  const project = (n) => ['.when', 'h3', '.say', '.toolrow', '.open', '.show'].map((part) => `#project-${n} ${part}`);
+  const groups = [
+    ...(wide ? [[1, 2], [3], [4], [5, 6], [7], [8]] : [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [n])).map((row) => [`project ${row.join(' and ')}`, row.flatMap(project)]),
+    ['the calendar', ['#syllabus h2', '#syllabus .lead', '.calendar', '#syllabus .head .go', ...(wide && height > 700 ? ['#week-1'] : [])]],
+    ...(wide ? [['the two questions', ['#questions h2', '#questions .first', '#questions .mean']]] : [1, 2].map((n) => [`question ${n}`, [`#questions .half:nth-child(${n})`]])),
+    ['how to join', ['#join h2', '#join .lead', '#join .btn', '#join .cap3', '#join .h8', '#join .walk > b', ...(width >= 960 ? ['#join .street'] : [])]], // below 960px the picture travels, so only the last house is there
+  ];
+  for (const [name, list] of groups) {
+    const r = await place(page, list);
+    ok(`fits ${width}x${height}`, `${name} is seen together with its text`, whole(r), tell(r));
+  }
+  // Without movement, the five chats of Day 1 stand under each other. While they play, they share one place, and the yellow part is one screen.
+  const chats = await page.evaluate(() => [...document.querySelectorAll('#who .talk2')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().height > 60).length);
+  ok(`fits ${width}x${height}`, 'without movement, all five chats of Day 1 are there', chats === 5, `${chats} of 5`);
+  await page.evaluate(() => document.documentElement.classList.add('live'));
+  const day = await place(page, ['#who .first']);
+  ok(`fits ${width}x${height}`, 'Day 1 is seen together with its text', whole(day), tell(day));
+  await close(page);
+}
+
+/** A page whose clock only goes on with page.clock.runFor(…). What would glide arrives at once, so every moment can be measured. */
+async function moments(width, height) {
+  const page = await (await browser.newContext({ viewport: { width, height }, hasTouch: width < 1000, isMobile: width < 1000 })).newPage();
+  page.setDefaultTimeout(20000);
+  await page.clock.install();
+  await page.goto(url('index.html'));
+  await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; return document.fonts.ready; });
+  await page.evaluate(eyes);
+  await page.clock.runFor(300);
+  return page;
+}
+
+/** The first screen while it plays: first all four examples, then each one up to its last result. Everything is inside the stage and on the screen. */
+async function stage(width, height) {
+  const page = await moments(width, height);
+  const last = [['Booked a call', 'Booked'], ['Staff handbook, page 4'], ['Yes, four of them. I marked them in your sheet.', 'Yes, four. I marked them.'], ['Online']];
+  const seen = last.map(() => false);
+  const bad = [];
+  let all = false;
+  for (let ms = 300, on = -1; ms < 64000; ms += 900) {
+    const now = await page.evaluate(() => {
+      const on = [...document.querySelectorAll('.tabs button')].findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+      const what = on < 0 ? '.hero .scene' : `.hero .scene:nth-child(${on + 1})`; // the one before is still leaving
+      const { top, bottom, cut } = look([what]);
+      const box = document.querySelector('.hero .stage').getBoundingClientRect();
+      const words = [...document.querySelectorAll(`${what} *`)].filter((e) => e.textContent.trim() && e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((e) => e.textContent.trim());
+      return { on, words, cut, out: Math.round(Math.max(box.top - top, bottom - box.bottom, bottom - innerHeight)) };
+    });
+    if (now.on < 0) { if (on === 3) break; all = true; }
+    else if (last[now.on].some((word) => now.words.includes(word))) seen[now.on] = true;
+    on = now.on;
+    if (now.cut.length || now.out > 1) bad.push(`${on < 0 ? 'all four' : `example ${on + 1}`} after ${ms / 1000}s: ${now.out > 1 ? `${now.out}px too low ` : ''}${now.cut.slice(0, 3).join(' | ')}`);
+    await page.clock.runFor(900);
+  }
+  const at = `stage ${width}x${height}`;
+  ok(at, 'the picture with all four examples and each single example are complete, from the first to the last moment', all && !bad.length, bad.slice(0, 5).join(', '));
+  ok(at, 'every example shows its last result', seen.every(Boolean), last.filter((_, i) => !seen[i]).map((l) => l[0]).join(', '));
+  await close(page);
+}
+
+/** The examples of the projects while they play: at no moment a word is cut or covered, and the whole example stays on the screen with its text. */
+async function films(width, height, list) {
+  const page = await moments(width, height);
+  await page.addStyleTag({ content: '.film, .film * { pointer-events: auto !important; }' });
+  for (const n of list) {
+    const row = width < 1080 ? [n] : [[1, 2], [5, 6]].find((two) => two.includes(n)) ?? [n]; // on computers, these stand side by side
+    await stop(page, row.flatMap((n) => [`#project-${n} .when`, `#project-${n} .film > div`]));
+    const group = ['.when', 'h3', '.say', '.toolrow', '.open', '.show'].map((part) => `#project-${n} ${part}`);
+    const long = await page.evaluate((n) => { const f = document.querySelector(`#project-${n} .film`); return Number(getComputedStyle(f.firstElementChild).getPropertyValue('--narrow') ? f.dataset.filmN ?? f.dataset.film : f.dataset.film); }, n);
+    const bad = [];
+    const under = [];
+    let steps = 0;
+    for (let t = 0; t < long; t += 0.5, steps++) {
+      await page.clock.runFor(500);
+      const r = await seen(page, group);
+      if (!whole(r)) bad.push(`after ${t.toFixed(1)}s ${tell(r)}`);
+      under.push(...(await page.evaluate((n) => covered(`#project-${n} .film`), n)).map((say) => `${say} after ${t.toFixed(1)}s`));
+    }
+    ok(`films ${width}x${height}`, `project ${n} is complete at every moment`, steps > 20 && !bad.length, bad.slice(0, 3).join(', '));
+    ok(`films ${width}x${height}`, `project ${n}: nothing lies on a text while it plays`, !under.length, `${under.length}: ${under.slice(0, 5).join(', ')}`);
+  }
+  await close(page);
+}
+
+/** The launch kit in real time: its papers fly in one after the other, and on their way none of them passes over a text. */
+async function flight(width, height) {
+  const page = await open('index.html', width, height, { hasTouch: width < 1000, isMobile: width < 1000 });
+  await page.addStyleTag({ content: '.film, .film * { pointer-events: auto !important; }' });
+  await page.evaluate(eyes);
+  await place(page, ['#project-3 .film']);
+  const { looks, found } = await page.evaluate(async () => {
+    const found = new Set();
+    let looks = 0;
+    for (const end = performance.now() + 17500; performance.now() < end; looks++) {
+      covered('#project-3 .film').forEach((say) => found.add(say));
+      await new Promise((r) => setTimeout(r, 40));
+    }
+    return { looks, found: [...found] };
+  });
+  ok(`flight ${width}x${height}`, 'a paper that flies in never covers a text', looks > 60 && !found.length, `${looks} looks: ${found.slice(0, 6).join(', ')}`);
+  await close(page);
+}
+
+/** Day 1, the live class, the tools and the two questions while they play: the picture and its words are on the screen together, the whole time. */
+async function flows(width, height, part) {
+  const page = await moments(width, height);
+  const wide = width >= 1080;
+  const groups = [
+    ['Day 1 with its five tasks', ['#who .first'], '#who .chatw'],
+    ...(wide ? [] : [['the live class', ['#how .class .say', '#how .room'], '#how .room']]),
+    ['the tools', width >= 1200 ? ['#tools h2', '#tools .lead', '#tools .board', '#tools .tell'] : ['#tools .small', '#tools .tell'], '#tools .film'],
+    ...(wide ? [['the two questions', ['#questions h2', '#questions .first', '#questions .mean'], '#questions .film']] : [1, 2].map((n) => [`question ${n}`, [`#questions .half:nth-child(${n})`], `#questions .half:nth-child(${n}) .film`])),
+  ].filter((_, i) => i % 2 === part);
+  for (const [name, list, film] of groups) {
+    await stop(page, list);
+    await page.clock.runFor(1500); // the tools fly to their places
+    const long = await page.evaluate((film) => Number(document.querySelector(film).dataset.film), film);
+    const bad = [];
+    const tasks = new Set();
+    for (let t = 1.5; t < long + 3; t += 1.5) {
+      const r = await seen(page, list);
+      if (!whole(r)) bad.push(`after ${t}s ${tell(r)}`);
+      tasks.add(await page.evaluate(() => document.querySelector('#who [data-chapter][aria-pressed="true"]').textContent.trim()));
+      await page.clock.runFor(1500);
+    }
+    ok(`flows ${width}x${height}`, `${name}: the picture and its words are seen together, all the time`, !bad.length, `${bad.length}: ${bad.slice(0, 3).join(', ')}`);
+    if (film.startsWith('#who')) ok(`flows ${width}x${height}`, 'all five tasks of Day 1 had their turn', tasks.size === 5, [...tasks].join(', '));
+  }
+  await close(page);
+}
+
+/** The journey while the page moves through it: every week's text is seen together with the complete board, the day and the line, and never together with the text of another week. */
+async function weeks(width, height) {
+  const page = await moments(width, height);
+  const [from, to] = await page.evaluate(() => { const r = document.querySelector('#journey .way').getBoundingClientRect(); return [r.top + scrollY - innerHeight, r.bottom + scrollY]; });
+  const step = Math.round(height / 12);
+  const together = [0, 0, 0, 0]; // how far the page moves while a week is complete
+  const mixed = [];
+  for (let y = from; y < to; y += step) {
+    await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y);
+    await page.clock.runFor(700);
+    const { seen, whole } = await page.evaluate(() => {
+      const bar = document.querySelector('.top').getBoundingClientRect().bottom;
+      const seen = [1, 2, 3, 4].filter((n) => { const r = look([`#journey .weeks li:nth-child(${n})`]); return r.bottom > bar + 1 && r.top < innerHeight - 1; });
+      if (seen.length !== 1) return { seen };
+      const { top, bottom, cut } = look(['#journey .board', '#journey .track', `#journey .weeks li:nth-child(${seen[0]})`]);
+      return { seen, whole: top >= bar && bottom <= innerHeight && !cut.length };
+    });
+    if (seen.length > 1) mixed.push(`weeks ${seen.join(' and ')} at ${Math.round(y - from)}px`);
+    if (whole) together[seen[0] - 1] += step;
+  }
+  const at = `weeks ${width}x${height}`;
+  ok(at, 'the texts of two weeks are never on the screen together', !mixed.length, `${mixed.length}: ${mixed.slice(0, 4).join(', ')}`);
+  ok(at, 'every week is seen together with its picture, its day and the line', together.every((px) => px > height * 0.3), `${together.join(', ')}px`);
+  await close(page);
+}
+
+/** The calendar in the syllabus: all 24 days fit on their page, also the day with the most to say. */
+async function leaves(width, height) {
+  const page = await moments(width, height);
+  await place(page, ['#syllabus .calendar']);
+  const bad = [];
+  const days = new Set();
+  for (let i = 0; i < 25; i++) {
+    const { day, out } = await page.evaluate(() => {
+      const on = document.querySelector('#syllabus .calendar li.on');
+      const box = on.getBoundingClientRect();
+      const out = [...on.querySelectorAll('a *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.bottom > box.bottom + (e.closest('.won') ? 0.5 : -4) || r.right > box.right + 0.5 || r.left < box.left - 0.5); }); // .won is the ribbon along the edge
+      return { day: on.querySelector('.big').textContent, out: [...out.map((e) => e.textContent.trim().slice(0, 30) || e.tagName), ...look(['#syllabus .calendar li.on']).cut].slice(0, 2) };
+    });
+    days.add(day);
+    if (out.length) bad.push(`day ${day}: ${out.join(' | ')}`);
+    await page.clock.runFor(3300);
+  }
+  ok(`leaves ${width}x${height}`, 'every day fits on its page of the calendar', days.size === 24 && !bad.length, `${days.size} days; ${bad.slice(0, 4).join(', ')}`);
+  await close(page);
+}
+
+/** The street in "How to join": where a link stops, the title, the button, the house of the moment and "You" are on the screen together, from Day 6 to Day 24. */
+async function street(width, height) {
+  const page = await moments(width, height);
+  await page.evaluate(() => { document.querySelector('a[href="#join"]').click(); });
+  await page.clock.runFor(1000);
+  const bad = [];
+  const days = new Set();
+  for (let i = 0; i < 48; i++) {
+    const r = await page.evaluate(() => {
+      const now = Math.min(8, Number(document.querySelector('#join .street').dataset.now)); // the house where "You" stand
+      const lit = now > 0 && document.querySelector(`#join .h${now} .lit`).classList.contains('in');
+      const bar = document.querySelector('.top').getBoundingClientRect().bottom;
+      const parts = { text: ['#join h2', '#join .lead', '#join .btn', '#join .cap3'], you: ['#join .walk > b'], ...(lit ? { house: [`#join .h${now} .lit`] } : {}) };
+      const out = Object.entries(parts).flatMap(([name, list]) => {
+        const { top, bottom, left, right, cut } = look(list);
+        return top < bar || bottom > innerHeight || left < 0 || right > innerWidth || cut.length ? [`${name}: ${[top - bar, innerWidth - right, innerHeight - bottom, left].map(Math.round).join('/')}px free around it ${cut.slice(0, 2).join(' | ')}`] : [];
+      });
+      return { now: lit ? now : 0, out };
+    });
+    if (r.now) days.add(r.now);
+    if (r.out.length) bad.push(`house ${r.now}, ${r.out.join(', ')}`);
+    await page.clock.runFor(400);
+  }
+  ok(`street ${width}x${height}`, 'the house of the moment, "You" and the text are on the screen together', days.size === 8 && !bad.length, `${days.size} houses; ${bad.slice(0, 4).join(' ; ')}`);
+  await close(page);
+}
+
 files();
 const sizes = [[320, 640], [360, 740], [390, 844], [430, 932], [600, 960], [660, 900], [768, 1024], [1024, 768], [1080, 800], [1280, 720], [1440, 900], [1920, 1080], [2560, 1300], [667, 331], [844, 390], [1024, 690]];
 const syllabus = ['#week-2', '#day-8', '#week-2 .words', '#week-3', '#day-13', '#day-18', '#week-4', '#day-24'];
@@ -757,6 +1096,14 @@ const jobs = [
   () => journey(844, 390), () => journey(1024, 690), // a phone and a tablet on their side
   ...[[390, 844], [768, 1024], [844, 390], [1440, 900]].map(([w, h]) => () => examples(w, h)),
   () => typing(390, 844), () => typing(1440, 900),
+  ...[[360, 740], [375, 812], [390, 844], [393, 852], [412, 915], [430, 932], [768, 1024], [1024, 768], [1280, 720], [1280, 800], [1366, 768], [1440, 900], [1536, 864], [1920, 1080], [2560, 1440], [1366, 657], [1536, 730]].map(([w, h]) => () => fits(w, h)), // the last two: laptops whose browser shows all its bars
+  ...[[360, 740], [390, 844], [768, 1024], [1280, 720], [1366, 657], [1366, 768], [1440, 900], [1920, 1080]].map(([w, h]) => () => stage(w, h)),
+  ...[[390, 844], [1366, 768], [1440, 900]].flatMap(([w, h]) => [() => films(w, h, [1, 2, 3, 4]), () => films(w, h, [5, 6, 7, 8])]),
+  () => flight(390, 844), () => flight(1440, 900),
+  ...[[360, 740], [390, 844], [430, 932], [768, 1024], [844, 390], [1366, 768], [1440, 900]].map(([w, h]) => () => weeks(w, h)),
+  ...[[320, 640], [360, 740], [390, 844], [640, 900], [768, 1024], [1024, 768], [1280, 720], [1366, 657], [1366, 768], [1440, 900], [1920, 1080]].map(([w, h]) => () => leaves(w, h)),
+  ...[[360, 740], [390, 844], [1366, 657], [1366, 768], [1440, 900]].flatMap(([w, h]) => [() => flows(w, h, 0), () => flows(w, h, 1)]),
+  ...[[360, 740], [390, 844], [768, 1024], [1366, 657], [1366, 768], [1440, 900], [1536, 730]].map(([w, h]) => () => street(w, h)),
   ...[[390, 844], [1440, 900]].flatMap(([w, h]) => [
     () => alive(w, h, parts.slice(0, 4)), () => alive(w, h, parts.slice(4, 8)), () => alive(w, h, parts.slice(8)),
     () => hero(w, h), () => projects(w, h), () => journey(w, h), () => help(w, h), () => stops(w, h), () => calendar(w, h), () => moving(w, h), () => folds(w, h, syllabus), () => folds(w, h, questions),
