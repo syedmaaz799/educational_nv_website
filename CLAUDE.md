@@ -5,7 +5,7 @@ Read `DESIGN.md` before changing how anything looks, moves or sounds. The rules 
 ## The rules
 
 - The website is **one page**, `src/pages/index.astro`. Never add another page. New content becomes a part of this page, or a row that opens. `404.astro` is only the message for a wrong address.
-- It must feel **live**. Every part shows real work that starts by itself, and every part has its own layout and its own idea of movement. Never replace a moving example with a still picture, and never make a part move without a reason.
+- It must feel **live**. Every part shows real work that starts by itself, and every part has its own layout and its own idea of movement. Never replace a moving example with a still picture, and never make a part move without a reason. Only the street in "How to join" waits for the visitor (see below).
 - Say each thing once. Everything important is on the page without a click. Plus signs are only for the syllabus and the questions.
 - Astro, plain TypeScript and hand-written CSS. No UI library and no animation library.
 - Facts come only from `src/data/program.ts` and `src/settings.ts`. Never invent a price, date, review, number, partner or badge. If something is unknown, leave it `null`: the page then hides it, and one friendly sentence in "How to join" covers what is missing.
@@ -44,8 +44,19 @@ An example is a small film made of HTML. The HTML holds the **finished** picture
 - The hero's examples are 1400 x 485 units in the wide form and 390 x 420 in the narrow form. Everything must lie inside. The shape of the stage chooses the form, not the width of the screen.
 - On phones and tablets, the board, the day, the line and the text of the week are one pinned picture (`Journey.astro`). Only the text of this week is visible (`data-side="on"`).
 - In "How to join", the part around the street decides how high it may be. With a height of its own the street takes its form for phones, and the view travels along with "You".
+- That part is pinned while the visitor walks. It must fit under the bar with the lower half of "You" (`--pin-high`), so on low windows the houses get lower (`--v` in `Join.astro`). When a screen is still too low, the part is pinned a little higher.
 - A link stops with the title close under the bar (`placeOf` in `links.ts`), so the whole part fits under it.
 - The checks: `npm test fits` (the finished pictures on 17 screens), and while they play `npm test stage` (hero), `films` and `flight` (projects), `flows` (Day 1, class, tools, questions), `weeks` (journey), `leaves` (calendar) and `street`.
+
+## How the street works
+
+In "How to join", the visitor leads "You" from project to project. This is a wish of the owner, so never add a timer or a loop here.
+
+- `skyline()` in `scenes.ts` is the only thing that leads the street. It says where "You" are (`data-now`: 0 is the start, 1 to 8 are the houses, 9 is the roof) and which houses have light (`in`). The styles in `Skyline.astro` make the way there, so every step ends at a house, also when somebody stops or turns around.
+- **One scroll brings one project**, however far it goes: a notch of the wheel, a swipe, a move on a trackpad, a key. Never count events, because one move on a trackpad sends dozens of them. Only a scroll that is longer than a screen brings more.
+- `.pin` in `Join.astro` is what stays on the screen, and `.way` under it is as high as the page moves meanwhile. Its height changes only when a scroll begins or has ended, and only where nobody sees it. So the next scroll after the roof goes on to the footer.
+- On a tall screen the footer is on the screen too. Then it waits there with the street (`.foot.waits`).
+- `npm test street` walks through the street on 17 screens, and once more in real time.
 
 ## Traps
 
@@ -60,7 +71,9 @@ These cost time before. Please don't step into them again.
 - **Typed texts must not jump.** The hidden rest of a text keeps its space, and the cursor is only painted. Never put a box between two letters, and keep `text-wrap: wrap` for typed texts. `npm test typing` measures every letter.
 - **Low screens.** A phone on its side needs its own rules. They all begin with the same line, `(max-width: 67.49em) and (max-height: 32em) and (orientation: landscape)`. The journey has no `max-height`, because a tablet on its side needs the two columns too, and `side` in `scenes.ts` must stay the same as there.
 - **Sticky things can hide their own text.** If a pinned part is taller than the screen, its last lines are never seen. `scenes.ts` writes the height of the lesson into `--high` for this reason. `npm test pinned` measures every line.
-- **What follows the scroll must finish by itself.** A visitor can stop anywhere. Use `between` in `scroll.ts`, or let the scroll only start a movement that then runs in its own time, like `toolboard()` in `scenes.ts`.
+- **What follows the scroll must finish by itself.** A visitor can stop anywhere. Use `between` in `scroll.ts`, or let the scroll only start a movement that then runs in its own time, like `toolboard()` and `skyline()` in `scenes.ts`.
+- **Look into `global.css` before you name a style value.** `--rise` and `--go` sound like movement, but they are colours. Once, the street used these names for its waits, and the dark houses lost their walls.
+- **What is pinned does not say how far a visitor was.** Its place on the screen is always the same. So `remember()` in `links.ts` takes the whole part, and the Back button returns to the same house.
 - **Only one thing may move a part.** Once, the scroll and a clock both moved the tool logos, and every turn of the wheel gave them a push. Now the browser flies them alone (`element.animate`) with `translate`, `rotate` and `scale`, and the mouse and the work use `transform`. Don't use transitions or CSS animations for such a flight: `.cut`, `.film:not(.run)` and `.still` switch them off inside a film. `npm test landing` follows every logo on every frame.
 - **The wall in the hero has its numbers in two files.** The places and the zoom in `Hero.astro` and in `tour.ts` must be the same, for phones and for large screens.
 - **A frame with `container-type: size` has no height of its own.** In a flex box its `flex-basis` needs a length. With `auto`, everything inside gets the height 0. The same is true for the stage of the hero: with `flex: 1` alone, the browser lays out all four examples twice, and the page starts more slowly.

@@ -243,7 +243,7 @@ async function folds(width, height, list) {
 }
 
 /** 4. The page is alive: it moves by itself, it rests when nobody sees it, and fast clicks do not break it. */
-const parts = ['.hero', '#who', '#project-1', '#project-4', '#project-7', '#journey', '#how', '#tools', '#syllabus', '#questions', '#join'];
+const parts = ['.hero', '#who', '#project-1', '#project-4', '#project-7', '#journey', '#how', '#tools', '#syllabus', '#questions']; // the street in #join waits for the visitor: street()
 const running = (page) => page.evaluate(() => [...document.querySelectorAll('.film.run')].map((f) => { const r = f.getBoundingClientRect(); return { name: f.closest('section, article').id || f.closest('section').className, near: r.bottom > 0 && r.top < innerHeight }; }));
 /** How many things change in a part of the page while nobody touches it. */
 const changes = (page, what, ms) => page.evaluate(([what, ms]) => new Promise((done) => {
@@ -257,7 +257,7 @@ async function alive(width, height, list) {
   const page = await open('index.html', width, height);
   for (const what of list) {
     const at = `${what} ${width}`;
-    const middle = what === '#journey' ? '#journey .board' : what === '#how' ? '#how .screen' : what === '#tools' ? '#tools .board' : what === '#syllabus' ? '.calendar' : what === '#questions' ? '#questions .half' : what === '#join' ? '#join .sky' : `${what} .film`;
+    const middle = what === '#journey' ? '#journey .board' : what === '#how' ? '#how .screen' : what === '#tools' ? '#tools .board' : what === '#syllabus' ? '.calendar' : what === '#questions' ? '#questions .half' : `${what} .film`;
     await page.locator(middle).first().evaluate((e) => { const r = e.getBoundingClientRect(); scrollTo({ top: r.top + scrollY - Math.max(90, (innerHeight - r.height) / 2), behavior: 'instant' }); });
     await page.waitForTimeout(500);
     const n = await changes(page, what, 4200);
@@ -915,6 +915,7 @@ async function plain() {
     ok(at, 'everything is open', !seen.closed.length, seen.closed.join(' | '));
     ok(at, 'every picture is finished', !seen.late.length, seen.late.join(' | '));
     ok(at, 'nothing sticks to the screen', !seen.sticky.length, seen.sticky.join(' | '));
+    if (name === 'index.html') { const s = await page.evaluate(inStreet); ok(at, 'the street is finished, and the footer follows directly', s.step === 9 && s.lit === lights(9) && s.idea === '' && await page.evaluate(gapUnderStreet) < 2, JSON.stringify(s)); }
     await close(page);
   }
 }
@@ -974,6 +975,8 @@ async function calm() {
   await still.waitForTimeout(150);
   const moving = await still.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => `${a.animationName || a.transitionProperty} on ${a.effect.target.className}`));
   ok('less motion', 'nothing moves', !moving.length, moving.join(', '));
+  const end = await still.evaluate(inStreet);
+  ok('less motion', 'the street is finished, and the footer follows directly', end.step === 9 && end.lit === lights(9) && await still.evaluate(gapUnderStreet) < 2, JSON.stringify(end));
   await still.locator('#week-2 > h3 > button').click();
   await still.waitForTimeout(60);
   ok('less motion', 'a title opens at once', await still.evaluate(() => document.getElementById('week-2-days').getBoundingClientRect().height > 300));
@@ -1299,30 +1302,210 @@ async function leaves(width, height) {
   await close(page);
 }
 
-/** The street in "How to join": where a link stops, the title, the button, the house of the moment and "You" are on the screen together, from Day 6 to Day 24. */
+/** Runs in the page: what the street in "How to join" really shows. `step` says where "You" are: 0 is the start, 1 to 8 are the houses, 9 is the roof, and "between" is on the way. */
+const inStreet = () => {
+  const box = (e) => (typeof e === 'string' ? document.querySelector(`#join ${e}`) : e).getBoundingClientRect();
+  const [you, ground, bar] = [box('.walk > b'), box('.street').bottom, document.querySelector('.top').getBoundingClientRect().bottom];
+  const [x, y] = [you.left + you.width / 2, you.top + you.height / 2];
+  const houses = [...document.querySelectorAll('#join .street li')].map((li) => {
+    const [r, light] = [box(li), li.querySelector('.lit')];
+    return { x: r.left + r.width / 2, top: r.top, day: li.querySelector('.sign').textContent, wall: getComputedStyle(li).backgroundColor, on: getComputedStyle(light).opacity === '1' && Math.abs(box(light).top - r.top) < 1 };
+  });
+  const at = houses.findIndex((h) => Math.abs(h.x - x) < 1.5) + 1;
+  const onGround = Math.abs(ground - y) < 1.5;
+  const onRoof = at === 8 && Math.abs(you.bottom - houses[7].top) < you.height * 0.2;
+  return {
+    step: onRoof ? 9 : onGround && at ? at : onGround && x < houses[0].x - 10 ? 0 : 'between',
+    lit: houses.map((h, i) => (h.on ? i + 1 : '')).join(''),
+    walls: [...new Set(houses.map((h) => h.wall))].join(),
+    days: houses.map((h) => h.day).join(),
+    idea: [...document.querySelectorAll('#join .own .typed-a')].map((e) => e.textContent).join(''),
+    texts: ['h2', '.lead', '.btn', '.cap3'].map((q) => Math.round((box(q).top - bar) * 10) / 10), // where the words stand
+    title: Math.round(box('h2').top - bar),
+    foot: Math.round(innerHeight - document.querySelector('.foot').getBoundingClientRect().top),
+    end: Math.round(innerHeight - document.querySelector('.foot').getBoundingClientRect().bottom),
+    x: Math.round(x * 10) / 10,
+  };
+};
+const lights = (step) => '12345678'.slice(0, step);
+const gapUnderStreet = () => Math.abs(document.querySelector('.foot').getBoundingClientRect().top - document.querySelector('#join .street').getBoundingClientRect().bottom);
+/** A scroll, from its first movement until the page stands still again. */
+async function scrolled(page, act) {
+  const y = () => page.evaluate(() => scrollY);
+  const before = await y();
+  await act();
+  for (let i = 0; i < 24 && await y() === before; i++) await page.waitForTimeout(25); // a busy computer needs a moment to begin. At the end of the page nothing moves
+  for (let was, same = 0, i = 0; same < 2 && i < 90; i++) { const now = await y(); same = now === was ? same + 1 : 0; was = now; await page.waitForTimeout(35); }
+}
+/** A finger pulls the page. With `swing` it leaves the glass while it moves, and the page runs on; otherwise it stops first. */
+async function swipe(cdp, width, height, dir, far, swing) {
+  const from = height * (dir > 0 ? 0.8 : 0.35);
+  const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x: width / 2, y }] });
+  await touch('touchStart', from);
+  for (let i = 1; i <= 12; i++) { await touch('touchMove', from - (dir * far * i) / 12); await new Promise((r) => setTimeout(r, 12)); }
+  if (!swing) { await new Promise((r) => setTimeout(r, 90)); await touch('touchMove', from - dir * far); }
+  await touch('touchEnd');
+}
+
+/** The street in "How to join": the visitor leads "You". One scroll brings one project, down and up again, and nothing goes on by itself.
+ *  At every step the title, the button, the house of the moment and "You" are on the screen together. */
 async function street(width, height) {
+  const at = `street ${width}x${height}`;
   const page = await moments(width, height);
+  const cdp = width < 1000 && await page.context().newCDPSession(page);
+  const state = () => page.evaluate(inStreet);
+  /** One scroll of a visitor: a swipe, or one notch of a mouse wheel. */
+  const scroll = async (dir) => {
+    await scrolled(page, () => (cdp ? swipe(cdp, width, height, dir, height * 0.34) : page.mouse.wheel(0, dir * 100)));
+    await page.clock.runFor(1200);
+  };
+  await page.mouse.move(width / 2, height / 2);
   await page.evaluate(() => { document.querySelector('a[href="#join"]').click(); });
-  await page.clock.runFor(1000);
+  await page.clock.runFor(1200);
+  const first = await state();
+  ok(at, 'a link stops at the start of the street, and all houses are dark', first.step === 0 && !first.lit && first.title >= 4 && first.title <= 60, JSON.stringify(first));
+  const low = height < 700 && width < 500; // on a very low phone the part is pinned a little higher, so that its ground is on the screen
+  let pin; // where the words stand while the part is pinned
+  await page.clock.runFor(30000);
+  ok(at, 'nothing goes on by itself', JSON.stringify(await state()) === JSON.stringify(first), JSON.stringify(await state()));
+  const wrong = [];
   const bad = [];
-  const days = new Set();
-  for (let i = 0; i < 48; i++) {
-    const r = await page.evaluate(() => {
-      const now = Math.min(8, Number(document.querySelector('#join .street').dataset.now)); // the house where "You" stand
-      const lit = now > 0 && document.querySelector(`#join .h${now} .lit`).classList.contains('in');
+  for (let step = 1; step <= 9; step++) {
+    await scroll(1);
+    const now = await state();
+    if (now.step !== step || now.lit !== lights(step)) wrong.push(`scroll ${step}: "You" at ${now.step}, light in ${now.lit || 'no house'}`);
+    pin ??= low ? now : first;
+    if (now.texts.some((y, i) => Math.abs(y - pin.texts[i]) > 1)) bad.push(`step ${step}: the words moved from ${pin.texts} to ${now.texts}`);
+    if (now.walls !== first.walls) bad.push(`step ${step}: a dark house has another colour, ${now.walls}`);
+    bad.push(...await page.evaluate(([step, low]) => {
       const bar = document.querySelector('.top').getBoundingClientRect().bottom;
-      const parts = { text: ['#join h2', '#join .lead', '#join .btn', '#join .cap3'], you: ['#join .walk > b'], ...(lit ? { house: [`#join .h${now} .lit`] } : {}) };
-      const out = Object.entries(parts).flatMap(([name, list]) => {
-        const { top, bottom, left, right, cut } = look(list);
-        return top < bar || bottom > innerHeight || left < 0 || right > innerWidth || cut.length ? [`${name}: ${[top - bar, innerWidth - right, innerHeight - bottom, left].map(Math.round).join('/')}px free around it ${cut.slice(0, 2).join(' | ')}`] : [];
+      const list = { text: low ? ['#join .btn', '#join .cap3'] : ['#join h2', '#join .lead', '#join .btn', '#join .cap3'], you: ['#join .walk > b'], house: [`#join .h${Math.min(8, step)} .lit`] };
+      return Object.entries(list).flatMap(([name, what]) => {
+        const { top, bottom, left, right, cut } = look(what);
+        return top < bar || bottom > innerHeight || left < 0 || right > innerWidth || cut.length ? [`step ${step}, ${name}: ${[top - bar, innerWidth - right, innerHeight - bottom, left].map(Math.round).join('/')}px free around it ${cut.slice(0, 2).join(' | ')}`] : [];
       });
-      return { now: lit ? now : 0, out };
-    });
-    if (r.now) days.add(r.now);
-    if (r.out.length) bad.push(`house ${r.now}, ${r.out.join(', ')}`);
-    await page.clock.runFor(400);
+    }, [step, low]));
+    if (step === 3 || step === 5) { // Day 12 and Day 21: somebody stops here for half a minute
+      await page.clock.runFor(30000);
+      const later = await state();
+      if (JSON.stringify(later) !== JSON.stringify(now)) wrong.push(`after 30 seconds at step ${step}: "You" at ${later.step}, light in ${later.lit}`);
+    }
   }
-  ok(`street ${width}x${height}`, 'the house of the moment, "You" and the text are on the screen together', days.size === 8 && !bad.length, `${days.size} houses; ${bad.slice(0, 4).join(' ; ')}`);
+  ok(at, 'one scroll brings one project, from Day 6 to the roof on Day 24, and nothing goes on by itself', !wrong.length && first.days === 'Day 6,Day 8,Day 12,Day 18,Day 21,Day 22,Day 23,Day 24', `${wrong.slice(0, 4).join(' ; ')} ${first.days}`);
+  ok(at, 'the title, the button, the house of the moment and "You" are on the screen together, and the words stand still', !bad.length, `${bad.length}: ${bad.slice(0, 4).join(' ; ')}`);
+  const top = await state();
+  ok(at, 'on the roof, the last house says "Your own idea"', top.idea.replace(/\s/g, ' ') === 'Your own idea', top.idea);
+  // The next scroll goes on to the footer
+  await scroll(1);
+  const on = await state();
+  const all = height > 1500; // the street and the whole footer are on the screen together
+  ok(at, 'after the roof, the next scroll goes on to the footer', (all ? on.title === top.title && on.end >= 0 : on.title < top.title - 30 && on.foot > top.foot + 30) && on.step === 9 && on.lit === lights(9), JSON.stringify([top, on]));
+  for (let i = 0; i < 12 && (await state()).end < 0; i++) await scroll(1);
+  ok(at, 'the whole footer can be reached', (await state()).end >= 0, JSON.stringify(await state()));
+  // And back: the street comes back finished, and every scroll takes one project away
+  const back = [];
+  while (back.length < 40 && !(back.at(-1)?.title > pin.title + 1)) { await scroll(-1); back.push(await state()); }
+  const under = back.filter((s) => s.title < pin.title - 1);
+  ok(at, 'who comes back from the footer finds the finished street', back[0].step >= 8 && under.every((s) => s.step === 9 && s.lit === lights(9)), back.map((s) => s.step).join());
+  ok(at, 'scrolling up takes one project after another away, until the start of the street', ['9,8,7,6,5,4,3,2,1,0', '8,7,6,5,4,3,2,1,0'].includes([...new Set(back.map((s) => s.step))].join()) && back.length - under.length <= 13 && back.every((s) => s.lit === lights(s.step)), back.map((s) => `${s.step}${s.lit === lights(s.step) ? '' : ` (light in ${s.lit})`}`).join());
+  for (let i = 0; i < 3; i++) await scroll(-1);
+  const up = await state();
+  ok(at, 'then the page goes back to the questions', up.title > pin.title + 200 && up.step === 0 && !up.lit, JSON.stringify(up));
+  await close(page);
+}
+
+/** The same street in real time. A step is one calm walk that ends at a house, also when the visitor stops scrolling or turns around on the way. */
+async function streetWalk(width, height) {
+  const at = `street ${width} in real time`;
+  const page = await open('index.html', width, height);
+  const cdp = width < 1000 && await page.context().newCDPSession(page);
+  const state = () => page.evaluate(inStreet);
+  const short = (s) => `"You" at ${s.step}, light in ${s.lit || 'no house'}, title ${s.title}px under the bar`;
+  /** A swipe with its swing, or one notch of a mouse wheel. calm() also waits until the street has answered. */
+  const scroll = (dir) => (cdp ? swipe(cdp, width, height, dir, height * 0.28, true) : page.mouse.wheel(0, dir * 100));
+  const calm = async (act) => { await scrolled(page, act); await page.waitForTimeout(1250); };
+  /** Follows "You" on every frame: where they are in the street, and how often a new house was named. */
+  const follow = async (ms, act) => {
+    const film = page.evaluate((ms) => new Promise((done) => {
+      const [you, street, first] = ['.walk > b', '.street', '.street li'].map((q) => document.querySelector(`#join ${q}`));
+      const steps = [street.dataset.now];
+      new MutationObserver(() => steps.push(street.dataset.now)).observe(street, { attributes: true, attributeFilter: ['data-now'] });
+      const way = [];
+      const start = performance.now();
+      const look = () => { const t = performance.now() - start; way.push([t, you.getBoundingClientRect().left - first.getBoundingClientRect().left]); if (t < ms) requestAnimationFrame(look); else done({ way, steps }); };
+      requestAnimationFrame(look);
+    }), ms);
+    await page.waitForTimeout(60);
+    await act();
+    const { way, steps } = await film;
+    const moved = way.filter(([, x], i) => i && Math.abs(x - way[i - 1][1]) > 0.05);
+    const pace = way.slice(1).map(([t, x], i) => (x - way[i][1]) / Math.max(1, t - way[i][0])); // px in a millisecond
+    return { steps, long: moved.length ? moved.at(-1)[0] - moved[0][0] : 0, back: Math.min(...pace), fast: Math.max(...pace.map(Math.abs)), turns: pace.filter((v) => Math.abs(v) > 0.02).filter((v, i, all) => i && v * all[i - 1] < 0).length, looks: way.length };
+  };
+  await page.mouse.move(width / 2, height / 2);
+  await page.evaluate(() => { document.querySelector('a[href="#join"]').click(); });
+  await page.waitForTimeout(1300);
+  const first = await state();
+  const one = await follow(cdp ? 2200 : 1500, () => scroll(1));
+  let now = await state();
+  ok(at, 'one step is one calm walk to the next house', one.steps.join() === '0,1' && now.step === 1 && now.lit === '1' && one.long > 350 && one.long < 1100 && one.back > -0.02 && one.turns === 0, `${short(now)}, ${JSON.stringify(one)}`);
+  // A long movement on a trackpad sends many small turns of the wheel. It is still one scroll
+  if (!cdp) {
+    await calm(async () => { for (let i = 0; i < 45; i++) { await page.mouse.wheel(0, 13); await page.waitForTimeout(9); } });
+    now = await state();
+    ok(at, 'a long movement on a trackpad brings one project, not several', now.step === 2 && now.lit === '12', short(now));
+    await calm(() => page.keyboard.press('PageDown'));
+    now = await state();
+    ok(at, 'one key brings one project', now.step === 3 && now.lit === '123', short(now));
+  } else for (let i = 0; i < 2; i++) await calm(() => scroll(1));
+  // A hand that shakes a little changes nothing
+  const shake = await follow(2400, async () => { for (let i = 0; i < 8; i++) { await page.evaluate((d) => scrollBy({ top: d, behavior: 'instant' }), i % 2 ? 22 : -22); await page.waitForTimeout(270); } });
+  now = await state();
+  ok(at, 'very small movements change nothing', shake.steps.length === 1 && now.step === 3, `${shake.steps.join()}, ${short(now)}`);
+  // Down, and up again before "You" have arrived
+  const around = await follow(cdp ? 3600 : 1800, async () => { await scroll(1); await page.waitForTimeout(cdp ? 60 : 230); await scroll(-1); });
+  await calm(() => {});
+  now = await state();
+  ok(at, 'who turns around on the way comes back to the same house, without a jump', around.steps.join() === '3,4,3' && now.step === 3 && now.lit === '123' && around.turns <= 1 && around.fast < 4, `${short(now)}, ${JSON.stringify(around)}`);
+  // The Pause button stops what repeats. The visitor still leads "You"
+  await press(page, '[data-hold]');
+  await page.waitForTimeout(200);
+  await page.mouse.move(width / 2, height / 2);
+  await calm(() => scroll(1));
+  now = await state();
+  ok(at, 'after Pause nothing plays, and a scroll still brings the next project', now.step === 4 && now.lit === '1234' && !(await running(page)).length, `${short(now)} ${JSON.stringify(await running(page))}`);
+  await press(page, '[data-hold]');
+  await page.waitForTimeout(500);
+  await page.mouse.move(width / 2, height / 2);
+  ok(at, 'after Play, "You" are still at the same house', (await state()).step === 4 && await changes(page, '#join', 900) === 0 && (await running(page)).every((f) => f.near), short(await state()));
+  // The Back button
+  await page.evaluate(() => document.querySelector('a[href="#projects"]').click());
+  await page.waitForTimeout(1100);
+  const away = await state();
+  await page.goBack();
+  await page.waitForTimeout(500);
+  now = await state();
+  ok(at, 'Back returns to the same house', away.title > height && now.step === 4 && now.lit === '1234' && now.title === first.title, `${short(away)}; ${short(now)}`);
+  // The bars of a phone's browser come and go, and a phone is turned
+  for (const [say, w, h] of [['a little higher', width, height + 56], ['as before', width, height], ...(cdp ? [['turned', height, width], ['turned back', width, height]] : [['much smaller', 1100, 700], ['as before', width, height]])]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(500);
+    now = await state();
+    ok(at, `when the window is ${say}, "You" stay at their house`, now.step === 4 && now.lit === '1234' && now.title >= 0 && now.title <= 60, short(now));
+  }
+  // A reload
+  await page.evaluate(() => history.replaceState(history.state, '', location.href.split('#')[0])); // with #join in the address, the page goes to the beginning of the part
+  await page.reload();
+  await page.waitForTimeout(1300);
+  now = await state();
+  ok(at, 'after a reload "You" are at the same house', now.step === 4 && now.lit === '1234' && now.title >= 0 && now.title <= 60, short(now));
+  // The end of the page is never locked
+  if (!cdp) {
+    await calm(() => page.keyboard.press('End'));
+    await page.waitForTimeout(1200); // "Your own idea" is written
+    now = await state();
+    ok(at, 'the End key goes to the footer at once, and the street is finished', now.end >= 0 && now.step === 9 && now.lit === lights(9) && now.idea.length === 13, `${short(now)}, "${now.idea}", ${now.end}px`);
+  }
   await close(page);
 }
 
@@ -1343,7 +1526,7 @@ const jobs = [
   ...[[360, 740], [390, 844], [430, 932], [768, 1024], [844, 390], [1366, 768], [1440, 900]].map(([w, h]) => () => weeks(w, h)),
   ...[[320, 640], [360, 740], [390, 844], [640, 900], [768, 1024], [1024, 768], [1280, 720], [1366, 657], [1366, 768], [1440, 900], [1920, 1080]].map(([w, h]) => () => leaves(w, h)),
   ...[[360, 740], [390, 844], [1366, 657], [1366, 768], [1440, 900]].flatMap(([w, h]) => [() => flows(w, h, 0), () => flows(w, h, 1)]),
-  ...[[360, 740], [390, 844], [768, 1024], [1366, 657], [1366, 768], [1440, 900], [1536, 730]].map(([w, h]) => () => street(w, h)),
+  ...[[320, 640], [360, 740], [390, 844], [430, 932], [844, 390], [768, 1024], [834, 1194], [1024, 690], [1080, 1920], [1280, 575], [1280, 720], [1366, 600], [1366, 657], [1366, 768], [1440, 900], [1536, 730], [1920, 1080]].map(([w, h]) => () => street(w, h)), () => streetWalk(390, 844), () => streetWalk(1366, 768),
   ...[[360, 740], [390, 844], [430, 932], [768, 1024], [1280, 720], [1366, 768], [1440, 900], [1920, 1080]].map(([w, h]) => () => landing(w, h)), turning,
   ...[[390, 844], [1440, 900]].flatMap(([w, h]) => [
     () => alive(w, h, parts.slice(0, 4)), () => alive(w, h, parts.slice(4, 8)), () => alive(w, h, parts.slice(8)),

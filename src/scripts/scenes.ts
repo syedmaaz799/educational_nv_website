@@ -1,5 +1,5 @@
 /** Movement that the scroll starts or leads. Each part of the page has its own idea; this file holds them all. */
-import { filmAt, isLive, isStopped, onStop } from './film';
+import { filmAt, filmOf, isLive, isStopped, onStop } from './film';
 import { jump, reduced } from './move';
 import { follow, mix, part } from './scroll';
 
@@ -248,10 +248,216 @@ function toolboard() {
   root.addEventListener('focusin', (e) => landings.forEach((l, el) => { if (el.contains(e.target as Node)) land(l); })); // the keyboard can be faster than the scroll
 }
 
+/**
+ * "Your eight projects, day by day": the scroll leads "You" along the street, to one project after another, and back again.
+ *
+ * Nothing here goes on by itself. What counts is one scroll, and not how far it goes: one notch of a mouse wheel, one swipe, one move
+ * on a trackpad or one key brings one project. A new scroll begins when the page stood still, when a finger comes down, when a key is
+ * pressed, or when the wheel turns again after a short rest. Very small scrolls add up. Only a scroll that is longer than a screen
+ * brings more projects.
+ *
+ * The script only says where "You" are and which houses have light. The styles in Skyline.astro make the way there, so every step ends
+ * at a house, also when the visitor stops in the middle of a scroll or turns around.
+ *
+ * The part is pinned meanwhile (Join.astro). The height of .way says how long: as far as this visitor still needs. It changes only when a
+ * scroll begins or has ended, and only under the edge of the screen. So the footer comes with the next scroll after the roof, for everybody.
+ */
+function skyline() {
+  const join = document.querySelector<HTMLElement>('.join');
+  const pin = join?.querySelector<HTMLElement>('.pin');
+  const street = pin?.querySelector<HTMLElement>('.street');
+  if (!join || !pin || !street) return;
+  const sky = street.parentElement!;
+  const you = street.querySelector<HTMLElement>('.walk > b')!;
+  const lights = [...street.querySelectorAll<HTMLElement>('.lit')];
+  const idea = filmOf(street.querySelector<HTMLElement>('.own')!); // "Your own idea" is written when its house has light
+  const road = join.querySelector<HTMLElement>('.way')!;
+  const foot = document.querySelector<HTMLElement>('.foot')!;
+  const crest = foot.querySelector('img')!;
+  const last = lights.length;
+  const roof = last + 1;
+  const near = 24; // so close to its place, the part counts as pinned
+
+  /** How far a scroll goes for its first project, for a second one, and for every one after that. */
+  const far = (nth: number) => (nth === 0 ? 36 : nth === 1 ? Math.max(1000, innerHeight * 1.1) : 200);
+
+  let now = 0; // where "You" are: 0 is the start of the street, 1 to 8 a house, 9 the roof
+  let raw = -1e6; // how far the page has moved since the part was pinned. Less than 0: it is not there yet
+  let at = 0; // the same, but never outside the street
+  let way = 0; // how far the page can move until the part goes on
+  let line = 0; // where the part is on the screen when it is pinned
+  let place = 0; // how far the page is scrolled when that begins
+  let from = 0; // where this scroll began, or where it brought its last project
+  let edge = 0; // the furthest point of this scroll
+  let dir = 1; // 1: down, -1: up
+  let brought = 1; // how many projects this scroll has brought. A scroll from another part of the page only brings the street to its place
+  let room = 1; // the way for one project. On the way back every project has its place there, so that the street ends where the page goes on
+  let lead = 0; // so many projects may "You" be ahead of that place. Less than 0: behind it. So one scroll brings one project there too
+  let waits = false; // the screen is so tall that the footer is on it too. It waits there with the street
+  let calm = 0; // so much of the footer may be on the screen with the finished street: its empty top, or all of it when it waits
+  let seen = false;
+  let still = 0;
+  let turned = 0;
+  let there = 0; // when "You" arrive at their house, in which direction they walk, and when they have come down from the roof
+  let ahead = true;
+  let down = 0;
+  const dark = lights.map(() => 0); // when a house lost its light
+
+  const out = () => raw < -near || raw > way + near;
+  /** How far a visitor may scroll until the roof. The scroll that reaches it ends there too. */
+  const need = () => {
+    let sum = far(2);
+    for (let i = 0; i < roof - now; i++) sum += far(i);
+    return Math.max(far(0) + far(1), sum);
+  };
+  const keep = (n: number) => {
+    if (Math.abs(n - way) < 1) return;
+    way = n;
+    road.style.height = `${Math.ceil(way)}px`;
+    foot.style.setProperty('--pin-way', road.style.height);
+  };
+  const play = () => sky.classList.toggle('run', seen && !isStopped()); // the ring on the roof, and the dots in a message
+  /** Everything is at its place at once. */
+  const cut = (change?: () => void) => {
+    sky.classList.add('cut');
+    change?.();
+    void you.offsetWidth;
+    sky.classList.remove('cut');
+  };
+
+  /** "You" go to a house, and the light follows them. */
+  const go = (n: number) => {
+    const t = performance.now();
+    const [was, house] = [Math.min(now, last), Math.min(n, last)];
+    if (now === roof) down = t + 600;
+    const wait = Math.max(0, down - t);
+    if (house !== was) {
+      street.style.setProperty('--walk-ease', t < there && ahead === house > was ? 'cubic-bezier(0.25, 0.4, 0.3, 1)' : ''); // they walk already, so they don't start again
+      ahead = house > was;
+      there = t + wait + 640;
+    }
+    street.style.setProperty('--walk-wait', `${wait}ms`);
+    street.style.setProperty('--roof-wait', `${n === roof ? Math.max(0, there - t) : 0}ms`);
+    lights.forEach((light, i) => {
+      const on = i < n;
+      if (on === i < now) return;
+      const after = on ? (t - dark[i] < 760 ? 0 : (380 * (i + 1 - was)) / (house - was)) : wait + 90 * (was - 1 - i);
+      light.style.setProperty('--light-wait', `${Math.round(after)}ms`);
+      light.classList.toggle('in', on);
+      if (!on) dark[i] = t;
+    });
+    if (n >= last && now < last) {
+      if (sky.matches('.cut')) idea.finish();
+      else { if (t - dark[last - 1] >= 760) idea.reset(); idea.play(); }
+    }
+    now = n;
+    street.dataset.now = String(n);
+  };
+
+  /** A new scroll begins here. */
+  const begin = () => {
+    if (out()) return;
+    if (brought) {
+      if (dir > 0 && now) room = at / now;
+      from = edge = at;
+      brought = 0;
+      lead = 0.6;
+    }
+    const free = Math.max(0, innerHeight - pin.getBoundingClientRect().bottom); // under the street
+    if (!waits && way - at < free) return; // the footer is coming already
+    keep(now === roof ? Math.min(way, at + Math.max(0, free - calm)) : at + Math.max(free, need()));
+  };
+  /** The page stands still, so the scroll has ended. */
+  const rest = () => requestAnimationFrame(() => {
+    if (out() || Math.abs(line - join.getBoundingClientRect().top - raw) > 0.5) return;
+    begin();
+    try { history.replaceState({ ...history.state, street: [way, now ? at / now : room] }, ''); } catch { /* previews may block this */ }
+  });
+
+  const read = () => {
+    const before = raw;
+    raw = line - join.getBoundingClientRect().top;
+    place = scrollY - raw;
+    if (raw === before) return;
+    clearTimeout(still);
+    still = window.setTimeout(rest, 200);
+    at = Math.min(way, Math.max(0, raw));
+    const leap = Math.abs(raw - before) > innerHeight; // a link, the Back button or the scroll bar: the place says where "You" are
+    if (out() || leap) {
+      if (raw > way) room = way / roof;
+      if (out()) dir = raw < 0 ? 1 : -1;
+      from = edge = at;
+      brought = 1;
+      lead = -0.5;
+    } else if ((at - edge) * dir >= 0) edge = at;
+    else if ((edge - at) * dir >= far(0)) { // the visitor turned around
+      dir = -dir;
+      from = edge;
+      edge = at;
+      brought = 0;
+      lead = 0.6;
+    }
+    let n = leap ? Math.min(roof, Math.round(at / room)) : now;
+    while (n !== (dir > 0 ? roof : 0)) {
+      const step = far(dir > 0 ? brought : 0);
+      if ((at - from) * dir < step || (dir < 0 && at > (n + lead) * room)) break;
+      from += step * dir;
+      n += dir;
+      brought++;
+      lead = -1.1;
+    }
+    if (raw <= 0) n = 0;
+    if (raw >= way) n = roof;
+    const { top, bottom } = pin.getBoundingClientRect();
+    const sees = bottom > 0 && top < innerHeight;
+    if (n !== now) { if (seen && sees) go(n); else cut(() => go(n)); }
+    if (sees !== seen) { seen = sees; play(); }
+  };
+
+  const measure = () => {
+    join.style.setProperty('--pin-high', `${Math.ceil(pin.offsetHeight + you.offsetHeight / 2 + 8)}px`);
+    const own = getComputedStyle(pin);
+    const top = parseFloat(own.top);
+    line = top - parseFloat(own.marginTop) - parseFloat(getComputedStyle(join).paddingTop);
+    const air = parseFloat(getComputedStyle(foot).paddingTop);
+    const words = top + pin.getBoundingClientRect().height + air; // where the footer begins to speak, under the street
+    waits = words + crest.offsetHeight < document.documentElement.clientHeight;
+    foot.classList.toggle('waits', waits);
+    foot.style.setProperty('--foot-line', `${words}px`);
+    calm = air + (waits ? foot.firstElementChild!.clientHeight : 0);
+  };
+
+  idea.onEnd = () => idea.stop();
+  const [long, each] = history.state?.street ?? []; // after a reload the page is at the same place, and "You" are at the same house
+  keep(long ?? need());
+  room = each ?? way / roof;
+  new ResizeObserver(measure).observe(pin);
+  follow(join, () => { idea.ready(); read(); }, { lag: 0 });
+  join.addEventListener('touchstart', begin, { passive: true });
+  join.addEventListener('wheel', (e) => { if (e.timeStamp - turned > 140) begin(); turned = e.timeStamp; }, { passive: true });
+  addEventListener('keydown', (e) => { if (!e.repeat) begin(); });
+  foot.addEventListener('focusin', (e) => requestAnimationFrame(() => { // the keyboard is at a link of the footer that is not on the screen yet: a footer that waits has to go on
+    const under = (e.target as Element).getBoundingClientRect().bottom + 24 - innerHeight;
+    if (waits && raw < way && under > 0) jump(place + way + under);
+  }));
+  onStop(play);
+  // When the window changes or a phone is turned, "You" stay at their house. (The bars of a phone's browser change nothing here.)
+  let wide = innerWidth;
+  addEventListener('resize', () => {
+    const was = place;
+    measure();
+    place = scrollY + join.getBoundingClientRect().top - line;
+    if (!out() && Math.abs(place - was) > 1) jump(place + raw);
+    if (innerWidth !== wide) cut();
+    wide = innerWidth;
+  });
+}
+
 export default function start() {
   if (!isLive()) return;
   start0();
   journey();
   learningDay();
   toolboard();
+  skyline();
 }

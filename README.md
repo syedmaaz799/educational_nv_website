@@ -12,7 +12,7 @@ The website for the 4-week AI Agents & Automation program. It is **one page**. V
 | You learn which tool does which job (`#tools`) | The 24 tools, sorted by what they do | A pile of tools sorts itself, and then the tools work together |
 | All 24 days, one by one (`#syllabus`) | The full syllabus. A week opens and shows its 6 days, and a day opens and shows its details | A page-a-day calendar that turns |
 | Questions before you join (`#questions`) | The difference between an automation and an AI agent, and short answers | Both of them at work, side by side |
-| How to join (`#join`) | The next step, and the dates and the price when you have filled them in | A street with the eight projects |
+| How to join (`#join`) | The next step, and the dates and the price when you have filled them in | A street with the eight projects. Every scroll leads the visitor to the next one |
 
 There is one more small file, `404.html`. It is only the message for people who type a wrong address, with a button that brings them to the page.
 
@@ -88,12 +88,13 @@ npm run check
 npm run build && npm test
 ```
 
-`npm run check` looks for mistakes in the code. `npm test` opens the finished site in a browser and uses it like a visitor. It needs Playwright too, and three to four minutes. It checks:
+`npm run check` looks for mistakes in the code. `npm test` opens the finished site in a browser and uses it like a visitor. It needs Playwright too, and four to five minutes. It checks:
 
 - 16 screen sizes, from a small phone to a very large screen, also a phone and a tablet on their side: no text is cut off, covered or too small, nothing is outside the screen, and every button is easy to tap
 - that every example is seen together with its title and its words, from the first to the last moment, on phones, tablets, laptops and large screens
 - that there is time to read every line, also in the parts that stay on the screen while the page moves
 - that every part moves by itself, rests when it is off the screen, and stops when the visitor wants it to
+- that the street in "How to join" waits for the visitor: one scroll brings one project, down and up again
 - that the 24 tool logos fly to their places in one calm movement, however somebody scrolls
 - very fast clicks, the menu, all links, the Back button and everything that opens
 - that the page works without JavaScript and for people who want less motion

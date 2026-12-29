@@ -70,7 +70,7 @@ The look comes from the crest: its navy, and its circuit lines. The lines became
 | You learn which tool does which job | White, navy | Tools work together in three small jobs | A pile of 24 tools sorts itself |
 | All 24 days | Paper | A page-a-day calendar turns and marks the day in the list | |
 | Questions | White, navy | An automation and an AI agent work side by side | |
-| How to join | Navy | "You" walks past eight projects that grow like houses in a street. On a phone, the view travels along the street with "You" | |
+| How to join | Navy | Nothing goes on by itself here: the visitor leads "You" | "You" walk past eight projects that grow like houses in a street, and end up on the roof of the last one. One scroll brings one project, and scrolling up takes it back. On a phone, the view travels along the street with "You" |
 | The end | Deep | | The name, as wide as the page |
 
 ## The hero
@@ -95,6 +95,7 @@ They are made of HTML, not image files, so they stay sharp, light and easy to co
 
 - **It starts by itself.** Every part shows meaningful movement without a click. A click only gives more control: it chooses an example, a week or a day, or switches a project off.
 - **It loops.** At the end everything fades together, and the example starts again. The first picture is never empty (`data-first`).
+- **There is one exception: the street in "How to join".** It is the visitor's own way, so it waits for the visitor. One scroll brings one project, time brings none, and it never starts again.
 - **Whatever stays on the screen while the page moves must leave time to read.** Nothing slides over a text before the visitor could read all its lines.
 - **Old leaves first.** When something changes in one place, the old thing is gone before the new one arrives: about 0.2 seconds out, then in. The delay is always on the thing that arrives. Two texts never lie on each other.
 - **The scroll starts things, but never holds the page.** A visitor can stop anywhere. What the scroll started then goes to its end by itself, so nobody meets a half open door.

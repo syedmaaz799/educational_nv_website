@@ -4,6 +4,8 @@
  * Details that are not known yet come from src/settings.ts, and one friendly sentence says what is still missing.
  * With three details or more, they stand at the right, above the tall houses.
  * On a phone, the text and the street are one screen: the street gets the height that the text leaves.
+ *
+ * The part stays on the screen while the visitor goes through the eight projects, one with every scroll (skyline() in scenes.ts).
  */
 import { settings as s } from '../../settings';
 import { join, stillSetting, ways } from '../../data/contact';
@@ -20,7 +22,7 @@ const facts = ([
 ] as [string, string | null][]).filter(([, v]) => v);
 ---
 <section class="section dark join" id="join">
-  <div class="wrap">
+  <div class="pin"><div class="wrap">
     <div class:list={['ask2', { many: facts.length > 2 }]}>
       <h2>How to join</h2>
       {stillSetting && <p class="lead">{stillSetting}</p>}
@@ -36,12 +38,23 @@ const facts = ([
       {join && ways.length > 0 && <p class="ways">{s.joinLink ? 'Questions first?' : 'Contact:'} {ways.map((w, i) => <Fragment>{i > 0 && ' or '}<a href={w.to}><Text of={w.say} /></a></Fragment>)}</p>}
     </div>
     <Skyline />
-  </div>
+  </div></div>
+  <div class="way"></div>
 </section>
 
 <style>
   /* The street stands on the edge of the footer */
   .join { position: relative; z-index: 1; padding-bottom: 0; }
+  /* It is pinned under the bar, at the same place where a link stops (--pin-air is the free room over the title, see placeOf in links.ts).
+     --pin-high: how high it is, with the lower half of "You". When the screen has less, the part goes on until its ground is on the screen, so
+     nothing in it is out of reach. .way is as high as the page moves meanwhile: the ground under the street, in the colour of the footer. */
+  :global(.live) .join { z-index: auto; }
+  :global(.live) .pin { --pin-air: clamp(8px, 20svh - 152px, 28px); position: sticky; z-index: 1; top: min(var(--bar), 100svh - var(--pin-high, 0px)); margin-top: calc(-1 * var(--pin-air)); padding-top: var(--pin-air); background: var(--navy); }
+  .way { background: var(--deep); }
+  /* On a tall screen the footer is on the screen too. It waits there with the street: its words stay where they are, and its ground goes on behind the street. */
+  :global(.live .foot.waits) { position: relative; margin-top: calc(-1 * var(--pin-way)); }
+  :global(.live .foot.waits > .wrap) { position: sticky; top: var(--foot-line); }
+  :global(.live .foot.waits::after) { content: ''; display: block; height: var(--pin-way); }
   .join h2 { font-size: clamp(2.75rem, 1.6rem + 5.2vw, 8.5rem); white-space: nowrap; }
   .lead + .lead { margin-top: 0.5em; }
   .btn { margin-top: 28px; }
@@ -89,8 +102,9 @@ const facts = ([
     .lead { font-size: min(clamp(1.1875rem, 1.08rem + 0.55vw, 1.625rem), 2.9svh); }
     .btn { margin-top: clamp(14px, 7.8svh - 42px, 28px); }
     /* The street is 1400 units long, and its tallest house with "You" on the roof is 632 + 79 units high. On a low window the houses get
-       lower (--v), so that the title and the street are still seen together. */
-    .wrap { --u1: calc(100cqw / 1400); --v: clamp(0.78 * var(--u1), (var(--room) - 30px - 119 * var(--u1)) / 632, var(--u1)); display: grid; container-type: inline-size; }
+       lower (--v), so that the title and the street are still seen together. They stay at 0.78 as long as the lower half of "You" has its place
+       under the ground (37 units), and at 0.66 they stop. */
+    .wrap { --u1: calc(100cqw / 1400); --v: min(var(--u1), max(0.66 * var(--u1), (var(--room) - 30px - 119 * var(--u1)) / 632, min(0.78 * var(--u1), (var(--room) - 16px - 116 * var(--u1)) / 632))); display: grid; container-type: inline-size; }
     .ask2, .ask2 + :global(.sky) { grid-area: 1 / 1; margin-top: 0; }
     .ask2 { position: relative; z-index: 1; width: 40%; padding-bottom: calc(238 * var(--v) + clamp(56px, 16svh - 50px, 86px)); } /* over the first four houses */
     .ask2 + :global(.sky) { align-self: end; }

@@ -17,7 +17,8 @@ function placeOf(target: HTMLElement) {
 const reading = new Map<number, { seen: Element | null; top: number }>();
 function remember(hash: string) {
   const key = Date.now();
-  const seen = document.elementFromPoint(innerWidth / 2, barHeight() + innerHeight * 0.3);
+  const under = document.elementFromPoint(innerWidth / 2, barHeight() + innerHeight * 0.3);
+  const seen = under?.closest('.join') ?? under; // what is pinned in "How to join" does not say how far the visitor was
   reading.set(key, { seen, top: seen?.getBoundingClientRect().top ?? 0 });
   try {
     history.replaceState({ y: scrollY, key }, '');
