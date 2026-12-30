@@ -8,6 +8,7 @@ Read `DESIGN.md` before changing how anything looks, moves or sounds. The rules 
 - It must feel **live**. Every part shows real work that starts by itself, and every part has its own layout and its own idea of movement. Never replace a moving example with a still picture, and never make a part move without a reason. Only the street in "How to join" waits for the visitor (see below).
 - Say each thing once. Everything important is on the page without a click. Plus signs are only for the syllabus and the questions.
 - Astro, plain TypeScript and hand-written CSS. No UI library and no animation library.
+- **Colours live only in `src/themes/`.** The website has two themes, `dark-premium` and `original`, and `activeTheme` in `src/theme.config.ts` says which one is active. Never write a colour into a component: name a role, such as `var(--c-win)`. Every change must look right in both themes, and the `original` theme never changes. No button for it, no script for it, and no switching by the device of the visitor.
 - Facts come only from `src/data/program.ts` and `src/settings.ts`. Never invent a price, date, review, number, partner or badge. If something is unknown, leave it `null`: the page then hides it, and one friendly sentence in "How to join" covers what is missing.
 - Never publish trainer names, trainer scripts, lesson timings or planning notes.
 - Write simple, friendly English in short sentences. The everyday words come first, the technical name second.
@@ -22,7 +23,8 @@ Read `DESIGN.md` before changing how anything looks, moves or sounds. The rules 
 1. `npm run check`, `npm run build`, `npm test`.
 2. Look at it at 390 x 844, 1366 x 768, 1440 x 900, 1920 x 1080 and at 844 x 390 (a phone on its side), **while it moves**. A still picture does not show an overlap that lasts for a moment. Record a video, or take many pictures one after the other.
 3. Look at the wide and the narrow form of every example you touched. They are designed separately.
-4. After a change to the plan or to the top of the page: `npm run build && npm run files`. It makes the PDF and the link picture again. The PDF is the syllabus part of the page with the paper sizes from `scripts/plan.css`.
+4. After a change to the plan, to the top of the page or of the active theme: `npm run build && npm run files`. It makes the PDF and the link picture again. The PDF is the syllabus part of the page with the paper sizes from `scripts/plan.css`, always in the original colours. The link picture shows the active theme.
+5. After a change to a colour or a role: build and test with both themes, then set the active theme back. Change the tables in `DARK_PREMIUM_THEME.md` too. `ORIGINAL_COLOR_PALETTE.md` is a reference and never changes.
 
 ## How the examples work
 
@@ -35,6 +37,14 @@ An example is a small film made of HTML. The HTML holds the **finished** picture
 - Windows and papers in an example may only touch at their empty edges. In the finished picture, nothing lies on a text.
 - No headings inside an example. It has `role="img"` and an `aria-label` that tells the whole story. When you change a word in the picture, change it there too.
 - All details in an example must agree: names, numbers, times and the order of the rows. Somebody will read them.
+
+## How the colours work
+
+- `src/themes/original.css` and `src/themes/dark-premium.css` begin with the colours of the theme (`--gold`, `--lamp`), then come the roles (`--c-…`): what has which colour. Both files need the same roles, or the build stops and names what is missing.
+- `scripts/theme.mjs` writes the colours of the active theme into the styles and the drawings while the page is built. The roles are gone in the finished page, so the other theme can't flash and costs no weight.
+- Use a role that says what the thing is. If there is none, add one to both files. In the original theme it gets exactly the colour that the thing had before.
+- What only one theme needs stands at the end of its file. The theme is loaded before all other styles, so such a rule needs a higher specificity: begin it with `:root`, sometimes with `:root:root`.
+- The setting is read once, when Astro starts. After a change of `activeTheme`, start `npm run dev` again.
 
 ## How everything fits the screen
 
@@ -72,7 +82,7 @@ These cost time before. Please don't step into them again.
 - **Low screens.** A phone on its side needs its own rules. They all begin with the same line, `(max-width: 67.49em) and (max-height: 32em) and (orientation: landscape)`. The journey has no `max-height`, because a tablet on its side needs the two columns too, and `side` in `scenes.ts` must stay the same as there.
 - **Sticky things can hide their own text.** If a pinned part is taller than the screen, its last lines are never seen. `scenes.ts` writes the height of the lesson into `--high` for this reason. `npm test pinned` measures every line.
 - **What follows the scroll must finish by itself.** A visitor can stop anywhere. Use `between` in `scroll.ts`, or let the scroll only start a movement that then runs in its own time, like `toolboard()` and `skyline()` in `scenes.ts`.
-- **Look into `global.css` before you name a style value.** `--rise` and `--go` sound like movement, but they are colours. Once, the street used these names for its waits, and the dark houses lost their walls.
+- **Look into `src/themes/` before you name a style value.** `--rise` and `--go` sound like movement, but they are colours of the original theme. Once, the street used these names for its waits, and the dark houses lost their walls.
 - **What is pinned does not say how far a visitor was.** Its place on the screen is always the same. So `remember()` in `links.ts` takes the whole part, and the Back button returns to the same house.
 - **Only one thing may move a part.** Once, the scroll and a clock both moved the tool logos, and every turn of the wheel gave them a push. Now the browser flies them alone (`element.animate`) with `translate`, `rotate` and `scale`, and the mouse and the work use `transform`. Don't use transitions or CSS animations for such a flight: `.cut`, `.film:not(.run)` and `.still` switch them off inside a film. `npm test landing` follows every logo on every frame.
 - **The wall in the hero has its numbers in two files.** The places and the zoom in `Hero.astro` and in `tour.ts` must be the same, for phones and for large screens.
@@ -89,4 +99,5 @@ These cost time before. Please don't step into them again.
 - The build shortens the marks that Astro puts on every element (`data-astro-cid-…` becomes `data-c0`, see `astro.config.mjs`), because the page must stay below 100 KB. Never write such a mark by hand.
 - Everything that moves or opens starts in `src/scripts/site.ts`. Keep it as the only bundled script, so that the site still opens by double-clicking `dist/index.html`. Small shared scripts use `is:inline`.
 - Rows that open use the same markup everywhere: `data-folds`, `.fold`, a button in a heading, and `.body` (see `src/scripts/folds.ts`).
-- The page on paper has its own rules in `src/styles/print.css`. A new part probably needs a line there.
+- The page on paper has its own rules in `src/styles/print.css`. A new part probably needs a line there. The dark theme takes the original colours for paper (at the end of its file).
+- **Some things are light in the dark theme:** paper, tiles, the calendar, the two bright blocks. Words on them need `var(--ink)`. The list is at the end of `src/themes/dark-premium.css`. The check for weak colours looks at the grounds of the parent elements, not at drawings behind a text.

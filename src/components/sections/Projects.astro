@@ -93,11 +93,11 @@ const dark = [2, 4, 6];
   }
   .show { --low: calc(var(--form) * var(--least)); flex: 1 1 var(--low); min-height: var(--low); width: min(100%, 480px); align-self: center; }
   .b1 { --form: 1.355; } .b2 { --form: 1.31; } .b3 { --form: 1.478; } .b4 { --form: 1.355; } .b5 { --form: 1.286; } .b6 { --form: 1.515; } .b7 { --form: 1.235; } .b8 { --form: 1.343; }
-  .block:not(.dark) { background: var(--paper); }
-  .block.b8 { background: var(--gold); --soft: #3d3210; }
+  .block:not(.dark) { background: var(--c-tint); }
+  .block.b8 { background: var(--c-bright); --soft: var(--c-bright-soft); }
   .when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 13px; min-height: 34px; margin-bottom: 8px; padding-right: 70px; font-size: 1.0625rem; color: var(--soft); }
-  .when b { padding: 3px 12px; border-radius: 9px; background: var(--navy); color: var(--white); font-weight: 680; }
-  .dark .when b { background: var(--gold); color: var(--navy); }
+  .when b { padding: 3px 12px; border-radius: 9px; background: var(--c-tag); color: var(--c-tag-text); font-weight: 680; }
+  .dark .when b { background: var(--c-live); color: var(--c-on-live); }
   .say { max-width: 34em; font-size: 1.0625rem; line-height: 1.42; color: var(--soft); }
   .name + .text { margin-top: 8px; }
   .text :global(.toolrow) { gap: 5px 16px; margin-top: 11px; }
@@ -109,9 +109,9 @@ const dark = [2, 4, 6];
   .power { position: absolute; z-index: 1; right: var(--gutter); top: 26px; display: none; align-items: center; gap: 11px; height: 34px; font-size: 1.0625rem; font-weight: 640; touch-action: manipulation; }
   :global(.live) .power { display: flex; }
   .power::before { content: ''; position: absolute; inset: -8px -8px; }
-  .power i { position: relative; width: 56px; height: 32px; border-radius: 16px; background: #8493ab; transition: background-color 220ms ease; }
-  .power i::after { content: ''; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 12px; background: var(--white); transition: transform 260ms var(--out), width 160ms var(--out); }
-  .power[aria-checked='true'] i { background: var(--ok); }
+  .power i { position: relative; width: 56px; height: 32px; border-radius: 16px; background: var(--c-switch-off); transition: background-color 220ms ease; }
+  .power i::after { content: ''; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 12px; background: var(--c-knob); transition: transform 260ms var(--out), width 160ms var(--out); }
+  .power[aria-checked='true'] i { background: var(--c-switch-on); }
   .power[aria-checked='true'] i::after { transform: translateX(24px); }
   .power:active i::after { width: 28px; }
   .power span { display: none; }
@@ -125,10 +125,10 @@ const dark = [2, 4, 6];
 
   /* The wire. On a phone it runs from project to project, on a wide screen it comes down at the left (.trunk). */
   .branch { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; overflow: visible; pointer-events: none; }
-  .branch path { fill: none; stroke: #b9c7da; stroke-width: 4; }
-  .branch .w1 { stroke: var(--gold-deep); stroke-width: 5; stroke-dasharray: 1 2; transition: stroke-dashoffset 620ms cubic-bezier(0.45, 0, 0.3, 1); }
+  .branch path { fill: none; stroke: var(--c-wire-light); stroke-width: 4; }
+  .branch .w1 { stroke: var(--c-wire-light-on); stroke-width: 5; stroke-dasharray: 1 2; transition: stroke-dashoffset 620ms cubic-bezier(0.45, 0, 0.3, 1); }
   :global(.live) .block:not(:global(.lit)) .w1 { stroke-dashoffset: 1; opacity: 0; }
-  .branch .frame { stroke: var(--gold-deep); stroke-width: 5; stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
+  .branch .frame { stroke: var(--c-wire-light-on); stroke-width: 5; stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
   :global(.live) .block:global(.lit) .frame { animation: around 1500ms cubic-bezier(0.5, 0, 0.3, 1) 520ms both; }
   @keyframes around { 0% { stroke-dashoffset: 1; opacity: 1; } 70% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
   .trunk { display: none; }
@@ -218,8 +218,8 @@ const dark = [2, 4, 6];
     .b8 .text :global(.toolrow) { gap: 10px 22px; margin-top: 20px; }
     .b8 .text :global(.toolrow li) { gap: 9px; line-height: inherit; }
     .b8 .open { margin-top: 14px; }
-    :global(.live) .trunk { display: block; position: absolute; z-index: 1; left: calc(var(--gutter) * -0.5 - 2px); top: 0; width: 4px; background: #b9c7da; }
-    .trunk i { position: absolute; inset: 0 -0.5px; background: var(--gold-deep); transform: scaleY(0); transform-origin: 0 0; will-change: transform; }
+    :global(.live) .trunk { display: block; position: absolute; z-index: 1; left: calc(var(--gutter) * -0.5 - 2px); top: 0; width: 4px; background: var(--c-wire-light); }
+    .trunk i { position: absolute; inset: 0 -0.5px; background: var(--c-wire-light-on); transform: scaleY(0); transform-origin: 0 0; will-change: transform; }
   }
 
   /* A laptop whose browser shows all its bars: a little less room between the lines. The examples keep their size. */
@@ -235,13 +235,13 @@ const dark = [2, 4, 6];
   }
 
   /* The panel with the details: from the right on a wide screen, from below on a phone */
-  .panel { position: fixed; inset: auto 0 0; width: 100%; max-width: none; height: auto; max-height: min(88svh, 760px); margin: 0; padding: 0; border: 0; border-radius: 24px 24px 0 0; background: var(--white); color: var(--ink); overflow: hidden; overscroll-behavior: contain; transform: translateY(100%); transition: transform 380ms var(--drawer), overlay 380ms allow-discrete, display 380ms allow-discrete; }
-  .panel::backdrop { background: rgba(8, 17, 34, 0); transition: background-color 300ms ease, overlay 380ms allow-discrete, display 380ms allow-discrete; }
+  .panel { position: fixed; inset: auto 0 0; width: 100%; max-width: none; height: auto; max-height: min(88svh, 760px); margin: 0; padding: 0; border: 0; border-radius: 24px 24px 0 0; background: var(--c-panel); color: var(--c-panel-text); overflow: hidden; overscroll-behavior: contain; transform: translateY(100%); transition: transform 380ms var(--drawer), overlay 380ms allow-discrete, display 380ms allow-discrete; }
+  .panel::backdrop { background: var(--c-backdrop-none); transition: background-color 300ms ease, overlay 380ms allow-discrete, display 380ms allow-discrete; }
   .panel[open] { transform: none; }
-  .panel[open]::backdrop { background: rgba(8, 17, 34, 0.62); }
-  @starting-style { .panel[open] { transform: translateY(100%); } .panel[open]::backdrop { background: rgba(8, 17, 34, 0); } }
+  .panel[open]::backdrop { background: var(--c-backdrop); }
+  @starting-style { .panel[open] { transform: translateY(100%); } .panel[open]::backdrop { background: var(--c-backdrop-none); } }
   .sheet2 { display: flex; flex-direction: column; max-height: inherit; }
-  .top5 { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 14px 10px var(--gutter); background: var(--navy); color: var(--white); }
+  .top5 { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 14px 10px var(--gutter); background: var(--c-panel-top); color: var(--c-panel-top-text); }
   .count { font-weight: 640; }
   .x { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; touch-action: manipulation; transition: transform 160ms var(--out), background-color 160ms ease; }
   .x:active { transform: scale(0.94); }
@@ -255,7 +255,7 @@ const dark = [2, 4, 6];
   .turn button { min-height: 68px; padding: 10px var(--gutter); font-size: 1.0625rem; line-height: 1.25; font-weight: 640; touch-action: manipulation; transition: background-color 160ms ease; }
   .turn small { display: block; font-size: 1rem; font-weight: 500; color: var(--soft); }
   .turn button + button { border-left: 1px solid var(--line); text-align: right; }
-  .turn button:active { background: var(--paper); }
+  .turn button:active { background: var(--c-panel-over); }
   @media (max-width: 39.99em) { .panel h3 { font-size: 1.625rem; } }
   @media (min-width: 40em) {
     .panel { inset: 0 0 0 auto; width: min(620px, 92vw); height: 100%; max-height: none; border-radius: 0; transform: translateX(100%); }
@@ -266,7 +266,7 @@ const dark = [2, 4, 6];
     .turn button { min-height: 84px; padding: 14px 44px; }
   }
   @media (hover: hover) and (pointer: fine) {
-    .x:hover { background: var(--rise); }
-    .turn button:hover { background: var(--paper); }
+    .x:hover { background: var(--c-panel-top-over); }
+    .turn button:hover { background: var(--c-panel-over); }
   }
 </style>

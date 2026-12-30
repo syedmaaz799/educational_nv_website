@@ -36,7 +36,7 @@ if (s.termsLink) more.push(['Terms', s.termsLink]);
 </footer>
 
 <style>
-  .foot { padding-block: clamp(56px, 6.4vw, 120px) max(34px, env(safe-area-inset-bottom)); background: var(--deep); }
+  .foot { padding-block: clamp(56px, 6.4vw, 120px) max(34px, env(safe-area-inset-bottom)); background: var(--c-deep); }
   .up { display: grid; gap: 32px; }
   .up img { width: 132px; height: auto; }
   nav { display: grid; gap: 20px 48px; font-size: 1.1875rem; font-weight: 600; }
@@ -44,10 +44,10 @@ if (s.termsLink) more.push(['Terms', s.termsLink]);
   li a { display: inline-block; padding-block: 9px; text-decoration: none; }
   .reach a { overflow-wrap: anywhere; } /* a long email address */
   .huge { margin-top: clamp(30px, 4vw, 70px); font-size: min(calc((100vw - 2 * var(--gutter)) / 6.93), 254px); line-height: 1.1; letter-spacing: -0.035em; }
-  .low { display: grid; gap: 14px; margin-top: 18px; padding-top: 22px; border-top: 1px solid var(--edge); color: var(--steel); font-size: 1.0625rem; }
-  .low > :first-child { color: var(--white); font-weight: 600; }
+  .low { display: grid; gap: 14px; margin-top: 18px; padding-top: 22px; border-top: 1px solid var(--c-dark-line); color: var(--c-dark-soft); font-size: 1.0625rem; }
+  .low > :first-child { color: var(--c-dark-text); font-weight: 600; }
   .small { max-width: 52em; }
-  @media (hover: hover) and (pointer: fine) { li a:hover { color: var(--gold); } }
+  @media (hover: hover) and (pointer: fine) { li a:hover { color: var(--c-live); } }
   @media (min-width: 40em) {
     nav { display: flex; flex-wrap: wrap; align-items: start; gap: 24px 56px; } /* a group that does not fit goes to the next line */
     .page { grid-template-columns: repeat(3, auto); gap: 0 44px; }

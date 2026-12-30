@@ -1,0 +1,401 @@
+/*
+ * The original theme: navy, white and one gold. Every value is explained in ORIGINAL_COLOR_PALETTE.md. Please don't change it.
+ * How a theme works: scripts/theme.mjs. Which theme is active: src/theme.config.ts.
+ */
+:root {
+  color-scheme: only light;
+
+  /* The colours of this theme. They stay variables in the finished page. */
+  --navy: #0f1f3a;
+  --deep: #0a172e;
+  --rise: #1a2f55;
+  --edge: #34507f;
+  --steel: #b7c5db;
+  --ink: #0f1f3a;
+  --soft: #44516a;
+  --line: #d3dce8;
+  --paper: #e9eef6;
+  --white: #ffffff;
+  --gold: #ffc83d;
+  --gold-deep: #d99a00;
+  --ok: #1f9d66;
+  --go: #0b7a57;
+  --coral: #ee6546;
+
+  /* The roles: what has which colour. The build writes them into the styles and the drawings. */
+
+  /* The page */
+  --c-browser: #0f1f3a; /* the bar of the browser on phones */
+  --c-page: var(--white); /* the ground of the page */
+  --c-text: var(--ink); /* headings and texts on the page */
+  --c-focus: var(--go); /* the frame around what the keyboard is on */
+  --c-skip: var(--ink); /* the link "Skip to the main content", which only the keyboard shows */
+  --c-skip-text: var(--white); /* words on the link "Skip to the main content" */
+  --c-point: #8ea0b8; /* the small dots in lists */
+
+  /* Grounds */
+  --c-dark: var(--navy); /* the dark sections: top of the page, projects 2, 4 and 6, live class, the agent, How to join */
+  --c-deep: var(--deep); /* the darkest ground: the four weeks and the footer */
+  --c-tint: var(--paper); /* the quiet sections: projects 1, 3, 5 and 7, the lesson, the syllabus, the automation */
+  --c-bright: var(--gold); /* the two bright blocks: Day 1 and project 8 */
+
+  /* On dark grounds */
+  --c-dark-text: #fff; /* headings and names on dark grounds */
+  --c-dark-soft: var(--steel); /* supporting text on dark grounds */
+  --c-dark-line: var(--edge); /* lines and quiet frames on dark grounds */
+  --c-dark-frame: var(--edge); /* the frame of the button "How to join" in the header, before it is filled */
+  --c-dark-raised: var(--rise); /* a quiet surface that lies on a dark ground */
+  --c-bright-soft: #3d3210; /* supporting text on a bright block */
+  --c-tint-line: #c5d0df; /* lines on the quiet ground of the syllabus */
+
+  /* What is alive */
+  --c-live: var(--gold); /* what is alive, chosen or comes next: main buttons, the open tab, "You", the way so far */
+  --c-on-live: var(--navy); /* words on what is alive */
+  --c-live-line: var(--gold-deep); /* what is alive, as a thin line or a small mark in a window */
+  --c-ring: var(--gold); /* the ring around what works right now */
+  --c-wire-on: var(--gold); /* a wire that is in use */
+  --c-marker: #ffd975; /* a text that is marked with a pen */
+  --c-mark-pen: var(--gold); /* the pen behind "A web browser" and "An email address" */
+
+  /* Buttons and switches */
+  --c-btn-over: var(--navy); /* the main button under the pointer */
+  --c-btn-over-text: var(--white); /* words on the main button under the pointer */
+  --c-dark-btn-over: var(--white); /* the main button under the pointer, on dark grounds */
+  --c-dark-btn-over-text: var(--navy); /* words on the main button under the pointer, on dark grounds */
+  --c-send: var(--navy); /* the round button that sends a message */
+  --c-send-text: var(--white); /* the arrow on the round button */
+  --c-send-press: var(--gold-deep); /* the round button at the moment when it is pressed */
+  --c-press: var(--navy); /* buttons inside the examples */
+  --c-press-text: #fff; /* words on the buttons inside the examples */
+  --c-press-ok: var(--go); /* a button inside the examples when the work is done */
+  --c-switch-on: var(--ok); /* a switch that is on */
+  --c-switch-off: #8493ab; /* a switch that is off */
+  --c-knob: var(--white); /* the knob of a switch */
+
+  /* Wires and parcels */
+  --c-wire: var(--edge); /* a wire that waits, on the ground of a part */
+  --c-wire-msg: #fff; /* the short light that runs through a wire, on the ground of a part */
+  --c-wire-light: #b9c7da; /* a wire that waits, inside a window */
+  --c-wire-light-on: var(--gold-deep); /* a wire that is in use, inside a window */
+  --c-wire-light-msg: var(--navy); /* the short light that runs through a wire, inside a window */
+  --c-wire-tint: #9fb0c8; /* the wire of the automation in the questions */
+  --c-parcel: #fff; /* the small label that travels along a wire */
+  --c-parcel-text: var(--navy); /* words on the small label that travels along a wire */
+  --c-parcel-shadow: 0 0 0 1px rgba(15, 31, 58, 0.12), 0 14u 30u -8u rgba(0, 6, 20, 0.6); /* edge and shadow of the small label that travels along a wire */
+  --c-parcel-dark: var(--navy); /* the label with the name of a person, in the questions */
+  --c-parcel-dark-text: #fff; /* words on the label with the name of a person */
+
+  /* Windows */
+  --c-win: #fff; /* the inside of a window */
+  --c-pic-text: var(--ink); /* words in the examples */
+  --c-win-soft: #44516a; /* supporting words in windows and on paper */
+  --c-win-small: #56627a; /* the small line under a name in a window */
+  --c-win-line: #d3dce8; /* thin lines in windows and on paper */
+  --c-cap-line: #e1e7ef; /* the line under the title of a window */
+  --c-thin-line: #e6ecf4; /* the line between two rows of a list */
+  --c-list-line: #dfe6ef; /* the line between two parts of a paper */
+  --c-win-shadow: 0 0 0 1px rgba(15, 31, 58, 0.1), 0 3u 8u rgba(10, 23, 46, 0.08), 0 30u 60u -18u rgba(10, 23, 46, 0.42); /* edge and shadow of a window */
+  --c-win-dark-shadow: 0 2u 6u rgba(3, 9, 22, 0.35), 0 34u 70u -14u rgba(3, 9, 22, 0.8); /* the shadow of windows and paper on dark grounds */
+  --c-win-deep-shadow: 0 34u 70u -20u rgba(0, 6, 20, 0.85); /* the shadow of the windows on the board of the four weeks */
+  --c-win-low-shadow: 0 10u 22u -12u rgba(3, 9, 22, 0.6); /* the shadow of windows and phones in the top of the page, on small screens */
+  --c-win-board-shadow: 0 0 0 1px rgba(15, 31, 58, 0.12), 0 4u 10u rgba(10, 23, 46, 0.08), 0 26u 50u -18u rgba(10, 23, 46, 0.36); /* edge and shadow of a small window that lies on a board */
+  --c-win-bar: #dfe6f0; /* the bar of a browser or a row of tabs */
+  --c-canvas: #f5f8fc; /* the board on which steps are joined */
+  --c-canvas-dot: #c7d2e1; /* the dots on the board */
+
+  /* Steps on a board */
+  --c-node: #fff; /* the tile of a step */
+  --c-node-text: var(--ink); /* words and signs on the tile of a step */
+  --c-node-shadow: 0 0 0 2u #c3cfde, 0 8u 18u -6u rgba(10, 23, 46, 0.28); /* edge and shadow of the tile of a step */
+  --c-node-dark-shadow: 0 0 0 2u #fff, 0 12u 26u -8u rgba(3, 9, 22, 0.7); /* edge and shadow of the tile of a step on dark grounds */
+  --c-node-ai-shadow: 0 0 0 2u var(--navy), 0 18u 34u -10u rgba(10, 23, 46, 0.5); /* edge and shadow of the AI tile in project 4 */
+  --c-node-line: #c3cfde; /* edge of a step in the live class and in project 8 */
+  --c-node-shade: rgba(10, 23, 46, 0.35); /* shadow of a step in the live class and in project 8 */
+  --c-pill-shadow: 0 12u 26u -8u rgba(3, 9, 22, 0.7); /* the shadow of a small message on dark grounds */
+  --c-step-shadow: 0 0 0 1px #c3cfde, 0 18u 34u -14u rgba(10, 23, 46, 0.45); /* edge and shadow of the three steps in the questions */
+
+  /* Chats and fields */
+  --c-me: var(--navy); /* the message of a person */
+  --c-me-text: var(--white); /* words in the message of a person */
+  --c-ai: #e9eff7; /* the message of the AI */
+  --c-face: var(--ink); /* the round sign of an assistant */
+  --c-face-text: #fff; /* the sign on it */
+  --c-dots: #7888a3; /* the three dots while somebody thinks */
+  --c-source: #fff; /* the small label with the source of an answer */
+  --c-source-edge: #cbd6e4; /* edge of the label with the source of an answer */
+  --c-source-icon: var(--go); /* the sign on the label with the source, and the signs in a list of sources */
+  --c-field-line: #c3cedd; /* the edge of a field */
+  --c-field-glow: rgba(255, 200, 61, 0.35); /* the light around the field in which somebody writes */
+  --c-cursor: var(--gold-deep); /* the cursor */
+  --c-hint: #66728a; /* the pale words in an empty field */
+
+  /* Sheets, paper and calendars */
+  --c-sheet-line: #dbe3ed; /* the lines of a sheet */
+  --c-sheet-head: #f2f6fa; /* the numbers and the first row of a sheet */
+  --c-sheet-head-text: #566279; /* the numbers of the rows in a sheet */
+  --c-sheet-new: #fff0c4; /* the newest row */
+  --c-sheet-flash: var(--gold); /* the short light when a row arrives */
+  --c-sheet-match: #ffe7a0; /* the rows that the assistant marks in the third example */
+  --c-match-dot: var(--ok); /* the dot in front of the marked rows */
+  --c-paper: #fff; /* a sheet of paper */
+  --c-paper-shadow: 0 0 0 1px rgba(15, 31, 58, 0.1), 0 3u 8u rgba(10, 23, 46, 0.1), 0 30u 60u -18u rgba(10, 23, 46, 0.42); /* edge and shadow of a sheet of paper */
+  --c-paper-small: #56627a; /* small words at the top of a page */
+  --c-paper-rule: #dfe5ed; /* the line under the small words at the top of a page */
+  --c-paper-line: #d5deea; /* lines that stand for text */
+  --c-paper-read: var(--gold); /* the page that is read right now */
+  --c-paper-read-line: #e0a912; /* the lines on the page that is read right now */
+
+  /* Good, waiting, wrong */
+  --c-tick: var(--ok); /* the round sign "done" */
+  --c-tick-edge: #fff; /* the edge around the round sign "done" */
+  --c-good: #dcf3e6; /* the label "done" or "sent" */
+  --c-good-text: #0b6645; /* words on the label "done" or "sent" */
+  --c-done: #d8f0e3; /* the round sign in a list of finished steps */
+  --c-done-text: #0b6b4a; /* the tick in the list of finished steps */
+  --c-wait: #fff0c4; /* the label "please check" */
+  --c-wait-text: #6b4a00; /* words on the label "please check" */
+  --c-bad: #d9452b; /* what does not work, and the sign "live" */
+  --c-bad-text: #fff; /* the "!" on the sign for what does not work */
+
+  /* Tools */
+  --c-tile: #fff; /* the tile under a logo */
+  --c-tile-text: var(--navy); /* signs on a tile that are not logos */
+  --c-tile-shadow: 0 0 0 1px #cdd8e6, 0 8u 18u -8u rgba(10, 23, 46, 0.4); /* edge and shadow of the tile under a logo */
+  --c-tile-shade: rgba(10, 23, 46, 0.5); /* the shadow of the tile that works right now */
+  --c-place-line: #c3cfde; /* the empty places before the logos land */
+  --c-tell-soft: #5f6c84; /* the sentences under the tools that wait for their turn */
+  --c-tip-shadow: 0 26px 50px -16px rgba(10, 23, 46, 0.55); /* the shadow of the note about a tool */
+
+  /* Top of the page */
+  --c-board-dot: #2a4371; /* the dots of the wall */
+  --c-ghost: #172a4d; /* the large quiet windows in the wall */
+  --c-ghost-line: #1e345e; /* the lines in the large quiet windows of the wall */
+  --c-paper-under: #dfe7f1; /* the first sheet under a page */
+  --c-paper-under-2: #c3cfdf; /* the second sheet under a page */
+  --c-paper-head-line: #d5dde8; /* the line under the name of a paper */
+  --c-scan: rgba(255, 200, 61, 0.32); /* the light that runs over a page while it is read */
+  --c-scan-line: var(--gold-deep); /* the lower edge of the light that runs over a page */
+  --c-phone-hero: #050c1b; /* the phone in the third example */
+  --c-phone-hero-shadow: 0 0 0 2u #40587f, 0 34u 70u -14u rgba(3, 9, 22, 0.8); /* edge and shadow of the phone in the third example */
+  --c-tele-hero: #cfdfec; /* the ground of the chat in the third example */
+  --c-tele-hero-small: #5b6b82; /* small words in the chat of the third example */
+  --c-tele-hero-me: #d9f7c0; /* the message of the person in the chat of the third example */
+  --c-site-hero-bar: #e6ecf4; /* the bar of the browser in the fourth example */
+  --c-site-hero-dot: #b5c0d0; /* the dots in the bar of the browser in the fourth example */
+  --c-site-hero-top: #bfe8d1; /* the top of the website in the fourth example */
+  --c-bone: #e3e9f1; /* the empty parts of a website that is still made */
+  --c-address: #fff; /* the field for the address in a browser */
+  --c-address-text: var(--ink); /* the address in the fourth example */
+  --c-address-soft: #3f4d66; /* the address in project 7 */
+  --c-online: var(--go); /* the button when the website is online */
+  --c-online-text: #fff; /* words on the publish button */
+
+  /* Start from zero */
+  --c-crossed: color-mix(in srgb, var(--ink) 46%, white); /* the words that are crossed out */
+  --c-cross-line: var(--coral); /* the line through the words that are crossed out */
+  --c-task: color-mix(in srgb, var(--gold) 72%, white); /* the five tasks on Day 1 */
+  --c-task-over: var(--white); /* a task under the pointer */
+  --c-task-on: var(--navy); /* the task that runs */
+  --c-task-on-text: var(--white); /* words on the task that runs */
+  --c-task-line: #2d4a80; /* the quiet part of the line that shows the time */
+  --c-bright-shade-1: rgba(80, 52, 0, 0.12); /* the near shadow of the window on the bright block */
+  --c-bright-shade-2: rgba(80, 52, 0, 0.5); /* the far shadow of the window on the bright block */
+
+  /* Projects */
+  --c-tag: var(--navy); /* the label "Project 1" on quiet grounds */
+  --c-tag-text: var(--white); /* words on the label "Project 1" */
+  --c-panel: var(--white); /* the note "What you make and learn" */
+  --c-panel-text: var(--ink); /* words in the note "What you make and learn" */
+  --c-panel-top: var(--navy); /* the top of the note "What you make and learn" */
+  --c-panel-top-text: var(--white); /* words in the top of the note */
+  --c-panel-top-over: var(--rise); /* the round button "close" under the pointer */
+  --c-panel-over: var(--paper); /* the buttons "back" and "next" in the note, under the pointer or pressed */
+  --c-backdrop-none: rgba(8, 17, 34, 0); /* the page behind the note, before it opens */
+  --c-backdrop: rgba(8, 17, 34, 0.62); /* the page behind the note, when it is open */
+
+  /* Project 1 */
+  --c-tray: #e6edf6; /* the line "every task has its tool" */
+  --c-tray-shade: rgba(15, 31, 58, 0.16); /* the inner edge of the line "every task has its tool" */
+  --c-tray-text: #0b5c42; /* words in the line "every task has its tool" */
+  --c-tile-small-shadow: 0 0 0 1px #cfd9e6, 0 3u 6u rgba(15, 31, 58, 0.12); /* edge and shadow of the small logo tiles */
+  --c-sent-shade: rgba(10, 23, 46, 0.25); /* the shadow of the label "you checked it" */
+  --c-photo: #dfeadf; /* the ground of the large plant picture */
+  --c-photo-warm: #f6d9a6; /* the warm ground of a plant picture */
+  --c-photo-cool: #bfd9ea; /* the cool ground of a plant picture */
+  --c-photo-rose: #f3c3b5; /* the rose ground of a plant picture */
+
+  /* Project 2 */
+  --c-label: var(--gold); /* the pen under the names of the four parts */
+  --c-card-text: var(--ink); /* words on the two answers */
+  --c-card-weak: #b7c5db; /* the weak answer */
+  --c-card-weak-tag: #b63a1c; /* the words "Could be for any shop" */
+  --c-card-good: #cdebdb; /* the good answer */
+  --c-card-good-tag: #0b6645; /* the words "Made for your customers" */
+  --c-card-tag: #fff; /* the label on both answers */
+  --c-index-1: #fff; /* the cards of the library, first kind */
+  --c-index-2: #dbe5f2; /* the cards of the library, second kind */
+  --c-index-3: #b7c5db; /* the cards of the library, third kind */
+  --c-index-edge: rgba(15, 31, 58, 0.24); /* the thin edge between two cards */
+
+  /* Project 3 */
+  --c-cowork-me: #ece8df; /* the message of the person to Claude */
+  --c-row-read: #fff0c4; /* the file that is read right now */
+  --c-note: #ffe7a3; /* the note "How we sound" */
+  --c-breakfast: #ffc83d; /* the ground of the breakfast picture */
+  --c-post-1: var(--navy); /* the first post */
+  --c-post-1-text: #fff; /* words on the first post */
+  --c-post-2: #f7846a; /* the second post */
+  --c-post-3: #cdebdb; /* the third post */
+  --c-post-text: #0f1f3a; /* words on the second and third post */
+  --c-post-shadow: 0 18u 34u -12u rgba(10, 23, 46, 0.4); /* the shadow of the posts */
+
+  /* Project 4 */
+  --c-low-text: #4d5c76; /* the word "low" */
+  --c-medium-text: #7a5600; /* the word "medium" */
+  --c-high-text: #b63a1c; /* the word "high" */
+  --c-low: #e3eaf4; /* the label "low" */
+  --c-medium: #ffedb8; /* the label "medium" */
+  --c-high: #ffd9cd; /* the label "high" */
+  --c-high-tag-text: #8f2a10; /* the word on the label "high" */
+  --c-hour: #5a6880; /* the hours of the day */
+  --c-event: #2f6fe4; /* the call in the calendar */
+  --c-event-text: #fff; /* words of the call in the calendar */
+  --c-alert-shadow: 0 0 0 3u var(--gold), 0 24u 50u -14u rgba(10, 23, 46, 0.5); /* the edge and shadow of the message to the team */
+
+  /* Project 6 */
+  --c-phone: #0b1322; /* a phone */
+  --c-phone-shadow: 0 0 0 1.5u #3b4a66, 0 40u 70u -20u rgba(9, 18, 36, 0.6); /* edge and shadow of the phone in project 6 */
+  --c-phone-small-shadow: 0 0 0 1px rgba(15, 31, 58, 0.1), 0 30u 50u -20u rgba(15, 31, 58, 0.45); /* edge and shadow of the phone in project 6, on phones */
+  --c-tele: #cbdceb; /* the ground of a Telegram chat */
+  --c-tele-bar: #fff; /* the top and the bottom of a Telegram chat */
+  --c-tele-day: rgba(15, 31, 58, 0.13); /* the label with the time in a Telegram chat */
+  --c-tele-ai: #fff; /* the message of the assistant in Telegram */
+  --c-tele-me: #d9f7be; /* the message of the person in Telegram */
+  --c-tele-text: var(--navy); /* words in the message of the person in Telegram */
+  --c-tele-field: #c9d5e3; /* the edge of the field in Telegram */
+  --c-tele-blue: #2a9fd8; /* the blue of Telegram: the cursor and the round button */
+
+  /* Project 7 */
+  --c-site-text: #12372c; /* words on the website of the plant shop */
+  --c-site-ground: #cdebdb; /* the ground of the website of the plant shop */
+  --c-site: #fff; /* the plain parts of the website of the plant shop */
+  --c-site-line: #cfe0d6; /* the edge of the cards on the website of the plant shop */
+  --c-site-btn: #12372c; /* the button on the website of the plant shop */
+  --c-site-btn-text: #fff; /* words on the button of the website */
+  --c-site-dot: #b3bfd0; /* the dots in the bar of the browser */
+  --c-photo-green: #cfe6d6; /* the ground of the lily */
+  --c-photo-site: #a9d9bd; /* the ground of the large plant */
+  --c-phone-site-shadow: 0 0 0 1.5u #3b4a66, 0 30u 60u -16u rgba(9, 18, 36, 0.7); /* edge and shadow of the phone in project 7 */
+
+  /* Project 8 */
+  --c-call: var(--navy); /* the video call */
+  --c-call-shadow: 0 40u 80u -24u rgba(80, 52, 0, 0.6); /* the shadow of the video call */
+  --c-call-person: var(--rise); /* a person in the call */
+  --c-idea: #e6edf6; /* the four ideas to choose from */
+  --c-person-2: #9fd8b9; /* the round sign of Omar */
+  --c-person-3: #b9d0ee; /* the round sign of Bilal */
+  --c-person-4: #f6b5a2; /* the round sign of Sara */
+  --c-person-you: #ffffff; /* the round sign of "You" */
+
+  /* The four weeks */
+  --c-mind: #fff; /* the AI */
+  --c-mind-shadow: 0 24u 60u -10u rgba(0, 6, 20, 0.9); /* the shadow of the AI */
+  --c-say: #fff; /* answers and instructions that lie on the dark ground */
+  --c-say-shadow: 0 30u 70u -20u rgba(0, 6, 20, 0.8); /* the shadow of an answer */
+  --c-say-text: var(--navy); /* words on answers and instructions */
+  --c-say-soft: #44516a; /* small words on the instructions */
+  --c-card-sky: #ffe08a; /* the ground of the birthday card */
+  --c-card-hill: #ffd04f; /* the hill on the birthday card */
+  --c-paper-note: var(--go); /* the tips in the plan for Rome */
+  --c-paper-dot: #b9c7da; /* a time in the plan that is not known yet */
+  --c-date: #2f6fe0; /* a marked day in a calendar */
+  --c-date-text: #fff; /* the number of a marked day in a calendar */
+  --c-journey-dot: #a9b7cb; /* the dots in the bar of the browser */
+  --c-help-shadow: 0 10u 26u -6u rgba(10, 40, 70, 0.45); /* the shadow of the chat on the website */
+  --c-help-ai: #fff; /* the answer in the chat on the website, on phones */
+  --c-journey-tele-me: #d9f6c1; /* the message of the person in Telegram */
+  --c-journey-paper-line: #ccd7e5; /* lines on the three documents */
+  --c-journey-paper-read-line: #a87400; /* lines on a document while it is read */
+
+  /* The learning day */
+  --c-wall: #2d4f86; /* the wall of the house */
+  --c-wall-brick: #3b619d; /* the bricks of the wall */
+  --c-street-floor: #182c50; /* the pavement */
+  --c-step: #d5deea; /* the step in front of the door */
+  --c-frame: #e9eef6; /* the frames of the window and the door */
+  --c-pane: #14264a; /* the dark window */
+  --c-pane-lit: #ffd66e; /* the window with light */
+  --c-cat: #14264a; /* the cat */
+  --c-sill: #c3cfde; /* the board under the window, and the lamp */
+  --c-lamp-ray: #ffe7a8; /* the light of the lamp */
+  --c-bell-plate: #e9eef6; /* the plate of the bell */
+  --c-bell: #ee6546; /* the bell before somebody rings */
+  --c-sleeve: #ee6546; /* the sleeve of the hand */
+  --c-skin: #f7cda9; /* the hand */
+  --c-wall-wire: #46689f; /* a wire on the wall that waits */
+  --c-door: #b5452c; /* the door */
+  --c-door-line: #cf5a3e; /* the edges on the door */
+  --c-door-number: #ffe2a8; /* the number on the door */
+  --c-lamp-light: #ffd66e; /* the light in the small window of the door */
+  --c-peek-2: #9ed8bb; /* the second person behind the door */
+  --c-peek-3: #f5b1a0; /* the third person behind the door */
+  --c-subtitle: rgba(8, 17, 34, 0.9); /* the ground of the subtitles */
+  --c-play-track: rgba(8, 17, 34, 0.6); /* the line that shows the time of the lesson */
+  --c-play-bar: var(--coral); /* the part of the lesson that is over */
+  --c-screen-shadow: 0 40u 90u -30u rgba(10, 23, 46, 0.6); /* the shadow of the lesson */
+  --c-pick-shadow: 0 0 0 1px #cbd6e4, 0 26u 50u -14u rgba(10, 23, 46, 0.5); /* edge and shadow of a small window that opens in the class */
+  --c-pick-line: #aebcd0; /* the field in the small window of the class */
+  --c-pick-hint: #5b6880; /* the pale words in this field */
+  --c-class-msg: #eaf0f8; /* a message in the chat of the class */
+  --c-class-teacher: #ffedb8; /* the message of the teacher */
+
+  /* Syllabus */
+  --c-calendar-shadow: 0 5px 0 -1px #d5dfeb, 0 9px 0 -2px #c3cfde, 0 40px 60px -28px rgba(10, 23, 46, 0.6); /* the sheets under the calendar, and its shadow */
+  --c-strip: var(--navy); /* the strip at the top of the calendar */
+  --c-strip-text: #fff; /* the week on the strip of the calendar */
+  --c-strip-day: var(--gold); /* the day on the strip of the calendar */
+  --c-calendar-tile: #edf2f8; /* the tiles under the logos */
+  --c-calendar-line: #d3dce8; /* the line above "You make" */
+  --c-won: var(--navy); /* the small square with the number of a finished project */
+  --c-won-text: #fff; /* the number in it */
+  --c-binding-1: #8596b1; /* the rings of the calendar, left side */
+  --c-binding-2: #e6ecf5; /* the rings of the calendar, middle */
+  --c-binding-3: #7486a3; /* the rings of the calendar, right side */
+  --c-week: #fff; /* a week that is closed */
+  --c-week-no: var(--navy); /* the square with the number of a closed week */
+  --c-week-no-text: var(--gold); /* the number of a closed week */
+  --c-week-on: var(--navy); /* a week that is open */
+  --c-week-on-text: #fff; /* words of a week that is open */
+  --c-days: #fff; /* the ground under the days of an open week */
+  --c-days-text: var(--ink); /* words of the days */
+  --c-days-line: #d3dce8; /* the lines between the days */
+
+  /* The street */
+  --c-house: var(--rise); /* a house without light */
+  --c-sign: #223a66; /* the sign of a house without light */
+  --c-house-lit: #fff; /* a house with light */
+  --c-house-lit-2: #f4f7fb; /* the second house, which is a page of a library */
+  --c-house-text: var(--ink); /* words in the houses */
+  --c-sign-lit: #dfe6f0; /* the sign of a house with light */
+  --c-sign-own: var(--go); /* the sign of the last house */
+  --c-sign-own-text: #fff; /* words on the sign of the last house */
+  --c-house-line: #d6e0ec; /* lines that stand for text in the houses */
+  --c-house-ink: var(--navy); /* dark parts: a title, a question, the cursor of the last house */
+  --c-house-ink-text: #fff; /* words on the dark parts of a house */
+  --c-house-canvas: #f5f8fc; /* the board in the fourth house */
+  --c-house-canvas-dot: #c7d2e1; /* the dots on the board in the fourth house */
+  --c-house-node-line: #c3cfde; /* edge of a step in the fourth house */
+  --c-house-node-shade: rgba(10, 23, 46, 0.3); /* shadow of a step in the fourth house */
+  --c-house-say: #e3ebf5; /* an answer in the fifth house */
+  --c-house-source: #096749; /* the source of the answer in the fifth house */
+  --c-house-tele: #cbdceb; /* the chat in the sixth house */
+  --c-house-tele-me: #d9f7be; /* the message of the person in the sixth house */
+  --c-house-dots: #7888a3; /* the three dots in the sixth house */
+  --c-house-online: var(--go); /* the word "online" on the seventh house */
+  --c-house-address: #e6ecf4; /* the address on the seventh house */
+  --c-photo-shop: #b5dfc8; /* ground of the plant picture on the seventh house, green */
+  --c-photo-warm-2: #f7dfae; /* ground of the plant picture on the seventh house, warm */
+  --c-photo-cool-2: #bcd8ec; /* ground of the plant picture on the seventh house, cool */
+  --c-house-own: var(--gold); /* the last house: your own idea */
+  --c-house-own-line: #b27f00; /* the lines of the plan on the last house */
+}

@@ -35,23 +35,23 @@ const rows: [string, string, number?, boolean?][] = [['Office helper', 'Old town
 </div>
 
 <style>
-  .phone { height: 524u; padding: 9u; border-radius: 42u; background: #0b1322; box-shadow: 0 0 0 1.5u #3b4a66, 0 40u 70u -20u rgba(9, 18, 36, 0.6); }
-  .scr { display: flex; flex-direction: column; height: 100%; border-radius: 34u; background: #cbdceb; overflow: hidden; }
-  .hd { display: flex; align-items: center; gap: 12u; padding: 13u 20u 9u; background: #fff; }
+  .phone { height: 524u; padding: 9u; border-radius: 42u; background: var(--c-phone); box-shadow: var(--c-phone-shadow); }
+  .scr { display: flex; flex-direction: column; height: 100%; border-radius: 34u; background: var(--c-tele); overflow: hidden; }
+  .hd { display: flex; align-items: center; gap: 12u; padding: 13u 20u 9u; background: var(--c-tele-bar); }
   .hd :global(img) { width: 38u; height: 38u; }
   .hd b { display: block; font-size: 19u; line-height: 1.2; font-weight: 700; }
-  .hd small { display: block; font-size: 15u; line-height: 1.3; color: #56627a; }
+  .hd small { display: block; font-size: 15u; line-height: 1.3; color: var(--c-win-small); }
   .tk { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7u; padding: 9u 11u; }
-  .day { align-self: center; padding: 2u 13u; border-radius: 14u; background: rgba(15, 31, 58, 0.13); font-size: 14.6u; font-weight: 600; }
-  .tg { align-self: flex-start; max-width: 92%; padding: 7u 13u; border-radius: 17u 17u 17u 5u; background: #fff; font-size: 17u; line-height: 1.28; }
-  .tg.me { align-self: flex-end; background: #d9f7be; border-radius: 17u 17u 5u 17u; }
+  .day { align-self: center; padding: 2u 13u; border-radius: 14u; background: var(--c-tele-day); font-size: 14.6u; font-weight: 600; }
+  .tg { align-self: flex-start; max-width: 92%; padding: 7u 13u; border-radius: 17u 17u 17u 5u; background: var(--c-tele-ai); font-size: 17u; line-height: 1.28; }
+  .tg.me { align-self: flex-end; background: var(--c-tele-me); border-radius: 17u 17u 5u 17u; }
   .tg.dots { padding: 14u 17u; }
   .wr, .hd { flex: none; }
-  .wr { display: flex; align-items: center; gap: 8u; padding: 7u 10u 12u; background: #fff; }
-  .wr > .swap { flex: 1; align-items: center; height: 38u; padding: 0 15u; border: 1.5px solid #c9d5e3; border-radius: 21u; font-size: 16u; overflow: hidden; white-space: nowrap; --caret: #2a9fd8; }
-  .wr .hint { color: #66728a; }
-  .wr .send { width: 38u; height: 38u; background: #2a9fd8; }
-  .clock { color: var(--white); display: flex; align-items: center; gap: 15u; }
+  .wr { display: flex; align-items: center; gap: 8u; padding: 7u 10u 12u; background: var(--c-tele-bar); }
+  .wr > .swap { flex: 1; align-items: center; height: 38u; padding: 0 15u; border: 1.5px solid var(--c-tele-field); border-radius: 21u; font-size: 16u; overflow: hidden; white-space: nowrap; --caret: var(--c-tele-blue); }
+  .wr .hint { color: var(--c-hint); }
+  .wr .send { width: 38u; height: 38u; background: var(--c-tele-blue); }
+  .clock { color: var(--c-dark-text); display: flex; align-items: center; gap: 15u; }
   .clock svg { width: 52u; height: 52u; }
   .clock b { font-size: 25u; line-height: 1.15; font-weight: 740; letter-spacing: -0.02em; }
   .m { transform-origin: 20px 20px; animation: turn 14s linear infinite; }
@@ -62,11 +62,11 @@ const rows: [string, string, number?, boolean?][] = [['Office helper', 'Old town
   .sheet td { padding: 11u 9u; }
   .sheet td:nth-child(3) { width: 111u; }
   .sheet td:last-child { width: 40u; padding: 0; }
-  .star { display: grid; place-items: center; color: var(--gold-deep); }
+  .star { display: grid; place-items: center; color: var(--c-live-line); }
   .star svg { width: 24u; height: 24u; }
   /* On a phone, the chat needs no phone around it. */
   @container (max-width: 500px) {
-    .phone { height: 364u; padding: 0; border-radius: 17u; background: none; box-shadow: 0 0 0 1px rgba(15, 31, 58, 0.1), 0 30u 50u -20u rgba(15, 31, 58, 0.45); }
+    .phone { height: 364u; padding: 0; border-radius: 17u; background: none; box-shadow: var(--c-phone-small-shadow); }
     .scr { border-radius: 17u; }
     .hd { padding: 7u 14u; }
     .hd :global(img) { width: 34u; height: 34u; }

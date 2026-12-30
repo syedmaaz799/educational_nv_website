@@ -33,25 +33,25 @@ const parts = [
 <style>
   .prompt { min-height: 266u; }
   .prompt .cap { height: 42u; }
-  .weak { padding: 18u 20u; font-size: 29u; line-height: 1.22; font-weight: 680; letter-spacing: -0.02em; --caret: var(--gold-deep); }
+  .weak { padding: 18u 20u; font-size: 29u; line-height: 1.22; font-weight: 680; letter-spacing: -0.02em; --caret: var(--c-cursor); }
   dl { padding: 1u 20u 3u; }
   dl div { padding: 5u 0 6u; }
-  dl div + div { border-top: 1px solid #dfe6ef; }
-  dt { width: max-content; padding: 0 7u; margin-left: -7u; background: var(--gold); font-size: 15u; line-height: 1.4; font-weight: 680; }
+  dl div + div { border-top: 1px solid var(--c-list-line); }
+  dt { width: max-content; padding: 0 7u; margin-left: -7u; background: var(--c-label); font-size: 15u; line-height: 1.4; font-weight: 680; }
   dd { font-size: 17.5u; line-height: 1.32; }
-  .card { position: relative; min-height: 146u; padding: 15u 20u 48u; border-radius: 22u 22u 6u 22u; font-size: 19u; line-height: 1.36; color: var(--ink); }
-  .bad { background: #b7c5db; }
-  .good { background: #cdebdb; }
-  .say { position: absolute; left: 14u; bottom: 11u; display: flex; align-items: center; gap: 7u; padding: 3u 12u 3u 8u; border-radius: 16u; background: #fff; font-size: 16u; font-weight: 680; }
+  .card { position: relative; min-height: 146u; padding: 15u 20u 48u; border-radius: 22u 22u 6u 22u; font-size: 19u; line-height: 1.36; color: var(--c-card-text); }
+  .bad { background: var(--c-card-weak); }
+  .good { background: var(--c-card-good); }
+  .say { position: absolute; left: 14u; bottom: 11u; display: flex; align-items: center; gap: 7u; padding: 3u 12u 3u 8u; border-radius: 16u; background: var(--c-card-tag); font-size: 16u; font-weight: 680; }
   .say :global(svg) { width: 17u; height: 17u; }
-  .bad .say { color: #b63a1c; }
-  .good .say { color: #0b6645; }
-  .library { display: flex; align-items: flex-end; justify-content: space-between; gap: 14u; height: 42u; color: #fff; }
+  .bad .say { color: var(--c-card-weak-tag); }
+  .good .say { color: var(--c-card-good-tag); }
+  .library { display: flex; align-items: flex-end; justify-content: space-between; gap: 14u; height: 42u; color: var(--c-dark-text); }
   .cards { display: flex; align-items: flex-end; }
-  .cards i { width: 27u; height: 37u; margin-right: -7u; border-radius: 6u 6u 3u 3u; background: #fff; box-shadow: 0 0 0 1px rgba(15, 31, 58, 0.24); }
-  .cards i:nth-child(3n + 1) { height: 33u; background: #dbe5f2; }
-  .cards i:nth-child(4n) { height: 40u; background: #b7c5db; }
-  .cards .new { height: 42u; background: var(--gold); }
+  .cards i { width: 27u; height: 37u; margin-right: -7u; border-radius: 6u 6u 3u 3u; background: var(--c-index-1); box-shadow: 0 0 0 1px var(--c-index-edge); }
+  .cards i:nth-child(3n + 1) { height: 33u; background: var(--c-index-2); }
+  .cards i:nth-child(4n) { height: 40u; background: var(--c-index-3); }
+  .cards .new { height: 42u; background: var(--c-live); }
   .num b { font-size: 20u; line-height: 1.2; font-weight: 700; white-space: nowrap; }
   @container (max-width: 400px) {
     .prompt { min-height: 253u; }

@@ -4,7 +4,7 @@ import Icon from '../pictures/Icon.astro';
 import Logo from '../Logo.astro';
 import Plant from '../pictures/Plant.astro';
 const asks: [string, number, number][] = [['Make a website for my small plant shop.', 0.4, 2.3], ['Use green, and add a big picture.', 4.6, 6.2], ['Show my three best plants.', 8.2, 9.6]];
-const plants = [['Peace lily', 'lily', '#cfe6d6'], ['Cactus', 'cactus', '#f6d9a6'], ['Fern', 'fern', '#bfd9ea']] as const;
+const plants = [['Peace lily', 'lily', 'var(--c-photo-green)'], ['Cactus', 'cactus', 'var(--c-photo-warm)'], ['Fern', 'fern', 'var(--c-photo-cool)']] as const;
 ---
 <div class="pic film" data-film="16.5" data-first="6" role="img" aria-label="Example: you write to Lovable, Make a website for my small plant shop. A page appears. You write, Use green, and add a big picture. The page changes. You write, Show my three best plants. Three plants appear. Then you press Publish, and the website is online, on a computer and on a phone.">
   <div style="--w:1240;--h:604;--nh:432">
@@ -19,7 +19,7 @@ const plants = [['Peace lily', 'lily', '#cfe6d6'], ['Cactus', 'cactus', '#f6d9a6
             <p class="s up" data-in="3.45">Tell us about your window. We help you choose.</p>
             <span class="cta up" data-in="3.7">Ask a question</span>
           </div>
-          <div class="photo soft-in" data-in="6.9"><Plant ground="#a9d9bd" /></div>
+          <div class="photo soft-in" data-in="6.9"><Plant ground="var(--c-photo-site)" /></div>
         </div>
         <div class="three">{plants.map(([name, of, ground], i) => <div class="soft-in" data-in={(10 + i * 0.28).toFixed(2)}><Plant of={of} ground={ground} /><b>{name}</b></div>)}</div>
       </div>
@@ -32,23 +32,23 @@ const plants = [['Peace lily', 'lily', '#cfe6d6'], ['Cactus', 'cactus', '#f6d9a6
     </div>
 
     <div class="mobile from-r at w" data-in="13.2" style="--x:1030;--y:262;--s:190">
-      <div class="scr2"><b>Green Corner</b><p>Plants for small rooms</p><span>Ask a question</span><Plant ground="#a9d9bd" /></div>
+      <div class="scr2"><b>Green Corner</b><p>Plants for small rooms</p><span>Ask a question</span><Plant ground="var(--c-photo-site)" /></div>
     </div>
   </div>
 </div>
 
 <style>
-  .site { height: 570u; border-radius: 18u; color: #12372c; }
-  .bar { position: relative; z-index: 2; display: flex; align-items: center; gap: 9u; height: 52u; padding: 0 16u 0 20u; background: #dfe6f0; }
-  .bar i { width: 13u; height: 13u; border-radius: 50%; background: #b3bfd0; }
-  .url { flex: 1; max-width: 620u; margin: 0 auto 0 34u; padding: 0 18u; height: 36u; border-radius: 10u; background: #fff; display: flex; align-items: center; font-size: 17u; color: #3f4d66; }
-  .draft { color: #66728a; }
-  .pub b { display: grid; place-items: center; height: 38u; padding: 0 20u; border-radius: 10u; font-size: 17u; font-weight: 700; color: #fff; }
-  .p1 { background: var(--navy); transition: transform 150ms var(--out), background-color 150ms ease; }
-  .pub .p1:global([data-now='press']) { transform: scale(0.93); background: var(--gold); color: var(--navy); }
-  .p2 { background: var(--go); }
-  .page { position: relative; height: 518u; padding: 0 54u; overflow: hidden; background: #fff; }
-  .green { position: absolute; inset: 0 0 auto; height: 324u; background: #cdebdb; }
+  .site { height: 570u; border-radius: 18u; color: var(--c-site-text); }
+  .bar { position: relative; z-index: 2; display: flex; align-items: center; gap: 9u; height: 52u; padding: 0 16u 0 20u; background: var(--c-win-bar); }
+  .bar i { width: 13u; height: 13u; border-radius: 50%; background: var(--c-site-dot); }
+  .url { flex: 1; max-width: 620u; margin: 0 auto 0 34u; padding: 0 18u; height: 36u; border-radius: 10u; background: var(--c-address); display: flex; align-items: center; font-size: 17u; color: var(--c-address-soft); }
+  .draft { color: var(--c-hint); }
+  .pub b { display: grid; place-items: center; height: 38u; padding: 0 20u; border-radius: 10u; font-size: 17u; font-weight: 700; color: var(--c-online-text); }
+  .p1 { background: var(--c-press); transition: transform 150ms var(--out), background-color 150ms ease; }
+  .pub .p1:global([data-now='press']) { transform: scale(0.93); background: var(--c-live); color: var(--c-on-live); }
+  .p2 { background: var(--c-online); }
+  .page { position: relative; height: 518u; padding: 0 54u; overflow: hidden; background: var(--c-site); }
+  .green { position: absolute; inset: 0 0 auto; height: 324u; background: var(--c-site-ground); }
   :global(.live) .film .green { transition: clip-path 900ms var(--inout); }
   :global(.live) .film:not(:global(.done)) .green:not(:global(.in)) { clip-path: inset(0 100% 0 0); }
   .nav { position: relative; display: flex; align-items: center; gap: 34u; height: 64u; font-size: 18u; font-weight: 550; }
@@ -56,13 +56,13 @@ const plants = [['Peace lily', 'lily', '#cfe6d6'], ['Cactus', 'cactus', '#f6d9a6
   .top4 { position: relative; display: grid; grid-template-columns: 1fr 380u; gap: 30u; height: 250u; }
   .h { font-size: 57u; line-height: 0.98; font-weight: 780; letter-spacing: -0.04em; }
   .s { margin-top: 12u; font-size: 20u; line-height: 1.36; max-width: 22em; }
-  .cta { display: inline-block; margin-top: 14u; padding: 10u 24u; border-radius: 28u; background: #12372c; color: #fff; font-size: 18.5u; font-weight: 680; }
+  .cta { display: inline-block; margin-top: 14u; padding: 10u 24u; border-radius: 28u; background: var(--c-site-btn); color: var(--c-site-btn-text); font-size: 18.5u; font-weight: 680; }
   .photo { align-self: end; }
   .photo :global(svg) { width: 100%; height: 242u; border-radius: 16u 16u 0 0; }
   :global(.live) .film .photo { transition: transform 900ms var(--out), opacity 200ms ease; transform-origin: 50% 100%; }
   :global(.live) .film:not(:global(.done)) .photo:not(:global(.in)) { transform: translateY(40u) scale(0.5); opacity: 0; }
   .three { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22u; margin-top: 26u; padding-left: 230u; }
-  .three div { border-radius: 14u; overflow: hidden; box-shadow: 0 0 0 1px #cfe0d6; font-size: 19u; background: #fff; }
+  .three div { border-radius: 14u; overflow: hidden; box-shadow: 0 0 0 1px var(--c-site-line); font-size: 19u; background: var(--c-site); }
   .three b { display: block; padding: 8u 16u 10u; font-weight: 700; }
   .three :global(svg) { width: 100%; height: 112u; }
   :global(.live) .film .three div { transition: transform 700ms var(--out), opacity 200ms ease; }
@@ -70,7 +70,7 @@ const plants = [['Peace lily', 'lily', '#cfe6d6'], ['Cactus', 'cactus', '#f6d9a6
 
   .write { display: flex; flex-direction: column; min-height: 230u; }
   .write ul { display: grid; align-content: end; flex: 1; padding: 18u 18u 14u; }
-  .write li { grid-area: 1 / 1; justify-self: end; align-self: end; padding: 13u 19u; border-radius: 20u 20u 6u 20u; background: var(--navy); color: #fff; font-size: 20u; line-height: 1.35; }
+  .write li { grid-area: 1 / 1; justify-self: end; align-self: end; padding: 13u 19u; border-radius: 20u 20u 6u 20u; background: var(--c-me); color: var(--c-me-text); font-size: 20u; line-height: 1.35; }
   /* The old message moves up and out, and only then the next one comes */
   html:not(:global(.live)) .write li:not(:last-child) { display: none; }
   :global(.live) .film .write li { transition: transform 460ms var(--out) 130ms, opacity 180ms ease 130ms; }
@@ -79,11 +79,11 @@ const plants = [['Peace lily', 'lily', '#cfe6d6'], ['Cactus', 'cactus', '#f6d9a6
   .ask { font-size: 18u; }
   .ask .swap { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
 
-  .mobile { padding: 7u; border-radius: 34u; background: #0b1322; box-shadow: 0 0 0 1.5u #3b4a66, 0 30u 60u -16u rgba(9, 18, 36, 0.7); }
-  .scr2 { height: 326u; padding: 22u 17u 0; border-radius: 27u; background: #cdebdb; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; color: #12372c; }
+  .mobile { padding: 7u; border-radius: 34u; background: var(--c-phone); box-shadow: var(--c-phone-site-shadow); }
+  .scr2 { height: 326u; padding: 22u 17u 0; border-radius: 27u; background: var(--c-site-ground); overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; color: var(--c-site-text); }
   .scr2 b { font-size: 15.5u; font-weight: 780; }
   .scr2 p { margin: 10u 0 9u; font-size: 27u; line-height: 1; font-weight: 780; letter-spacing: -0.035em; }
-  .scr2 span { padding: 7u 13u; border-radius: 16u; background: #12372c; color: #fff; font-size: 15.5u; font-weight: 680; }
+  .scr2 span { padding: 7u 13u; border-radius: 16u; background: var(--c-site-btn); color: var(--c-site-btn-text); font-size: 15.5u; font-weight: 680; }
   .scr2 :global(svg) { width: calc(100% + 34 * var(--u)); max-width: none; height: 154u; margin: auto -17u 0; }
 
   @container (max-width: 500px) {

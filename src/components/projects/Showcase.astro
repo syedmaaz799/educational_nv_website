@@ -2,7 +2,7 @@
 /* Project 8. The last day: everyone shows a project. Then the light goes to you. */
 import Icon from '../pictures/Icon.astro';
 import Logo from '../Logo.astro';
-const people = [['L', 'Lina', '#ffc83d', '0.1-4.6'], ['O', 'Omar', '#9fd8b9', '4.6-9.2'], ['B', 'Bilal', '#b9d0ee', ''], ['S', 'Sara', '#f6b5a2', ''], ['Y', 'You', '#ffffff', '9.2-99']];
+const people = [['L', 'Lina', 'var(--c-live)', '0.1-4.6'], ['O', 'Omar', 'var(--c-person-2)', '4.6-9.2'], ['B', 'Bilal', 'var(--c-person-3)', ''], ['S', 'Sara', 'var(--c-person-4)', ''], ['Y', 'You', 'var(--c-person-you)', '9.2-99']];
 ---
 <div class="pic film" data-film="15" data-first="1.7" role="img" aria-label="Example: the last day of the program, in a video call. Lina shows an assistant for a clinic. It answers a question about the opening hours. Omar shows an automation that sends a reminder to a sports club every Friday. Then it is your turn to show your own project.">
   <div style="--w:860;--h:584;--nh:470">
@@ -36,8 +36,8 @@ const people = [['L', 'Lina', '#ffc83d', '0.1-4.6'], ['O', 'Omar', '#9fd8b9', '4
 </div>
 
 <style>
-  .call { height: 584u; padding: 18u; border-radius: 26u; background: var(--navy); color: #fff; box-shadow: 0 40u 80u -24u rgba(80, 52, 0, 0.6); }
-  .shared { height: 396u; border-radius: 14u; background: #fff; color: var(--ink); overflow: hidden; --soft: #44516a; }
+  .call { height: 584u; padding: 18u; border-radius: 26u; background: var(--c-call); color: var(--c-dark-text); box-shadow: var(--c-call-shadow); }
+  .shared { height: 396u; border-radius: 14u; background: var(--c-win); color: var(--c-pic-text); overflow: hidden; --soft: var(--c-win-soft); }
   .show2 { height: 100%; }
   .show2 > * { min-height: 0; }
   .chat .head { padding: 17u 26u; }
@@ -46,22 +46,22 @@ const people = [['L', 'Lina', '#ffc83d', '0.1-4.6'], ['O', 'Omar', '#9fd8b9', '4
   .chat .talk { padding: 28u; gap: 17u; }
   .chat .msg { font-size: 23u; }
   .two { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; }
-  .two .net { --wire: #b9c7da; }
+  .two .net { --wire: var(--c-wire-light); }
   .two .node { width: auto; }
-  .two .b { width: 112u; height: 112u; border-radius: 26u; box-shadow: 0 0 0 2u #c3cfde, 0 12u 26u -8u rgba(10, 23, 46, 0.35); }
+  .two .b { width: 112u; height: 112u; border-radius: 26u; box-shadow: 0 0 0 2u var(--c-node-line), 0 12u 26u -8u var(--c-node-shade); }
   .two .b > :is(:global(img), svg) { width: 54u; height: 54u; }
   .two .tick { width: 32u; height: 32u; }
-  .two .t { color: var(--ink); font-size: 20u; margin-top: 15u; }
-  .you { display: flex; flex-direction: column; justify-content: center; padding: 0 46u; --caret: var(--gold-deep); }
-  .q { font-size: 23u; color: #44516a; }
+  .two .t { color: var(--c-pic-text); font-size: 20u; margin-top: 15u; }
+  .you { display: flex; flex-direction: column; justify-content: center; padding: 0 46u; --caret: var(--c-cursor); }
+  .q { font-size: 23u; color: var(--c-win-soft); }
   .a { margin-top: 5u; font-size: 46u; line-height: 1.04; font-weight: 760; letter-spacing: -0.035em; text-wrap: balance; }
   .you ul { display: flex; flex-wrap: wrap; gap: 9u; margin-top: 26u; }
-  .you li { padding: 9u 17u; border-radius: 22u; background: #e6edf6; font-size: 18.5u; font-weight: 640; }
-  .now { margin: 15u 6u 13u; font-size: 19u; font-weight: 600; color: #fff; }
+  .you li { padding: 9u 17u; border-radius: 22u; background: var(--c-idea); font-size: 18.5u; font-weight: 640; }
+  .now { margin: 15u 6u 13u; font-size: 19u; font-weight: 600; color: var(--c-dark-text); }
   .people { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12u; }
-  .people li { position: relative; display: flex; align-items: center; justify-content: center; gap: 12u; height: 92u; border-radius: 14u; background: var(--rise); font-size: 19u; font-weight: 620; }
-  .who { font-style: normal; display: grid; place-items: center; width: 48u; height: 48u; border-radius: 50%; color: var(--navy); font-size: 21u; font-weight: 760; }
-  .spot { position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 4u var(--gold); }
+  .people li { position: relative; display: flex; align-items: center; justify-content: center; gap: 12u; height: 92u; border-radius: 14u; background: var(--c-call-person); font-size: 19u; font-weight: 620; }
+  .who { font-style: normal; display: grid; place-items: center; width: 48u; height: 48u; border-radius: 50%; color: var(--c-on-live); font-size: 21u; font-weight: 760; }
+  .spot { position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 4u var(--c-ring); }
   @container (max-width: 500px) {
     .call { height: 470u; padding: 10u; border-radius: 20u; }
     .shared { height: 316u; border-radius: 12u; }

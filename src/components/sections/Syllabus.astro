@@ -83,7 +83,7 @@ const ready = (week: number) => {
 </section>
 
 <style>
-  .syl { background: var(--paper); --line: #c5d0df; }
+  .syl { background: var(--c-tint); --line: var(--c-tint-line); }
   .grid { display: grid; gap: 24px; margin-top: clamp(18px, 4svh - 6px, 28px); }
   .head { display: grid; justify-items: start; align-content: start; }
   .head .go { margin-top: 12px; }
@@ -92,25 +92,25 @@ const ready = (week: number) => {
    * It is as high as the screen allows, so that the title, the calendar and the link are seen together. Its number, tiles and words follow that height,
    * and the fullest day (day 21) still has room: npm test leaves measures it. */
   .calendar { --high: clamp(348px, 26svh + 170px, 420px); --num: clamp(4.5rem, 14svh - 20px, 7rem); --tile: clamp(32px, 7svh - 14px, 52px); --pad: clamp(8px, 2svh - 6px, 12px); position: relative; width: 100%; max-width: 560px; perspective: 1500px; perspective-origin: 50% 20%; }
-  .calendar ol { position: relative; height: var(--high); border-radius: 22px; background: #fff; box-shadow: 0 5px 0 -1px #d5dfeb, 0 9px 0 -2px #c3cfde, 0 40px 60px -28px rgba(10, 23, 46, 0.6); }
+  .calendar ol { position: relative; height: var(--high); border-radius: 22px; background: var(--c-paper); box-shadow: var(--c-calendar-shadow); }
   .calendar li { position: absolute; inset: 0; visibility: hidden; transform-origin: 50% 0; }
   .calendar li.on { visibility: visible; }
   .calendar li:global(.off) { z-index: 2; visibility: hidden; opacity: 0; transform: rotateX(104deg); transition: transform 720ms cubic-bezier(0.6, 0, 0.5, 1), opacity 140ms ease 560ms, visibility 0s 720ms; }
-  .calendar a { --in: 22px; display: grid; grid-template: auto auto auto 1fr auto / minmax(0, 1fr) auto; align-items: start; height: 100%; padding: 0 var(--in); border-radius: 22px; background: #fff; text-decoration: none; overflow: hidden; touch-action: manipulation; }
+  .calendar a { --in: 22px; display: grid; grid-template: auto auto auto 1fr auto / minmax(0, 1fr) auto; align-items: start; height: 100%; padding: 0 var(--in); border-radius: 22px; background: var(--c-paper); text-decoration: none; overflow: hidden; touch-action: manipulation; }
   .strip, strong, .makes, .won { grid-column: 1 / -1; }
-  .strip { display: flex; justify-content: space-between; margin-inline: calc(var(--in) * -1); padding: 18px var(--in) 8px; background: var(--navy); color: #fff; font-size: 1.0625rem; line-height: 1.35; font-weight: 620; }
-  .strip :last-child { color: var(--gold); font-weight: 700; }
+  .strip { display: flex; justify-content: space-between; margin-inline: calc(var(--in) * -1); padding: 18px var(--in) 8px; background: var(--c-strip); color: var(--c-strip-text); font-size: 1.0625rem; line-height: 1.35; font-weight: 620; }
+  .strip :last-child { color: var(--c-strip-day); font-weight: 700; }
   .big { margin: var(--pad) 0 0 -0.04em; font-size: var(--num); line-height: 0.9; letter-spacing: -0.07em; font-weight: 790; }
   .with { align-self: center; display: grid; grid-template-columns: repeat(2, auto); gap: 9px; margin-top: var(--pad); }
-  .with i { display: grid; place-items: center; width: var(--tile); height: var(--tile); border-radius: 27%; background: #edf2f8; }
+  .with i { display: grid; place-items: center; width: var(--tile); height: var(--tile); border-radius: 27%; background: var(--c-calendar-tile); }
   .with :global(img) { width: 54%; height: 54%; object-fit: contain; }
   strong { margin-top: var(--pad); font-size: 1.375rem; line-height: 1.12; letter-spacing: -0.024em; font-weight: 740; text-wrap: balance; }
-  .makes { margin-top: var(--pad); padding-top: var(--pad); border-top: 1px solid #d3dce8; font-size: 1.0625rem; line-height: 1.34; }
+  .makes { margin-top: var(--pad); padding-top: var(--pad); border-top: 1px solid var(--c-calendar-line); font-size: 1.0625rem; line-height: 1.34; }
   .makes small { display: block; font-size: 1rem; font-weight: 640; color: var(--soft); }
-  .won { display: flex; align-items: center; gap: 12px; margin-inline: calc(var(--in) * -1); padding: var(--pad) var(--in); background: var(--gold); font-size: 1.125rem; font-weight: 700; }
-  .won b { display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 0.5em; background: var(--navy); color: #fff; font-weight: 760; }
+  .won { display: flex; align-items: center; gap: 12px; margin-inline: calc(var(--in) * -1); padding: var(--pad) var(--in); background: var(--c-live); font-size: 1.125rem; font-weight: 700; }
+  .won b { display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 0.5em; background: var(--c-won); color: var(--c-won-text); font-weight: 760; }
   .rings { position: absolute; left: 8%; right: 8%; top: -11px; z-index: 3; display: flex; justify-content: space-between; }
-  .rings i { width: 9px; height: 25px; border-radius: 5px; background: linear-gradient(90deg, #8596b1, #e6ecf5 45%, #7486a3); }
+  .rings i { width: 9px; height: 25px; border-radius: 5px; background: linear-gradient(90deg, var(--c-binding-1), var(--c-binding-2) 45%, var(--c-binding-3)); }
   @media (max-width: 24em) { .rings i:nth-child(even) { display: none; } }
   @media (max-width: 22.49em) { .calendar { --high: 362px; } }
   @media (hover: hover) and (pointer: fine) {
@@ -118,11 +118,11 @@ const ready = (week: number) => {
     .calendar:hover li.on { transform: rotateX(9deg); }
   }
 
-  /* ---------- The weeks: four folders. The open one is navy, with its days on a white sheet ---------- */
-  .week { --size: clamp(1.4375rem, 1.1rem + 1.2vw, 2.375rem); --say: 1.1875rem; --edge: 14px; border: 0 !important; border-radius: 22px; background: #fff; transition: background-color 260ms ease, color 260ms ease; }
+  /* ---------- The weeks: four folders. The open one has the ground of the dark parts, with its days on a sheet ---------- */
+  .week { --size: clamp(1.4375rem, 1.1rem + 1.2vw, 2.375rem); --say: 1.1875rem; --edge: 14px; border: 0 !important; border-radius: 22px; background: var(--c-week); transition: background-color 260ms ease, color 260ms ease; }
   .week + .week { margin-top: 10px; }
   .week > h3 > button { align-items: center; padding: var(--edge) 16px var(--edge) 14px; }
-  .no2 { flex: none !important; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 0.5em; background: var(--navy); color: var(--gold); font-weight: 790; letter-spacing: -0.04em; transition: background-color 260ms ease, color 260ms ease; }
+  .no2 { flex: none !important; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 0.5em; background: var(--c-week-no); color: var(--c-week-no-text); font-weight: 790; letter-spacing: -0.04em; transition: background-color 260ms ease, color 260ms ease; }
   .week > h3 > button > span:not(.sign) { flex: 1; min-width: 0; }
   .wk { display: block; margin-bottom: 2px; color: var(--soft); font-size: 1.0625rem; line-height: 1.3; font-weight: 640; letter-spacing: 0; }
   .week > h3 { font-size: var(--size); }
@@ -132,14 +132,14 @@ const ready = (week: number) => {
   .sign { width: 30px !important; height: 30px !important; }
   .sign::before, .sign::after { left: 3px !important; top: 13px !important; width: 24px !important; height: 3px !important; }
   .day .sign { margin-block: -3px; transform: scale(0.72); transform-origin: 100% 50%; } /* it does not make the row higher than its words */
-  .week:global(.on), html:not(:global(.js)) .week { background: var(--navy); color: #fff; }
-  .week:global(.on) > :is(h3, .ready), html:not(:global(.js)) .week > :is(h3, .ready) { --soft: var(--steel); }
-  .week:global(.on) .no2, html:not(:global(.js)) .no2 { background: var(--gold); color: var(--navy); }
+  .week:global(.on), html:not(:global(.js)) .week { background: var(--c-week-on); color: var(--c-week-on-text); }
+  .week:global(.on) > :is(h3, .ready), html:not(:global(.js)) .week > :is(h3, .ready) { --soft: var(--c-dark-soft); }
+  .week:global(.on) .no2, html:not(:global(.js)) .no2 { background: var(--c-live); color: var(--c-on-live); }
 
-  .panel { margin: 0 6px 6px; padding: 16px 16px 4px; border-radius: 17px; background: #fff; color: var(--ink); }
+  .panel { margin: 0 6px 6px; padding: 16px 16px 4px; border-radius: 17px; background: var(--c-days); color: var(--c-days-text); }
   .tech { color: var(--soft); font-size: 1rem; }
   .panel > .tech { padding-bottom: 12px; }
-  .day { position: relative; --line: #d3dce8; }
+  .day { position: relative; --line: var(--c-days-line); }
   .day:last-child { border-bottom: 0; }
   .day h4 { font-size: var(--say); line-height: 1.3; font-weight: 660; letter-spacing: -0.012em; }
   .day h4 button { padding-block: 16px; }
@@ -149,18 +149,18 @@ const ready = (week: number) => {
   .more { display: grid; gap: 20px 44px; padding: 2px 0 28px; font-size: 1.0625rem; line-height: 1.5; }
   .more dt { margin-bottom: 4px; font-weight: 680; }
   .more dd { color: var(--soft); }
-  .more .make dd { color: var(--ink); }
+  .more .make dd { color: var(--c-days-text); }
   .more .part { margin-top: 10px; }
   .more .tech :is(dt, dd) { display: inline; font-weight: 400; color: var(--soft); }
   .words .more { gap: 14px; }
   .words .more dt { margin-bottom: 0; }
 
   /* The day that the calendar shows is marked in the list. If its week is closed, the number of the week is marked. */
-  .day::before { content: ''; position: absolute; left: -16px; top: 0; bottom: 0; width: 6px; border-radius: 0 3px 3px 0; background: var(--gold); transform: scaleY(0); transform-origin: 50% 100%; }
+  .day::before { content: ''; position: absolute; left: -16px; top: 0; bottom: 0; width: 6px; border-radius: 0 3px 3px 0; background: var(--c-live); transform: scaleY(0); transform-origin: 50% 100%; }
   :global(.live) .day::before { transition: transform 320ms var(--inout); }
   .day:global(.now)::before { transform: none; transform-origin: 50% 0; }
   .no2 { position: relative; }
-  .no2::after { content: ''; position: absolute; inset: -5px; border-radius: 0.62em; box-shadow: 0 0 0 4px var(--gold); opacity: 0; transform: scale(0.86); }
+  .no2::after { content: ''; position: absolute; inset: -5px; border-radius: 0.62em; box-shadow: 0 0 0 4px var(--c-live); opacity: 0; transform: scale(0.86); }
   :global(.live) .no2::after { transition: opacity 220ms ease, transform 320ms var(--out); }
   .week:global(.now):not(:global(.on)) .no2::after { opacity: 1; transform: none; }
 
@@ -177,7 +177,7 @@ const ready = (week: number) => {
     .mini :global(img) { width: auto; height: 21px; max-width: 28px; object-fit: contain; }
     :global(.live) .mini :global(img) { transition: transform 320ms var(--out); }
     .day:global(.now) .mini :global(img) { transform: scale(1.24); }
-    .mini b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--gold); font-size: 1rem; font-weight: 760; }
+    .mini b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--c-live); font-size: 1rem; font-weight: 760; }
     .more { grid-template-columns: 1fr 1fr; padding-right: 44px; }
     .full { grid-column: 1 / -1; }
   }

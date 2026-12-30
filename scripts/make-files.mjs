@@ -3,12 +3,14 @@
  *   public/neuralvarsity-4-week-plan.pdf   the syllabus on paper, with every day open (its sizes are in scripts/plan.css)
  *   public/images/share.png                the picture for link previews on WhatsApp and social media
  *
- * Run it after a change to the plan or to the top of the website:  npm run build && npm run files
+ * The plan is for paper, so it always has the colours of the original theme. The picture has the colours of the active theme.
+ * Run it after a change to the plan, to the top of the website or to the active theme:  npm run build && npm run files
  */
 import { createRequire } from 'node:module';
-import { copyFileSync, existsSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { build } from 'astro';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -22,12 +24,18 @@ if (!existsSync('dist/index.html')) {
   console.log('Run "npm run build" first.');
   process.exit(1);
 }
-const site = pathToFileURL(resolve('dist/index.html')).href;
+
+// The website for the plan: the same one with the colours of the original theme, in a folder that is deleted at the end
+process.env.NV_THEME = 'original';
+const paperSite = resolve('node_modules/.plan');
+await build({ outDir: paperSite, logLevel: 'error' });
+
+const page = (folder) => pathToFileURL(resolve(folder, 'index.html')).href;
 const browser = await chromium.launch();
 
 // The plan as a PDF
 const paper = await browser.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: 'reduce' });
-await paper.goto(site);
+await paper.goto(page(paperSite));
 await paper.emulateMedia({ media: 'screen' }); // not the rules for a visitor who prints the page (src/styles/print.css)
 await paper.addStyleTag({ path: 'scripts/plan.css' });
 await paper.evaluate(() => {
@@ -61,9 +69,9 @@ await paper.pdf({
 
 // The picture for link previews: the top of the website, 1200 by 630
 const share = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
-await share.goto(site);
+await share.goto(page('dist'));
 await share.addStyleTag({ content: `
-  body > :not(main, .share), main > :not(.hero), .hero :is(.do, .tabs) { display: none !important; }
+  body > :not(main), main > :not(.hero), .hero :is(.do, .tabs) { display: none !important; }
   body, main, .hero { height: 630px !important; min-height: 0 !important; overflow: hidden; }
   .hero .band { padding: 32px 52px 0 !important; }
   .hero .prog { font-size: 23px !important; }
@@ -71,14 +79,15 @@ await share.addStyleTag({ content: `
   .hero .prog b { margin-bottom: 3px; font-size: 29px !important; }
   .hero h1 { margin-top: 14px !important; font-size: 60px !important; }
   .hero .stage { flex: 1 1 0px !important; min-height: 0 !important; margin-top: 20px; } /* the example takes what is left, so it is complete */
-  .share { position: absolute; right: 48px; top: 36px; display: flex; align-items: center; gap: 16px; color: #fff; font-size: 31px; }
+  .share { position: absolute; right: 48px; top: 36px; display: flex; align-items: center; gap: 16px; font-size: 31px; }
   .share img { height: 86px; width: auto; }
 ` });
-await share.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div class="share"><img src="./images/crest-336.webp" alt=""><span class="nv">NeuralVarsity</span></div>'));
+await share.evaluate(() => document.querySelector('.hero').insertAdjacentHTML('beforeend', '<div class="share"><img src="./images/crest-336.webp" alt=""><span class="nv">NeuralVarsity</span></div>'));
 await share.waitForTimeout(600);
 writeFileSync('public/images/share.png', await share.screenshot());
 
 await browser.close();
+rmSync(paperSite, { recursive: true });
 
 // Put both files into the finished site too, so that there is no need to build twice.
 for (const file of ['neuralvarsity-4-week-plan.pdf', 'images/share.png']) copyFileSync(`public/${file}`, `dist/${file}`);

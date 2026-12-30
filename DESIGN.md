@@ -15,25 +15,47 @@ Read this before changing how anything looks, moves or sounds.
 
 The program teaches AI agents and automation, so the website shows them at work. Messages arrive, an AI types its answer, data runs from app to app, tasks get done, a website goes online. **Every movement on the page is real work by a real example.** If something moves and does no work, it does not belong here.
 
-The look comes from the crest: its navy, and its circuit lines. The lines became **wires**: straight, with 45-degree corners. Gold means that something is alive in them.
+The look comes from the crest: its circuit lines became **wires**, straight and with 45-degree corners. Gold means that something is alive in them.
 
 ## Colours
 
-| Name | Value | Used for |
-| --- | --- | --- |
-| Navy (`--navy`, `--ink`) | `#0F1F3A` | Dark parts, headings and text |
-| Deep (`--deep`) | `#0A172E` | The darkest ground: the four weeks and the footer |
-| Rise, Edge, Steel | `#1A2F55` `#34507F` `#B7C5DB` | On navy only: something that lies on it, lines, second text |
-| Paper (`--paper`) | `#E9EEF6` | Light ground: the learning day, the syllabus, some of the projects |
-| White | `#FFFFFF` | Light parts and the windows in the examples |
-| Gold (`--gold`) | `#FFC83D` | What is alive: moving data, the next step, a marked line |
-| Green (`--ok`, `--go`) | `#1F9D66` `#0B7A57` | A step that worked |
-| Coral (`--coral`) | `#EE6546` | Something is crossed out, new, or needs help |
+The website has two themes. Only their colours are different. One line in `src/theme.config.ts` says which theme is active.
 
-- Gold is a signal, not decoration. The gold button is always the next step. Two large gold areas are allowed: "This is Day 1" and project 8, the student's own project.
+| Theme | In one sentence | Everything about it |
+| --- | --- | --- |
+| `dark-premium` (active) | A lecture hall at night: the green of a school board, dark wood, chalk, and the light of a brass lamp | `DARK_PREMIUM_THEME.md` |
+| `original` | White, pale blue and navy grounds that take turns, and one gold | `ORIGINAL_COLOR_PALETTE.md` |
+
+| Job | Dark Premium | Original |
+| --- | --- | --- |
+| The ground of the page | Night `#07120e` | White `#ffffff` |
+| The dark parts (`.dark`) | Board `#0a3225` | Navy `#0f1f3a` |
+| The quiet parts: the learning day, the syllabus, some of the projects | Wood `#281d18` | Paper `#e9eef6` |
+| The darkest ground: the four weeks and the footer | Midnight `#030806` | Deep `#0a172e` |
+| Headings and text on the page | Chalk `#f5f0e4` | Ink `#0f1f3a` |
+| Supporting text, on the page and on the dark parts | `#bab3a8`, `#adc4b8` | `#44516a`, `#b7c5db` |
+| What is alive: moving data, the next step, a marked line | Brass `#efc262` | Gold `#ffc83d` |
+| A step that worked | Jade `#3d9e71` | Green `#1f9d66` |
+| Something is crossed out, wrong or needs help | Coral `#e57157` | Coral `#ee6546` |
+| The windows in the examples, and the paper in them | `#171e1b`, `#f4ead7` | `#ffffff`, `#ffffff` |
+
+In every theme:
+
+- **Gold is a signal, not decoration.** The gold button is always the next step. Two large gold areas are allowed: "This is Day 1" and project 8, the student's own project. In the dark theme, brass does this job.
+- The grounds take turns, so the page has a rhythm. Two parts beside each other never have the same ground.
+- Text has a contrast of at least 4.5 to its ground, large text and signs at least 3. A colour is never the only sign: there is also a tick, a word or a line.
+- The other colours come from the example apps and the real tool logos. Known things keep their known colours.
+- Colours are only in `src/themes/`. Everywhere else, a style names a role, such as `var(--c-win)`, "the inside of a window". Only drawings, such as the plants, and the styles for paper have colours of their own.
+
+In the dark theme:
+
+- Programs are dark, and real things are light: paper, notes, posts, the calendar, a customer's website, a house with light. So people see the result first.
+- Depth comes from a thin edge of light and a short shadow. Long shadows can't be seen on a dark ground.
+- Every logo lies on a small light tile, because some logos are black.
+
+In the original theme:
+
 - White text on green needs `--go`, not `--ok`. Text on gold is navy.
-- Dark and light parts take turns, so the page has a rhythm. Two parts beside each other never have the same ground.
-- The other colours come from the example apps and the real tool logos.
 
 ## Type
 
@@ -60,22 +82,22 @@ The look comes from the crest: its navy, and its circuit lines. The lines became
 
 ### The parts, in the order of a visitor's questions
 
-| Part | Ground | What moves by itself | What the scroll does |
-| --- | --- | --- | --- |
-| The top: what is this? | Navy | Four examples run in one large room. The view travels along the wire from one to the next, steps back, shows all four and starts again. It never ends | |
-| You can start from zero: is it for me? | White, gold | Day 1: five small tasks in a real chat | Crosses out what nobody needs and marks what you need |
-| What you will build | Mixed | All eight projects run. Each has its own film | A wire runs down beside the projects and switches each one on |
-| From beginner to builder | Deep | One board, where the visitor's own work grows | The week changes, and the board grows with it. Only the text of this week is on the screen |
-| Every learning day has two parts | Paper, then navy | The lesson, then the class where a student fixes a mistake | The door of the lesson opens, and the page goes through it into the class |
-| You learn which tool does which job | White, navy | Tools work together in three small jobs | A pile of 24 tools sorts itself |
-| All 24 days | Paper | A page-a-day calendar turns and marks the day in the list | |
-| Questions | White, navy | An automation and an AI agent work side by side | |
-| How to join | Navy | Nothing goes on by itself here: the visitor leads "You" | "You" walk past eight projects that grow like houses in a street, and end up on the roof of the last one. One scroll brings one project, and scrolling up takes it back. On a phone, the view travels along the street with "You" |
-| The end | Deep | | The name, as wide as the page |
+| Part | Ground: Dark Premium | Ground: Original | What moves by itself | What the scroll does |
+| --- | --- | --- | --- | --- |
+| The top: what is this? | Board | Navy | Four examples run in one large room. The view travels along the wire from one to the next, steps back, shows all four and starts again. It never ends | |
+| You can start from zero: is it for me? | Night, brass | White, gold | Day 1: five small tasks in a real chat | Crosses out what nobody needs and marks what you need |
+| What you will build | Wood, board and brass in turns | Paper, navy and gold in turns | All eight projects run. Each has its own film | A wire runs down beside the projects and switches each one on |
+| From beginner to builder | Midnight | Deep | One board, where the visitor's own work grows | The week changes, and the board grows with it. Only the text of this week is on the screen |
+| Every learning day has two parts | Wood, then board | Paper, then navy | The lesson, then the class where a student fixes a mistake | The door of the lesson opens, and the page goes through it into the class |
+| You learn which tool does which job | Night, board | White, navy | Tools work together in three small jobs | A pile of 24 tools sorts itself |
+| All 24 days | Wood | Paper | A page-a-day calendar turns and marks the day in the list | |
+| Questions | Night with wood and board | White, navy | An automation and an AI agent work side by side | |
+| How to join | Board | Navy | Nothing goes on by itself here: the visitor leads "You" | "You" walk past eight projects that grow like houses in a street, and end up on the roof of the last one. One scroll brings one project, and scrolling up takes it back. On a phone, the view travels along the street with "You" |
+| The end | Midnight | Deep | | The name, as wide as the page |
 
 ## The hero
 
-- It fills the first screen. The live examples are the star. They are large and complete, and only the pale shapes behind them run off the edges of the screen. They have three depths: far shapes, the windows and near details, which move at different speeds.
+- It fills the first screen. The live examples are the star. They are large and complete, and only the quiet shapes behind them run off the edges of the screen. They have three depths: far shapes, the windows and near details, which move at different speeds.
 - Title, program name, who it is for and the gold button stand above the examples, all in view. No layout with text on the left and a small picture on the right.
 - The page opens with all four finished examples, like a wall of screens. Then the view goes into the first one.
 - The names above the examples are buttons. A finger or the mouse can also pull the examples to the side.
@@ -115,7 +137,7 @@ They are made of HTML, not image files, so they stay sharp, light and easy to co
 ## Brand
 
 - The name is always `<span class="nv" translate="no">NeuralVarsity</span>`.
-- The crest is never changed, cropped or put in a box. It is white and lies directly on navy.
+- The crest is never changed, cropped or put in a box. It lies directly on a dark ground, in every theme.
 
 ## No AI slop
 

@@ -46,26 +46,26 @@ import Work from '../pictures/Work.astro';
 </div>
 
 <style>
-  .write { padding: 22u 24u 20u 28u; --caret: var(--gold-deep); }
+  .write { padding: 22u 24u 20u 28u; --caret: var(--c-cursor); }
   .cap2 { display: flex; align-items: center; gap: 12u; margin-bottom: 12u; font-size: 19u; font-weight: 680; }
   .cap2 :global(img) { height: 27u; width: auto; }
   .say { font-size: 27u; line-height: 1.3; letter-spacing: -0.01em; }
   .acts { display: flex; align-items: center; margin-top: 12u; }
   .note { font-size: 19u; font-weight: 600; color: var(--soft); }
-  .site { color: #12372c; }
-  .bar { display: flex; align-items: center; gap: 8u; height: 47u; padding: 0 18u; background: #e6ecf4; }
-  .bar > i { width: 13u; height: 13u; border-radius: 50%; background: #b5c0d0; }
-  .url { flex: 1; height: 32u; margin: 0 14u; padding: 0 16u; border-radius: 9u; background: #fff; font-size: 16.8u; line-height: 32u; color: var(--ink); --caret: var(--gold-deep); }
-  .on { padding: 3u 14u; border-radius: 20u; background: var(--go); color: #fff; font-size: 16.8u; }
+  .site { color: var(--c-site-text); }
+  .bar { display: flex; align-items: center; gap: 8u; height: 47u; padding: 0 18u; background: var(--c-site-hero-bar); }
+  .bar > i { width: 13u; height: 13u; border-radius: 50%; background: var(--c-site-hero-dot); }
+  .url { flex: 1; height: 32u; margin: 0 14u; padding: 0 16u; border-radius: 9u; background: var(--c-address); font-size: 16.8u; line-height: 32u; color: var(--c-address-text); --caret: var(--c-cursor); }
+  .on { padding: 3u 14u; border-radius: 20u; background: var(--c-online); color: var(--c-online-text); font-size: 16.8u; }
   .view { position: relative; }
   .menu { display: flex; align-items: center; gap: 30u; padding: 11u 40u; font-size: 17u; font-weight: 560; }
   .menu b { margin-right: auto; font-size: 23u; font-weight: 780; }
-  .hi { margin: 0 14u; padding: 24u 28u 23u; border-radius: 16u; background: #bfe8d1; }
+  .hi { margin: 0 14u; padding: 24u 28u 23u; border-radius: 16u; background: var(--c-site-hero-top); }
   .hi strong { display: block; max-width: 13.2em; font-size: 44u; line-height: 1.06; letter-spacing: -0.03em; font-weight: 740; }
-  .see { display: inline-block; margin-top: 14u; padding: 9u 22u; border-radius: 26u; background: #12372c; color: #fff; font-size: 17.5u; font-weight: 640; }
+  .see { display: inline-block; margin-top: 14u; padding: 9u 22u; border-radius: 26u; background: var(--c-site-btn); color: var(--c-site-btn-text); font-size: 17.5u; font-weight: 640; }
   .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18u; padding: 14u 40u; font-size: 16.8u; line-height: 1.3; font-weight: 640; }
   .three :global(svg) { width: 100%; height: 108u; margin-bottom: 7u; border-radius: 12u; }
-  .bone { position: absolute; left: 40u; right: 40u; top: 15u; height: 26u; border-radius: 8u; background: #e3e9f1; }
+  .bone { position: absolute; left: 40u; right: 40u; top: 15u; height: 26u; border-radius: 8u; background: var(--c-bone); }
   .b2 { left: 14u; right: 14u; top: 55u; height: 198u; border-radius: 16u; }
   .b3 { top: 267u; height: 108u; border-radius: 12u; }
   :global(.live .film) .soft-in { transition: clip-path 520ms var(--inout) !important; clip-path: inset(0 0 0 0); }

@@ -123,7 +123,7 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
                 </div>
                 <div class="card bub me" data-in={span(asks[2].back, asks[2].to)}>
                   <svg viewBox="0 0 320 196">
-                    <path fill="#ffe08a" d="M0 0h320v196H0z" /><path fill="#ffd04f" d="M0 150c60-24 120-22 176-6s104 14 144-2v54H0z" />
+                    <path fill="var(--c-card-sky)" d="M0 0h320v196H0z" /><path fill="var(--c-card-hill)" d="M0 150c60-24 120-22 176-6s104 14 144-2v54H0z" />
                     <path fill="none" stroke="#7b4a2d" stroke-width="9" stroke-linecap="round" d="M-8 166c70 10 190 8 262-10" />
                     <path fill="#2f8a5c" d="M46 160c-6-20 4-34 24-40 4 20-4 34-24 40zM250 156c2-22 18-34 40-32-2 22-16 34-40 32z" />
                     <path fill="#1f56b0" d="M62 92l64 14-22 34z" />
@@ -211,7 +211,7 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
 </section>
 
 <style>
-  .journey { background: var(--deep); }
+  .journey { background: var(--c-deep); }
   .intro { display: grid; gap: 16px; }
 
   /* ---------- The board ---------- */
@@ -219,13 +219,13 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
   .mv { position: absolute; left: 0; top: 0; z-index: 2; transform: translate(calc(var(--x) * var(--u)), calc(var(--y) * var(--u))) scale(var(--k, 1)); transform-origin: 0 0; }
   :global(.live) .mv { transition: transform 1000ms cubic-bezier(0.7, 0, 0.15, 1), opacity 300ms ease; }
   .you, .mind { width: 150u; height: 150u; }
-  .you > b, .mind > b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--navy); letter-spacing: -0.03em; }
-  .you > b { border-radius: 50%; background: var(--gold); font-size: 50u; font-weight: 760; }
-  .mind > b { border-radius: 40u; background: #fff; font-size: 68u; font-weight: 800; box-shadow: 0 24u 60u -10u rgba(0, 6, 20, 0.9); }
-  .mind .ring { inset: -5u; border-radius: 45u; box-shadow: 0 0 0 9u var(--gold); }
-  .badge { position: absolute; right: -20u; bottom: -20u; width: 66u; height: 66u; border-radius: 20u; background: #fff; box-shadow: 0 0 0 6u var(--deep); place-items: center; }
+  .you > b, .mind > b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--c-on-live); letter-spacing: -0.03em; }
+  .you > b { border-radius: 50%; background: var(--c-live); font-size: 50u; font-weight: 760; }
+  .mind > b { border-radius: 40u; background: var(--c-mind); font-size: 68u; font-weight: 800; box-shadow: var(--c-mind-shadow); }
+  .mind .ring { inset: -5u; border-radius: 45u; box-shadow: 0 0 0 9u var(--c-ring); }
+  .badge { position: absolute; right: -20u; bottom: -20u; width: 66u; height: 66u; border-radius: 20u; background: var(--c-tile); box-shadow: 0 0 0 6u var(--c-deep); place-items: center; }
   .badge :global(img) { width: 38u; height: 38u; object-fit: contain; }
-  .lab { position: absolute; left: 50%; width: 460u; margin-left: -230u; color: var(--white); font-size: 29u; line-height: 1.2; font-weight: 640; text-align: center; white-space: nowrap; }
+  .lab { position: absolute; left: 50%; width: 460u; margin-left: -230u; color: var(--c-dark-text); font-size: 29u; line-height: 1.2; font-weight: 640; text-align: center; white-space: nowrap; }
   .you .lab { top: 162u; width: 300u; margin-left: -150u; font-size: 37u; line-height: 1.12; white-space: normal; opacity: 0; }
   .names { bottom: calc(100% + 16u); }
 
@@ -261,10 +261,10 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
   .q1 { left: 0; top: 0; height: 276u; align-items: end; }
   .a1 { right: 0; top: 474u; justify-items: end; align-items: start; }
   .q1 > *, .a1 > * { grid-area: 1 / 1; width: fit-content; }
-  .q1 p { max-width: 660u; padding: 24u 36u; border-radius: 38u 38u 38u 9u; background: var(--gold); font-size: 40u; line-height: 1.22; font-weight: 640; letter-spacing: -0.015em; }
-  .a1 > * { max-width: 680u; padding: 26u 36u; border-radius: 38u 9u 38u 38u; background: #fff; font-size: 33u; line-height: 1.32; box-shadow: 0 30u 70u -20u rgba(0, 6, 20, 0.8); }
+  .q1 p { max-width: 660u; padding: 24u 36u; border-radius: 38u 38u 38u 9u; background: var(--c-live); font-size: 40u; line-height: 1.22; font-weight: 640; letter-spacing: -0.015em; }
+  .a1 > * { max-width: 680u; padding: 26u 36u; border-radius: 38u 9u 38u 38u; background: var(--c-say); font-size: 33u; line-height: 1.32; box-shadow: var(--c-say-shadow); }
   .a1 li { display: flex; align-items: center; gap: 14u; margin-top: 11u; font-weight: 640; }
-  .a1 li :global(svg) { width: 34u; height: 34u; color: var(--go); }
+  .a1 li :global(svg) { width: 34u; height: 34u; color: var(--c-source-icon); }
   .a1 .card { width: 440u; padding: 0; overflow: hidden; }
   .card svg { width: 100%; height: 218u; }
   .card p { padding: 12u 24u 16u; text-align: center; font-weight: 700; letter-spacing: -0.015em; }
@@ -278,9 +278,9 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
   .board[data-week='2'] .chips { opacity: 1; }
   :global(.live) .chips { transition: opacity 180ms ease; }
   :global(.live) .board[data-week='2'] .chips { transition: opacity 320ms ease 560ms; }
-  .chips li { height: 96u; border-radius: 20u; background: var(--deep); box-shadow: inset 0 0 0 3u var(--edge); }
-  .chips div { display: grid; align-content: center; height: 100%; padding: 0 24u; border-radius: 20u; background: #fff; color: var(--navy); }
-  .chips small { color: #44516a; font-size: 22u; line-height: 1.2; }
+  .chips li { height: 96u; border-radius: 20u; background: var(--c-deep); box-shadow: inset 0 0 0 3u var(--c-dark-line); }
+  .chips div { display: grid; align-content: center; height: 100%; padding: 0 24u; border-radius: 20u; background: var(--c-say); color: var(--c-say-text); }
+  .chips small { color: var(--c-say-soft); font-size: 22u; line-height: 1.2; }
   .chips b { font-size: 27.5u; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; }
   .doc { --x: 622; --y: 142; width: 338u; height: 476u; padding: 32u 24u; border-radius: 10u; opacity: 0; z-index: 1; }
   .board[data-week='1'] .doc { --y: 200; }
@@ -293,14 +293,14 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
   .doc ul { display: grid; gap: 22u; margin-top: 28u; }
   .doc li { display: grid; grid-template-columns: 84u 1fr; font-size: 24.5u; line-height: 1.2; }
   .doc li b { display: block; font-weight: 700; }
-  .doc li small { display: block; margin-top: 3u; font-size: 22u; color: var(--go); font-weight: 600; }
+  .doc li small { display: block; margin-top: 3u; font-size: 22u; color: var(--c-paper-note); font-weight: 600; }
   .time { position: relative; }
-  .time i { position: absolute; left: 6u; top: 7u; width: 14u; height: 14u; border-radius: 50%; background: #b9c7da; }
-  .time b { width: max-content; padding: 2u 9u; margin-left: -4u; border-radius: 9u; background: var(--gold); font-size: 20u; }
+  .time i { position: absolute; left: 6u; top: 7u; width: 14u; height: 14u; border-radius: 50%; background: var(--c-paper-dot); }
+  .time b { width: max-content; padding: 2u 9u; margin-left: -4u; border-radius: 9u; background: var(--c-paper-read); font-size: 20u; }
 
   /* Windows that arrive in week 3 and week 4 */
   .box { z-index: 1; opacity: 0; visibility: hidden; }
-  .win.box { box-shadow: 0 34u 70u -20u rgba(0, 6, 20, 0.85); }
+  .win.box { box-shadow: var(--c-win-deep-shadow); }
   .box .cap { height: 60u; padding: 0 20u; font-size: 25.5u; gap: 13u; }
   .box .cap :global(img) { height: 27u; }
   :global(.live) .box { transition: opacity 220ms ease, transform 420ms var(--out), visibility 0s 420ms; }
@@ -319,12 +319,12 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
   .sheetw tr > :first-child { width: 44u; font-size: 18u; }
   .month { display: grid; grid-template-columns: repeat(7, 1fr); padding: 12u 14u 16u; }
   .month li { position: relative; display: grid; place-items: center; height: 47u; font-size: 24u; }
-  .month i { position: absolute; width: 43u; height: 43u; border-radius: 13u; background: #2f6fe0; }
+  .month i { position: absolute; width: 43u; height: 43u; border-radius: 13u; background: var(--c-date); }
   .month li:has(i) span { position: relative; font-weight: 700; }
-  .month i:global(.in) + span, :global(.done) .month i + span, html:not(:global(.live)) .month i + span { color: #fff; }
+  .month i:global(.in) + span, :global(.done) .month i + span, html:not(:global(.live)) .month i + span { color: var(--c-date-text); }
 
-  .bar { display: flex; align-items: center; gap: 8u; height: 34u; padding: 0 14u; background: #dfe6f0; }
-  .bar i { width: 11u; height: 11u; border-radius: 50%; background: #a9b7cb; }
+  .bar { display: flex; align-items: center; gap: 8u; height: 34u; padding: 0 14u; background: var(--c-win-bar); }
+  .bar i { width: 11u; height: 11u; border-radius: 50%; background: var(--c-journey-dot); }
   .page { position: relative; height: 312u; }
   .page > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .page strong { position: absolute; left: 22u; top: 14u; font-size: 38u; line-height: 1; font-weight: 780; letter-spacing: -0.035em; }
@@ -332,18 +332,18 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
   .help .msg { max-width: 96%; padding: 8u 15u 9u; font-size: 23u; line-height: 1.24; }
   .help .me { justify-self: end; }
   .help .ai { justify-self: start; }
-  .page .help { position: absolute; left: 13u; right: 13u; bottom: 13u; min-height: 184u; align-content: start; padding: 12u; border-radius: 18u; background: #fff; box-shadow: 0 10u 26u -6u rgba(10, 40, 70, 0.45); }
-  .telew .help { min-height: 184u; align-content: start; padding: 18u 16u; background: #cbdceb; }
-  .telew .me { background: #d9f6c1; color: var(--navy); }
-  .telew .ai { background: #fff; }
+  .page .help { position: absolute; left: 13u; right: 13u; bottom: 13u; min-height: 184u; align-content: start; padding: 12u; border-radius: 18u; background: var(--c-win); box-shadow: var(--c-help-shadow); }
+  .telew .help { min-height: 184u; align-content: start; padding: 18u 16u; background: var(--c-tele); }
+  .telew .me { background: var(--c-journey-tele-me); color: var(--c-tele-text); }
+  .telew .ai { background: var(--c-tele-ai); }
   .docs { height: 212u; }
   .docs .paper { position: absolute; left: calc((4 + var(--i) * 71) * var(--u)); top: 14u; display: grid; gap: 10u; align-content: start; width: 114u; height: 156u; padding: 14u 12u; transform: rotate(calc((var(--i) - 1) * 7deg)); }
   :global(.live) .docs .paper { transition: transform 460ms var(--out), background-color 260ms ease; }
   .docs .paper b { font-size: 20u; line-height: 1.1; letter-spacing: -0.02em; }
-  .docs .paper i { height: 6u; border-radius: 3u; background: #ccd7e5; }
+  .docs .paper i { height: 6u; border-radius: 3u; background: var(--c-journey-paper-line); }
   .docs .paper i:nth-child(3) { width: 70%; }
-  .docs .paper[data-now='read'] { z-index: 2; background: var(--gold); transform: translateY(-20u) scale(1.12); }
-  .docs .paper[data-now='read'] i { background: #a87400; }
+  .docs .paper[data-now='read'] { z-index: 2; background: var(--c-paper-read); transform: translateY(-20u) scale(1.12); }
+  .docs .paper[data-now='read'] i { background: var(--c-journey-paper-read-line); }
   .docs .lab { bottom: 0; font-size: 24.5u; }
 
   @container (max-width: 500px) {
@@ -373,7 +373,7 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
     .card p { padding: 5u 10u 8u; font-size: 17u; }
 
     .chips { top: 0; grid-template-columns: 1fr 1fr; gap: 9u; width: 350u; }
-    .chips li { height: 52u; border-radius: 13u; box-shadow: inset 0 0 0 2u var(--edge); }
+    .chips li { height: 52u; border-radius: 13u; box-shadow: inset 0 0 0 2u var(--c-dark-line); }
     .chips div { padding: 0 13u; border-radius: 13u; }
     .chips small { font-size: 13.5u; }
     .chips b { font-size: 15.5u; white-space: normal; line-height: 1.1; }
@@ -399,7 +399,7 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
     .sheetw td { padding: 6u 8u; }
     .sheetw tr > :first-child { width: 26u; font-size: 13u; }
     .dates { gap: 7u; padding: 11u 12u; }
-    .dates li { height: 30u; border-radius: 9u; background: #2f6fe0; color: #fff; font-size: 16u; line-height: 30u; font-weight: 700; text-align: center; }
+    .dates li { height: 30u; border-radius: 9u; background: var(--c-date); color: var(--c-date-text); font-size: 16u; line-height: 30u; font-weight: 700; text-align: center; }
     .bar { height: 17u; padding: 0 8u; gap: 4u; }
     .bar i { width: 6u; height: 6u; }
     .page { height: 122u; }
@@ -408,7 +408,7 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
     .help .msg { padding: 6u 10u; border-radius: 13u; font-size: 15u; line-height: 1.22; }
     .page .help { left: 7u; right: 7u; bottom: 7u; min-height: 53u; padding: 0; border-radius: 0; background: none; box-shadow: none; gap: 5u; }
     .page .help .msg { max-width: none; padding: 4u 8u 5u; border-radius: 12u; font-size: 13u; line-height: 1.2; white-space: nowrap; }
-    .page .help .ai { background: #fff; }
+    .page .help .ai { background: var(--c-help-ai); }
     .telew .help { min-height: 130u; padding: 9u; }
     .board[data-week='4'] :is(.sheetw, .calw), .board[data-week='4'] .app { opacity: 0; visibility: hidden; }
     :global(.live) .board[data-week='4'] :is(.sheetw, .calw) { transform: translateY(10u); transition: opacity 200ms ease, transform 400ms var(--out), visibility 0s 400ms; }
@@ -425,19 +425,19 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
   .track { padding-top: 14px; }
   .reel { height: 2.7em; overflow: hidden; font-size: 1.0625rem; line-height: 1.35; }
   .reel li { height: 2.7em; }
-  .reel b { margin-right: 0.35em; color: var(--gold); font-weight: 720; }
+  .reel b { margin-right: 0.35em; color: var(--c-live); font-weight: 720; }
   .reel em { display: none; }
   .rail { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; padding-top: 8px; }
   .rail li.new { margin-left: 6px; }
   .rail a { position: relative; display: block; pointer-events: none; }
-  .rail i { position: relative; display: block; height: 7px; border-radius: 3px; background: var(--edge); overflow: hidden; }
-  .rail i::after { content: ''; position: absolute; inset: 0; background: var(--gold); transform: scaleX(clamp(0, var(--d, 24) - var(--i), 1)); transform-origin: 0 50%; }
+  .rail i { position: relative; display: block; height: 7px; border-radius: 3px; background: var(--c-dark-line); overflow: hidden; }
+  .rail i::after { content: ''; position: absolute; inset: 0; background: var(--c-live); transform: scaleX(clamp(0, var(--d, 24) - var(--i), 1)); transform-origin: 0 50%; }
   .rail b { display: none; }
   html:not(.live) .reel { display: none; }
 
   /* ---------- The text of each week ---------- */
   .weeks li { padding-top: 30px; }
-  .num { color: var(--gold); font-size: 1.25rem; font-weight: 720; }
+  .num { color: var(--c-live); font-size: 1.25rem; font-weight: 720; }
   .weeks h3 { margin-top: 2px; }
   .weeks .ab { max-width: 27em; margin-top: 10px; color: var(--steel); }
   .way { margin-top: 40px; }
@@ -453,7 +453,7 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
     }
     :global(.live) .hold { display: contents; }
     /* The margins let the board and the last text leave the screen together */
-    :global(.live) .stage { position: sticky; top: var(--bar); z-index: 3; margin: 0 calc(var(--gutter) * -1) calc(var(--gap) + var(--words)); padding: var(--pad) var(--gutter) var(--end); background: var(--deep); }
+    :global(.live) .stage { position: sticky; top: var(--bar); z-index: 3; margin: 0 calc(var(--gutter) * -1) calc(var(--gap) + var(--words)); padding: var(--pad) var(--gutter) var(--end); background: var(--c-deep); }
     :global(.live) .stage .board { --most: calc(var(--side) / 350); }
     :global(.live) .weeks { margin-top: calc(-1 * (var(--gap) + var(--words))); }
     /* A week is 70% of the screen long. The last one is longer, so that all four change at the same place (journey in scenes.ts). */
@@ -486,7 +486,7 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
     :global(.live) .way { --side: min(46vw, var(--room) - 20px); --at: calc((var(--room) - var(--side)) / 2); --gap: 4px; --words: calc(var(--room) - var(--at) - var(--gap)); display: grid; grid-template-columns: minmax(0, 1fr) var(--side); column-gap: clamp(22px, 3.4vw, 36px); }
     :global(.live) .stage { display: contents; }
     :global(.live) .stage .board { --most: 2px; grid-area: 1 / 2; align-self: start; position: sticky; top: calc(var(--bar) + var(--at)); margin-bottom: var(--at); }
-    :global(.live) .track { grid-area: 1 / 1; align-self: end; position: sticky; bottom: 0; z-index: 2; padding: 4px 0 14px; background: var(--deep); }
+    :global(.live) .track { grid-area: 1 / 1; align-self: end; position: sticky; bottom: 0; z-index: 2; padding: 4px 0 14px; background: var(--c-deep); }
     .reel { font-size: 1rem; }
     :global(.live) .weeks { grid-area: 1 / 1; margin-top: 0; }
     :global(.live) .weeks li { min-height: 76svh; }
@@ -552,14 +552,14 @@ const month = Array.from({ length: 35 }, (_, i) => i - 1).map((n) => (n > 0 && n
     }
     .reel, .reel li { height: 1.5em; }
     .reel { font-size: clamp(1.125rem, 1.35vw, 1.5rem); }
-    .reel em { display: inline-block; margin-left: 0.8em; color: var(--gold); font-style: normal; font-weight: 640; }
+    .reel em { display: inline-block; margin-left: 0.8em; color: var(--c-live); font-style: normal; font-weight: 640; }
     .rail { gap: 5px; padding-top: 40px; }
     .rail li.new { margin-left: 18px; }
     .rail a { padding-block: 12px; margin-block: -12px; pointer-events: auto; }
     .rail i { height: 10px; border-radius: 5px; }
-    .rail b { position: absolute; left: 50%; bottom: calc(100% - 4px); display: grid; place-items: center; width: 30px; height: 30px; margin-left: -15px; border-radius: 9px; background: var(--gold); color: var(--navy); font-size: 1.0625rem; font-weight: 760; }
+    .rail b { position: absolute; left: 50%; bottom: calc(100% - 4px); display: grid; place-items: center; width: 30px; height: 30px; margin-left: -15px; border-radius: 9px; background: var(--c-live); color: var(--c-on-live); font-size: 1.0625rem; font-weight: 760; }
     :global(.live) .rail b { transition: transform 420ms cubic-bezier(0.3, 1.5, 0.5, 1), background-color 200ms ease; }
-    :global(.live) .rail li:not(:global(.gone)) b { background: var(--edge); color: var(--steel); transform: scale(0.72) translateY(8px); }
+    :global(.live) .rail li:not(:global(.gone)) b { background: var(--c-dark-line); color: var(--c-dark-soft); transform: scale(0.72) translateY(8px); }
   }
   @media (hover: hover) and (pointer: fine) {
     .rail i { transition: transform 180ms var(--out); }

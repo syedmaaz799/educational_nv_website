@@ -6,8 +6,8 @@ const { of, at: [x, y, w, h], tilt = 0 } = Astro.props;
 <div class:list={['ghost', of]} style={`--x:${x};--y:${y};--gw:${w};--gh:${h};--r:${tilt}deg`} aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <style>
-  .ghost { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--gw) * var(--u)); height: calc(var(--gh) * var(--u)); border-radius: 26u; background: #172a4d; transform: rotate(var(--r)); overflow: hidden; }
-  .ghost i { position: absolute; border-radius: 12u; background: #1e345e; }
+  .ghost { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--gw) * var(--u)); height: calc(var(--gh) * var(--u)); border-radius: 26u; background: var(--c-ghost); transform: rotate(var(--r)); overflow: hidden; }
+  .ghost i { position: absolute; border-radius: 12u; background: var(--c-ghost-line); }
   .chat i { height: 52u; border-radius: 26u; }
   .chat i:nth-child(1) { right: 30u; top: 34u; width: 52%; }
   .chat i:nth-child(2) { left: 30u; top: 104u; width: 66%; }

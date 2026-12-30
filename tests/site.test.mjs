@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { checkThemes, coloursOf } from '../scripts/theme.mjs';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 if (!existsSync(dist + 'index.html')) { console.error('Build the site first:  npm run build'); process.exit(1); }
@@ -109,6 +110,27 @@ function files() {
   ok('name', 'NeuralVarsity is always in its own letters', !/NeuralVarsity/.test(all.replace(/<head>[\s\S]*?<\/head>/g, '').replace(/<span class="nv"[^>]*>NeuralVarsity<\/span>|(?:alt|aria-label)="[^"]*"|<p class="nv[^"]*"[^>]*>NeuralVarsity<\/p>|<!--[\s\S]*?-->|<(style|script)[\s\S]*?<\/\1>/g, '')));
   ok('files', 'the PDF is there', statSync(dist + 'neuralvarsity-4-week-plan.pdf').size > 50_000);
   ok('files', 'every logo is used', readdirSync(dist + 'logos').every((f) => all.includes(`logos/${f}`)), readdirSync(dist + 'logos').filter((f) => !all.includes(`logos/${f}`)).join(' '));
+}
+
+/** The colours: one setting decides, every theme is complete, and no part of the page has colours of its own. */
+function themes() {
+  const src = fileURLToPath(new URL('../src/', import.meta.url));
+  const setting = readFileSync(src + 'theme.config.ts', 'utf8');
+  const active = setting.match(/^export const activeTheme: ThemeName = '([\w-]+)';/m)?.[1];
+  const names = [...setting.match(/type ThemeName = (.*);/)[1].matchAll(/'([\w-]+)'/g)].map((m) => m[1]);
+  ok('themes', 'every theme has its file', names.includes(active) && names.every((name) => existsSync(`${src}themes/${name}.css`)), names.join(', '));
+  checkThemes(); // stops here when a theme does not have every role
+  const colours = coloursOf(active);
+  const colour = (value) => value.replace(/var\((--[\w-]+)\)/g, (_, key) => colour(colours.get(key)));
+  const [site, wrong] = pages.map((name) => readFileSync(dist + name, 'utf8'));
+  ok('themes', 'the finished pages have the active theme', [site, wrong].every((source) => source.includes(`<meta name="theme-color" content="${colour('var(--c-browser)')}"`)), active);
+  const has = new Set([...site.matchAll(/(--[\w-]+)["'`]?\s*[:,]/g)].map((m) => m[1])); // in a style, or from a script
+  const lost = [...new Set([...site.matchAll(/var\((--[\w-]+)\)/g)].map((m) => m[1]))].filter((key) => !has.has(key));
+  ok('themes', 'every variable has a value', !lost.length, lost.join(', '));
+  const styles = readdirSync(src, { recursive: true }).filter((f) => /\.(astro|css)$/.test(f) && !/themes|print\.css/.test(f)).map((f) => [f, readFileSync(src + f, 'utf8')]);
+  const own = styles.flatMap(([f, text]) => (f.endsWith('.css') ? text : [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n')).split('\n')
+    .filter((line) => /#[\da-f]{3,8}\b|\b(rgb|hsl|oklch)a?\(/i.test(line.replace(/mask-image:[^;]*;/g, ''))).map((line) => `${f}: ${line.trim().slice(0, 90)}`));
+  ok('themes', 'only the files of the themes have colours', !own.length, own.join(' | '));
 }
 
 /** 2. Things that must be true at every size. */
@@ -1510,6 +1532,7 @@ async function streetWalk(width, height) {
 }
 
 files();
+themes();
 const sizes = [[320, 640], [360, 740], [390, 844], [430, 932], [600, 960], [660, 900], [768, 1024], [1024, 768], [1080, 800], [1280, 720], [1440, 900], [1920, 1080], [2560, 1300], [667, 331], [844, 390], [1024, 690]];
 const syllabus = ['#week-2', '#day-8', '#week-2 .words', '#week-3', '#day-13', '#day-18', '#week-4', '#day-24'];
 const questions = [1, 2, 3, 4].map((n) => `#questions .fold:nth-child(${n})`);

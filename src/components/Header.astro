@@ -27,7 +27,7 @@ const at = home ? '' : './index.html';
 
 <style>
   .top { position: sticky; top: 0; z-index: 30; transition: box-shadow 200ms ease; }
-  :global(.scrolled) .top { box-shadow: 0 1px 0 var(--edge); }
+  :global(.scrolled) .top { box-shadow: 0 1px 0 var(--c-dark-line); }
   .bar { display: flex; align-items: center; height: var(--bar); }
   .brand { display: flex; align-items: center; gap: min(10px, 2.7vw); min-height: 48px; margin-right: auto; text-decoration: none; }
   /* On very small phones the name gets a little smaller, so that it never touches the Pause button */
@@ -38,12 +38,12 @@ const at = home ? '' : './index.html';
   .menu-open { display: grid; place-items: center; min-height: 48px; padding-inline: 14px; margin-right: -14px; font-weight: 640; text-decoration: none; }
 
   /* Stops everything that moves by itself. Without JavaScript nothing moves, so the button is not there. */
-  .hold { display: none; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--steel); touch-action: manipulation; transition: color 160ms ease, background-color 160ms ease, transform 160ms var(--out); }
+  .hold { display: none; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--c-dark-soft); touch-action: manipulation; transition: color 160ms ease, background-color 160ms ease, transform 160ms var(--out); }
   :global(.live) .hold { display: grid; }
   .hold svg { width: 26px; height: 26px; fill: currentColor; }
   .hold .r, .hold[aria-pressed='true'] .p { display: none; }
   .hold[aria-pressed='true'] .r { display: block; }
-  .hold[aria-pressed='true'] { color: var(--navy); background: var(--gold); }
+  .hold[aria-pressed='true'] { color: var(--c-on-live); background: var(--c-live); }
   .hold:active { transform: scale(0.92); }
 
   @media (min-width: 46em) {
@@ -54,16 +54,16 @@ const at = home ? '' : './index.html';
     nav { order: 2; display: flex; align-items: center; gap: clamp(24px, 2.8vw, 44px); }
     .hold { order: 1; margin-right: clamp(12px, 2vw, 32px); }
     nav a:not(.btn) { position: relative; display: grid; place-items: center; min-height: 48px; font-size: 1.125rem; font-weight: 560; text-decoration: none; }
-    nav a:not(.btn)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 7px; height: 3px; border-radius: 2px; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; transition: transform 300ms var(--out); }
+    nav a:not(.btn)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 7px; height: 3px; border-radius: 2px; background: var(--c-live); transform: scaleX(0); transform-origin: 0 50%; transition: transform 300ms var(--out); }
     nav a[aria-current]::after { transform: none; }
     /* On the first screen the big button is the next step. Later this one takes over. */
-    nav .btn { min-height: 48px; padding: 8px 22px; border-radius: 11px; font-size: 1.0625rem; background-color: transparent; color: inherit; box-shadow: inset 0 0 0 2px var(--edge); transition: background-size 380ms var(--out), background-color 260ms ease, box-shadow 260ms ease, color 200ms ease, transform 160ms var(--out); }
-    :global(.past) nav .btn { background-color: var(--gold); color: var(--navy); box-shadow: inset 0 0 0 2px var(--gold); }
+    nav .btn { min-height: 48px; padding: 8px 22px; border-radius: 11px; font-size: 1.0625rem; background-color: transparent; color: inherit; box-shadow: inset 0 0 0 2px var(--c-dark-frame); transition: background-size 380ms var(--out), background-color 260ms ease, box-shadow 260ms ease, color 200ms ease, transform 160ms var(--out); }
+    :global(.past) nav .btn { background-color: var(--c-live); color: var(--c-on-live); box-shadow: inset 0 0 0 2px var(--c-live); }
   }
   @media (hover: hover) and (pointer: fine) {
     nav a:not(.btn):hover::after { transform: none; }
     .brand:hover img { transform: scale(1.07); }
-    .hold:hover { color: var(--white); background: var(--rise); }
-    .hold[aria-pressed='true']:hover { color: var(--navy); background: var(--white); }
+    .hold:hover { color: var(--c-dark-text); background: var(--c-dark-raised); }
+    .hold[aria-pressed='true']:hover { color: var(--c-dark-btn-over-text); background: var(--c-dark-btn-over); }
   }
 </style>

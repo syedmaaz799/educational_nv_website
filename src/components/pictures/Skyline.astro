@@ -50,7 +50,7 @@ const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
             {i === 3 && <div class="auto"><span><Icon of="form" /></span><span class="ai-w">AI</span><span><Logo of="sheets" /></span><span><Logo of="gmail" /></span></div>}
             {i === 4 && <div class="book"><b>Time off</b><i></i><i class="m"></i><i class="m"></i><i></i><i></i><p class="q">How many days off do I get?</p><p>18 days.<small><Icon of="doc" />Page 4</small></p></div>}
             {i === 5 && <div class="tele"><header><Logo of="telegram" />Job finder</header><p class="q">Find jobs</p><p>I found 12 new jobs.</p><p class="q">Any data jobs?</p><p>Yes, four of them.</p><p class="q">Thank you!</p><p class="think"><i></i><i></i><i></i></p></div>}
-            {i === 6 && <div class="shop"><header><i></i>Online</header><div><strong>Plants for small rooms</strong><em>Ask a question</em><Plant ground="#b5dfc8" /></div><Plant of="cactus" ground="#f7dfae" /><Plant of="fern" ground="#bcd8ec" /></div>}
+            {i === 6 && <div class="shop"><header><i></i>Online</header><div><strong>Plants for small rooms</strong><em>Ask a question</em><Plant ground="var(--c-photo-shop)" /></div><Plant of="cactus" ground="var(--c-photo-warm-2)" /><Plant of="fern" ground="var(--c-photo-cool-2)" /></div>}
             {i === 7 && <div class="own film" data-film="2.2" data-by-hand><strong data-type="0.95" data-pace="16">Your own idea</strong><svg class="wide" viewBox="0 0 180 420"><path d="M4 4h172v86H4zM4 112h80v64H4zM98 112h78v64H98zM4 198h172v40H4zM4 260h112v30H4zM4 312h172v104H4z" /></svg><svg class="low" viewBox="0 0 180 214"><path d="M4 4h172v68H4zM4 90h80v48H4zM98 90h78v48H98zM4 156h172v54H4z" /></svg></div>}
           </div>
         </li>
@@ -64,23 +64,23 @@ const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
 <style>
   .sky { container-type: inline-size; position: relative; }
   /* --v is the unit for heights. On a low window it is smaller than --u, and the houses get lower (Join.astro) */
-  .street { --u: calc(100cqw / 1400); --at: var(--a8); --up: 1; position: relative; height: calc(632 * var(--v, var(--u)) + 79 * var(--u)); color: var(--ink); line-height: 1.3; text-wrap: wrap; -webkit-user-select: none; user-select: none; }
+  .street { --u: calc(100cqw / 1400); --at: var(--a8); --up: 1; position: relative; height: calc(632 * var(--v, var(--u)) + 79 * var(--u)); color: var(--c-house-text); line-height: 1.3; text-wrap: wrap; -webkit-user-select: none; user-select: none; }
   .cap3 { position: absolute; left: var(--in, 0px); bottom: calc(236 * var(--v, 100cqw / 1400) + 26 * 100cqw / 1400); font-size: clamp(1.1875rem, 1.5vw, 1.625rem); font-weight: 680; }
   .view, .street ol { position: absolute; inset: 0; }
-  .street li { --W: var(--w); position: absolute; left: calc(var(--x) * var(--u)); bottom: 0; width: calc(var(--W) * var(--u)); height: calc(var(--h) * var(--v, var(--u))); border-radius: 13u 13u 0 0; background: var(--rise); overflow: clip; }
-  .lit { position: absolute; inset: 0; display: flex; flex-direction: column; border-radius: inherit; background: #fff; overflow: hidden; font-size: calc(var(--W) * var(--v, var(--u)) / 10); }
+  .street li { --W: var(--w); position: absolute; left: calc(var(--x) * var(--u)); bottom: 0; width: calc(var(--W) * var(--u)); height: calc(var(--h) * var(--v, var(--u))); border-radius: 13u 13u 0 0; background: var(--c-house); overflow: clip; }
+  .lit { position: absolute; inset: 0; display: flex; flex-direction: column; border-radius: inherit; background: var(--c-house-lit); overflow: hidden; font-size: calc(var(--W) * var(--v, var(--u)) / 10); }
   .h5 .lit, .h6 .lit, .h7 .lit { font-size: max(11px, var(--W) * var(--v, var(--u)) / 10); } /* houses with words */
-  .sign { flex: none; display: flex; align-items: center; justify-content: center; height: max(30px, 34u); background: #dfe6f0; font-size: max(1rem, 17u); line-height: 1; font-weight: 720; letter-spacing: -0.01em; white-space: nowrap; }
-  li > .sign { background: #223a66; color: var(--steel); }
-  .h8 .lit .sign { background: var(--go); color: #fff; }
+  .sign { flex: none; display: flex; align-items: center; justify-content: center; height: max(30px, 34u); background: var(--c-sign-lit); font-size: max(1rem, 17u); line-height: 1; font-weight: 720; letter-spacing: -0.01em; white-space: nowrap; }
+  li > .sign { background: var(--c-sign); color: var(--c-dark-soft); }
+  .h8 .lit .sign { background: var(--c-sign-own); color: var(--c-sign-own-text); }
 
   /* "You": the line behind you is the way you have come */
   .walk { position: absolute; left: 0; bottom: 0; z-index: 2; width: 0; height: 0; transform: translateX(calc(var(--at) * var(--u))); }
-  .street::after, .walk::before { content: ''; position: absolute; bottom: -2px; width: calc(100vw + 1500u); height: 5px; background: var(--gold); }
-  .street::after { left: -50vw; background: var(--edge); }
+  .street::after, .walk::before { content: ''; position: absolute; bottom: -2px; width: calc(100vw + 1500u); height: 5px; background: var(--c-live); }
+  .street::after { left: -50vw; background: var(--c-dark-line); }
   .walk::before { right: 0; transform: translateX(calc(var(--up) * 100vw)); }
-  .walk > b { position: absolute; left: -37u; bottom: -37u; display: grid; place-items: center; width: 74u; height: 74u; border-radius: 50%; background: var(--gold); font-size: 25u; font-weight: 780; letter-spacing: -0.03em; box-shadow: 0 0 0 5u var(--navy); transform: translateY(calc(var(--up) * -1 * (632 * var(--v, var(--u)) + 42 * var(--u)))); }
-  .walk i { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 3px var(--gold); opacity: 0; }
+  .walk > b { position: absolute; left: -37u; bottom: -37u; display: grid; place-items: center; width: 74u; height: 74u; border-radius: 50%; background: var(--c-live); font-size: 25u; font-weight: 780; letter-spacing: -0.03em; box-shadow: 0 0 0 5u var(--c-dark); transform: translateY(calc(var(--up) * -1 * (632 * var(--v, var(--u)) + 42 * var(--u)))); }
+  .walk i { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 3px var(--c-live); opacity: 0; }
 
   /* While the visitor leads "You". The script sets the waits: "You" first arrive at the last house, then they go up, and on the way back they
      first come down, then they walk. --walk-ease is for a walk that goes on without a stop. Take no names here that global.css has for colours. */
@@ -102,33 +102,33 @@ const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
   @keyframes call { 0% { transform: scale(1); opacity: 1; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
 
   /* ---------- Inside the houses. 1em is a tenth of the width of a house ---------- */
-  .lit i { display: block; height: 0.5em; border-radius: 0.25em; background: #d6e0ec; }
+  .lit i { display: block; height: 0.5em; border-radius: 0.25em; background: var(--c-house-line); }
   .kit { display: grid; gap: 0.75em; padding: 0.95em 1em; }
   .kit p { display: grid; grid-template-columns: 1.7em 1fr; gap: 0.9em; align-items: center; }
   .kit :global(img) { width: 1.7em; height: 1.7em; object-fit: contain; }
   .kit p:nth-child(even) i { width: 72%; }
 
-  .h2 .lit { background: #f4f7fb; }
+  .h2 .lit { background: var(--c-house-lit-2); }
   .lines { display: grid; gap: 1em; padding: 1em; }
   .lines p { display: grid; gap: 0.5em; }
-  .lines b { height: 1.05em; background: var(--gold); }
+  .lines b { height: 1.05em; background: var(--c-live); }
   .lines i + i { width: 62%; }
 
   .launch { position: relative; flex: 1; }
-  .launch > svg { width: 100%; height: 4.6em; padding: 0.5em 0.6em 0; background: var(--gold); }
+  .launch > svg { width: 100%; height: 4.6em; padding: 0.5em 0.6em 0; background: var(--c-live); }
   .launch p { display: grid; gap: 0.55em; padding: 0.9em 1em; }
-  .launch p b { width: 72%; height: 0.85em; border-radius: 0.2em; background: var(--navy); }
+  .launch p b { width: 72%; height: 0.85em; border-radius: 0.2em; background: var(--c-house-ink); }
   .launch p i + i { width: 60%; }
-  .launch span { position: absolute; width: 3.7em; height: 4.4em; border-radius: 0.5em; background: var(--navy); left: 0.7em; top: 8.7em; rotate: -4deg; }
-  .launch span + span { background: #f7846a; left: 3.3em; top: 9em; rotate: 3deg; }
-  .launch span + span + span { background: #cdebdb; left: 6em; top: 8.7em; rotate: 0deg; }
+  .launch span { position: absolute; width: 3.7em; height: 4.4em; border-radius: 0.5em; background: var(--c-post-1); left: 0.7em; top: 8.7em; rotate: -4deg; }
+  .launch span + span { background: var(--c-post-2); left: 3.3em; top: 9em; rotate: 3deg; }
+  .launch span + span + span { background: var(--c-post-3); left: 6em; top: 8.7em; rotate: 0deg; }
 
-  .h4 .lit { background: #f5f8fc radial-gradient(#c7d2e1 0.1em, transparent 0.12em) 0 0 / 1.4em 1.4em; }
+  .h4 .lit { background: var(--c-house-canvas) radial-gradient(var(--c-house-canvas-dot) 0.1em, transparent 0.12em) 0 0 / 1.4em 1.4em; }
   .auto { position: relative; flex: 1; }
-  .auto::before { content: ''; position: absolute; left: 5em; top: 2em; width: 0.28em; height: 7.4em; margin-left: -0.14em; background: var(--gold); }
-  .auto::after { content: ''; position: absolute; left: 2.55em; right: 2.55em; top: 9.2em; height: 1.6em; border: 0.28em solid var(--gold); border-bottom: 0; border-radius: 0.5em 0.5em 0 0; }
-  .auto span { position: absolute; z-index: 1; left: 3.35em; top: 0.9em; display: grid; place-items: center; width: 3.3em; height: 3.3em; border-radius: 0.8em; background: #fff; box-shadow: 0 0 0 0.12em #c3cfde, 0 0.5em 1em -0.3em rgba(10, 23, 46, 0.3); }
-  .auto span:nth-child(2) { top: 5.3em; box-shadow: 0 0 0 0.24em var(--gold), 0 0.5em 1em -0.3em rgba(10, 23, 46, 0.3); font-size: 1em; }
+  .auto::before { content: ''; position: absolute; left: 5em; top: 2em; width: 0.28em; height: 7.4em; margin-left: -0.14em; background: var(--c-live); }
+  .auto::after { content: ''; position: absolute; left: 2.55em; right: 2.55em; top: 9.2em; height: 1.6em; border: 0.28em solid var(--c-live); border-bottom: 0; border-radius: 0.5em 0.5em 0 0; }
+  .auto span { position: absolute; z-index: 1; left: 3.35em; top: 0.9em; display: grid; place-items: center; width: 3.3em; height: 3.3em; border-radius: 0.8em; background: var(--c-house-lit); box-shadow: 0 0 0 0.12em var(--c-house-node-line), 0 0.5em 1em -0.3em var(--c-house-node-shade); }
+  .auto span:nth-child(2) { top: 5.3em; box-shadow: 0 0 0 0.24em var(--c-live), 0 0.5em 1em -0.3em var(--c-house-node-shade); font-size: 1em; }
   .auto .ai-w { font-size: 1em; line-height: 1; text-indent: 0; }
   .auto span:nth-child(3) { left: 1em; top: 10.2em; }
   .auto span:nth-child(4) { left: 5.7em; top: 10.2em; }
@@ -136,41 +136,41 @@ const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
 
   .book { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.56em; padding: 0.9em 1em; }
   .book > b { font-size: 1.35em; line-height: 1.1; font-weight: 760; letter-spacing: -0.02em; }
-  .book .m { height: 0.95em; border-radius: 0; background: var(--gold); }
+  .book .m { height: 0.95em; border-radius: 0; background: var(--c-live); }
   .book .m + .m { width: 58%; }
   .book i:nth-of-type(5) { width: 74%; }
   .lit p { font-weight: 560; }
-  .book p, .tele p { width: max-content; max-width: 94%; padding: 0.5em 0.8em 0.6em; border-radius: 0.9em 0.9em 0.9em 0.3em; background: #e3ebf5; font-size: 1em; line-height: 1.28; }
-  .book .q, .tele .q { justify-self: end; border-radius: 0.9em 0.9em 0.3em 0.9em; background: var(--navy); color: #fff; }
+  .book p, .tele p { width: max-content; max-width: 94%; padding: 0.5em 0.8em 0.6em; border-radius: 0.9em 0.9em 0.9em 0.3em; background: var(--c-house-say); font-size: 1em; line-height: 1.28; }
+  .book .q, .tele .q { justify-self: end; border-radius: 0.9em 0.9em 0.3em 0.9em; background: var(--c-house-ink); color: var(--c-house-ink-text); }
   .book .q { margin-top: 0.35em; }
-  .book small { display: flex; align-items: center; gap: 0.3em; margin-top: 0.35em; font-size: 0.95em; font-weight: 640; color: #096749; }
+  .book small { display: flex; align-items: center; gap: 0.3em; margin-top: 0.35em; font-size: 0.95em; font-weight: 640; color: var(--c-house-source); }
   .book small :global(svg) { width: 1.1em; height: 1.1em; }
 
-  .h6 .lit { background: #cbdceb; }
+  .h6 .lit { background: var(--c-house-tele); }
   .tele { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6em; padding: 0 0.7em; }
-  .tele header { display: flex; align-items: center; gap: 0.55em; margin: 0 -0.7em 0.3em; padding: 0.6em 0.8em; background: #fff; font-size: 1.05em; font-weight: 720; }
+  .tele header { display: flex; align-items: center; gap: 0.55em; margin: 0 -0.7em 0.3em; padding: 0.6em 0.8em; background: var(--c-house-lit); font-size: 1.05em; font-weight: 720; }
   .tele header :global(img) { width: 1.8em; height: 1.8em; }
-  .tele p { background: #fff; }
-  .tele .q { background: #d9f7be; color: var(--ink); }
+  .tele p { background: var(--c-house-lit); }
+  .tele .q { background: var(--c-house-tele-me); color: var(--c-house-text); }
   .think { display: flex; gap: 0.4em; padding-block: 0.85em !important; }
-  .think i { width: 0.55em; height: 0.55em; background: #7888a3; animation: think 1050ms ease-in-out infinite; }
+  .think i { width: 0.55em; height: 0.55em; background: var(--c-house-dots); animation: think 1050ms ease-in-out infinite; }
   .think i:nth-child(2) { animation-delay: 150ms; }
   .think i:nth-child(3) { animation-delay: 300ms; }
 
-  .shop header { display: flex; align-items: center; gap: 0.6em; padding: 0.55em 0.7em; font-size: 0.9em; font-weight: 700; color: var(--go); }
-  .shop header i { flex: 1; height: 1.1em; background: #e6ecf4; border-radius: 0.55em; }
-  .shop > div { padding: 1em 0.9em 0; background: #cdebdb; color: #12372c; }
+  .shop header { display: flex; align-items: center; gap: 0.6em; padding: 0.55em 0.7em; font-size: 0.9em; font-weight: 700; color: var(--c-house-online); }
+  .shop header i { flex: 1; height: 1.1em; background: var(--c-house-address); border-radius: 0.55em; }
+  .shop > div { padding: 1em 0.9em 0; background: var(--c-site-ground); color: var(--c-site-text); }
   .shop strong { display: block; font-size: 1.62em; line-height: 1.05; font-weight: 780; letter-spacing: -0.03em; }
-  .shop em { display: inline-block; margin-top: 0.8em; padding: 0.5em 0.9em; border-radius: 1.2em; background: #12372c; color: #fff; font-size: 0.84em; font-style: normal; font-weight: 680; white-space: nowrap; }
+  .shop em { display: inline-block; margin-top: 0.8em; padding: 0.5em 0.9em; border-radius: 1.2em; background: var(--c-site-btn); color: var(--c-site-btn-text); font-size: 0.84em; font-style: normal; font-weight: 680; white-space: nowrap; }
   .shop :global(svg) { display: block; width: 100%; }
   .shop > div :global(svg) { width: calc(100% + 1.8em); max-width: none; margin: 0.7em -0.9em 0; }
-  .shop > :global(svg) { border-top: 0.5em solid #fff; }
+  .shop > :global(svg) { border-top: 0.5em solid var(--c-house-lit); }
 
-  .h8 .lit { background: var(--gold); }
+  .h8 .lit { background: var(--c-house-own); }
   .own { display: grid; gap: 1.2em; padding: 1.1em 0.9em 0; }
-  .own strong { min-height: 2.1em; font-size: 2em; line-height: 1.04; font-weight: 790; letter-spacing: -0.035em; --caret: var(--navy); }
+  .own strong { min-height: 2.1em; font-size: 2em; line-height: 1.04; font-weight: 790; letter-spacing: -0.035em; --caret: var(--c-house-ink); }
   .own svg { width: 100%; }
-  .own path { fill: none; stroke: #b27f00; stroke-width: 2.6; stroke-dasharray: 7 6; }
+  .own path { fill: none; stroke: var(--c-house-own-line); stroke-width: 2.6; stroke-dasharray: 7 6; }
 
   /* The main button and the street belong together: a wave goes through the houses */
   @media (hover: hover) and (pointer: fine) {
@@ -190,7 +190,7 @@ const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
     .street li { --W: var(--wn); left: calc(var(--xn) * var(--u)); height: calc(var(--hn) * var(--u)); }
     .street ol, .walk { translate: calc(-1 * clamp(0px, var(--at) * var(--u) - 50cqw, var(--long) * var(--u) - 100cqw)); }
     .sign { height: max(24px, 34u); font-size: max(13px, 17u); }
-    .walk > b { left: -30u; bottom: -30u; width: 60u; height: 60u; font-size: 21u; box-shadow: 0 0 0 4u var(--navy); }
+    .walk > b { left: -30u; bottom: -30u; width: 60u; height: 60u; font-size: 21u; box-shadow: 0 0 0 4u var(--c-dark); }
     .walk > b { transform: translateY(calc(var(--up) * -370 * var(--u))); }
     :global(.live) .street ol { transition: translate 640ms var(--walk-ease, cubic-bezier(0.6, 0, 0.3, 1)) var(--walk-wait, 0ms); }
     :global(.live) .walk { transition-property: transform, translate; }
@@ -232,7 +232,7 @@ const five: ToolName[] = ['claude', 'perplexity', 'canva', 'chatgpt', 'gemini'];
     .shop em { margin-top: 10.2u; padding-block: 0; font-size: max(10px, 0.84em); line-height: 29.4u; }
     .book small { font-size: max(10px, 0.95em); }
   }
-  /* A very low screen: only the grey lines go, no word */
+  /* A very low screen: only the lines that stand for text go, no word */
   @container (max-width: 960px) and (max-height: 255px) {
     .book i:not(.m), .tele .think.think { display: none; }
     .book { gap: 0.35em; }

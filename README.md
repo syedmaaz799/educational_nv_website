@@ -58,6 +58,24 @@ All of that text is in **`src/data/program.ts`**. The page and the PDF read from
 
 The words inside the moving examples are in the example itself, for instance in `src/components/projects/Website.astro`. If you change them, also change the sentence behind `aria-label` in the same file. It tells the example to people who can't see it.
 
+## Choose the colours
+
+The website has two themes: `dark-premium` and `original`, the look it had before. One line in **`src/theme.config.ts`** decides:
+
+```ts
+export const activeTheme: ThemeName = 'dark-premium';
+```
+
+To bring back the original colours, write `'original'` there. Then build the site again:
+
+```bash
+npm run build
+```
+
+If `npm run dev` is running, stop it and start it again. Only the colours change, everything else stays the same. After that, make the link picture again too (see below), because it shows the top of the page.
+
+All colours of the dark theme and the reasons for them are in `DARK_PREMIUM_THEME.md`. The original colours are in `ORIGINAL_COLOR_PALETTE.md`.
+
 ## Build and publish
 
 ```bash
@@ -68,7 +86,7 @@ The finished website is now in the `dist` folder. You can open `dist/index.html`
 
 ## Make the PDF and the link picture again
 
-Do this after you change the plan or the top of the page. It needs Playwright, a tool that controls a browser.
+Do this after you change the plan, the top of the page or the theme. It needs Playwright, a tool that controls a browser. The PDF always has the original colours, because they are made for white paper.
 
 ```bash
 npm install --no-save playwright && npx playwright install chromium
@@ -98,7 +116,7 @@ npm run build && npm test
 - that the 24 tool logos fly to their places in one calm movement, however somebody scrolls
 - very fast clicks, the menu, all links, the Back button and everything that opens
 - that the page works without JavaScript and for people who want less motion
-- weak colours, wrong headings, and words that must never be public
+- weak colours, colours that are missing or in the wrong place, wrong headings, and words that must never be public
 
 To run only one part of the check, add a word from its name:
 
@@ -111,6 +129,7 @@ npm test hero
 | Folder or file | What it holds |
 | --- | --- |
 | `src/settings.ts` | Price, dates, contact details and links |
+| `src/theme.config.ts` | Which theme is active |
 | `src/data/program.ts` | Weeks, days, projects and new words |
 | `src/data/tools.ts` | The names of the tools and their logos. What each tool does is in `src/components/sections/Tools.astro` |
 | `src/data/contact.ts` | Turns your settings into the join button and its text |
@@ -120,11 +139,14 @@ npm test hero
 | `src/components/projects/` | The eight projects in action |
 | `src/components/pictures/` | Smaller pictures: the houses in "How to join", a plant, and icons |
 | `src/scripts/` | Everything that moves or opens. `site.ts` starts it all, and `film.ts` plays the examples |
-| `src/styles/` | Colours, type and shared styles (`global.css`), the examples (`pictures.css`) and the page on paper (`print.css`) |
+| `src/themes/` | All colours: one file for each theme |
+| `src/styles/` | Type and shared styles (`global.css`), the examples (`pictures.css`) and the page on paper (`print.css`) |
 | `public/` | Fonts, tool logos, the crest, the PDF and the link picture |
-| `scripts/` | Makes the PDF and the link picture |
+| `scripts/` | Makes the PDF and the link picture, and puts the colours of the active theme into the page |
 | `tests/` | The check that `npm test` runs |
 | `DESIGN.md` | The design rules. Read this before you change how something looks or moves |
+| `DARK_PREMIUM_THEME.md` | The dark theme: its colours, the reasons for them, and how to switch |
+| `ORIGINAL_COLOR_PALETTE.md` | The original colours, and three ways to bring them back |
 | `CLAUDE.md` | The working rules and the technical traps, for people and for AI assistants |
 
 ## Fonts and logos

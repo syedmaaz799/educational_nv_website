@@ -102,21 +102,21 @@ const kit = ['Web search', 'My sheet', 'My calendar'];
 <style>
   .first { margin-top: clamp(16px, 3.4svh, 30px); }
   .mean { display: grid; gap: 12px; margin-top: clamp(14px, 2.6svh, 22px); }
-  .half { padding: 18px 20px 20px; border-radius: 26px; background: var(--paper); }
-  .half.dark { background: var(--navy); }
+  .half { padding: 18px 20px 20px; border-radius: 26px; background: var(--c-tint); }
+  .half.dark { background: var(--c-dark); }
   .half h4 { margin-top: 14px; font-size: clamp(1.25rem, 5.35vw, 1.4375rem); line-height: 1.1; letter-spacing: -0.026em; font-weight: 740; }
   .half p { max-width: 34em; color: var(--soft); }
   .half h4 + p { margin-top: 6px; font-size: clamp(1rem, 4.36vw, 1.0625rem); line-height: 1.4; }
 
   /* The automation */
-  .half:not(.dark) .net path { stroke: #9fb0c8; stroke-width: 5; }
+  .half:not(.dark) .net path { stroke: var(--c-wire-tint); stroke-width: 5; }
   .box { z-index: 3; font-size: 23u; line-height: 1.2; font-weight: 680; text-align: center; }
-  .box > span { position: relative; display: grid; place-items: center; height: 140u; margin-bottom: 15u; border-radius: 34u; background: #fff; box-shadow: 0 0 0 1px #c3cfde, 0 18u 34u -14u rgba(10, 23, 46, 0.45); }
+  .box > span { position: relative; display: grid; place-items: center; height: 140u; margin-bottom: 15u; border-radius: 34u; background: var(--c-node); box-shadow: var(--c-step-shadow); }
   .box :global(:is(img, svg)) { width: 68u; height: 68u; object-fit: contain; }
-  .box .ring { box-shadow: 0 0 0 7u var(--gold); }
-  .half .parcel b { background: var(--navy); color: #fff; }
+  .box .ring { box-shadow: 0 0 0 7u var(--c-ring); }
+  .half .parcel b { background: var(--c-parcel-dark); color: var(--c-parcel-dark-text); }
   .names { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14u; }
-  .names li { display: flex; align-items: center; justify-content: space-between; height: 66u; padding: 0 16u 0 22u; border-radius: 17u; background: #fff; font-size: 23u; font-weight: 640; box-shadow: 0 0 0 1px #d3dce8; }
+  .names li { display: flex; align-items: center; justify-content: space-between; height: 66u; padding: 0 16u 0 22u; border-radius: 17u; background: var(--c-win); font-size: 23u; font-weight: 640; box-shadow: 0 0 0 1px var(--c-win-line); }
   .names .tick2 { width: 32u; height: 32u; }
 
   /* The agent */
@@ -125,14 +125,14 @@ const kit = ['Web search', 'My sheet', 'My calendar'];
   .half.dark .net path:global(.w2) { stroke-width: 11; }
   .ask1, .ask2 { z-index: 2; display: grid; justify-items: start; align-items: start; }
   .ask1 p, .ask2 p { grid-area: 1 / 1; max-width: 100%; padding: 13u 22u 15u; font-size: 25u; line-height: 1.26; }
-  .ask1 p { border-radius: 26u 26u 26u 7u; background: var(--gold); color: var(--navy); font-weight: 640; }
-  .ask2 p { border-radius: 7u 26u 26u 26u; background: #fff; color: var(--navy); }
-  .mind { z-index: 2; display: grid; place-items: center; height: 112u; border-radius: 30u; background: #fff; color: var(--navy); font-size: 50u; font-weight: 800; letter-spacing: -0.03em; }
-  .mind .ring { box-shadow: 0 0 0 7u var(--gold); }
-  .tool { z-index: 2; display: flex; align-items: center; gap: 17u; height: 76u; padding: 0 20u; border-radius: 21u; background: var(--rise); color: #fff; font-size: 24u; font-weight: 660; white-space: nowrap; }
+  .ask1 p { border-radius: 26u 26u 26u 7u; background: var(--c-live); color: var(--c-on-live); font-weight: 640; }
+  .ask2 p { border-radius: 7u 26u 26u 26u; background: var(--c-say); color: var(--c-say-text); }
+  .mind { z-index: 2; display: grid; place-items: center; height: 112u; border-radius: 30u; background: var(--c-mind); color: var(--c-on-live); font-size: 50u; font-weight: 800; letter-spacing: -0.03em; }
+  .mind .ring { box-shadow: 0 0 0 7u var(--c-ring); }
+  .tool { z-index: 2; display: flex; align-items: center; gap: 17u; height: 76u; padding: 0 20u; border-radius: 21u; background: var(--c-dark-raised); color: var(--c-dark-text); font-size: 24u; font-weight: 660; white-space: nowrap; }
   :global(.live) .tool { transition: background-color 240ms ease, color 240ms ease, transform 420ms cubic-bezier(0.3, 1.6, 0.5, 1); }
-  .tool :global(:is(img, svg)) { flex: none; width: 42u; height: 42u; padding: 6u; border-radius: 12u; background: #fff; color: var(--navy); object-fit: contain; }
-  .tool[data-now='on'] { background: var(--gold); color: var(--navy); transform: scale(1.04); }
+  .tool :global(:is(img, svg)) { flex: none; width: 42u; height: 42u; padding: 6u; border-radius: 12u; background: var(--c-tile); color: var(--c-tile-text); object-fit: contain; }
+  .tool[data-now='on'] { background: var(--c-live); color: var(--c-on-live); transform: scale(1.04); }
   @container (max-width: 400px) {
     .half:not(.dark) .net path { stroke-width: 3; }
     .box { font-size: 16u; letter-spacing: -0.015em; white-space: nowrap; }

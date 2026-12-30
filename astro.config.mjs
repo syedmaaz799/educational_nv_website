@@ -1,5 +1,10 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
+import { theme } from './scripts/theme.mjs';
+import { activeTheme } from './src/theme.config.ts';
+
+/** scripts/make-files.mjs sets NV_THEME for a moment, because the plan on paper always has the original colours. */
+const colours = theme(process.env.NV_THEME ?? activeTheme);
 
 /**
  * A unit for the example pictures. In a picture, "14u" means 14 units of that picture,
@@ -54,5 +59,10 @@ export default defineConfig({
   compressHTML: true,
   devToolbar: { enabled: false },
   integrations: [shortMarks],
-  vite: { build: { assetsInlineLimit: 300_000 }, css: { postcss: { plugins: [pictureUnit, growingSize] } } },
+  vite: {
+    build: { assetsInlineLimit: 300_000 },
+    resolve: { alias: { '@theme.css': colours.file } },
+    plugins: [colours.markup],
+    css: { postcss: { plugins: [colours.styles, pictureUnit, growingSize] } },
+  },
 });

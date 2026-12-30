@@ -1,23 +1,6 @@
-/* NeuralVarsity: the navy of the crest, a bright gold for everything that is alive, and wide, dark and light parts. The rules are in DESIGN.md. */
+/* NeuralVarsity: what all parts of the page share. The rules are in DESIGN.md. The colours, var(--c-…), come from the active theme in src/themes/. */
 
 :root {
-  color-scheme: only light;
-  --navy: #0f1f3a; /* the navy of the crest: dark parts, headings and text */
-  --deep: #0a172e; /* the deepest part of a dark ground */
-  --rise: #1a2f55; /* something that lies on navy */
-  --edge: #34507f; /* lines on navy */
-  --steel: #b7c5db; /* second text on navy */
-  --ink: #0f1f3a;
-  --soft: #44516a; /* second text on light grounds */
-  --line: #d3dce8;
-  --paper: #e9eef6; /* the light ground of examples */
-  --white: #ffffff;
-  --gold: #ffc83d; /* what is alive: moving data, the next step, a marked line */
-  --gold-deep: #d99a00;
-  --ok: #1f9d66; /* a step that worked */
-  --go: #0b7a57;
-  --coral: #ee6546; /* something new, or something that needs help */
-
   --text: 'Schibsted Grotesk', 'Schibsted fallback', Arial, sans-serif;
   --name: 'Poppins', 'Arial Black', sans-serif;
 
@@ -49,8 +32,8 @@ html {
 }
 body {
   margin: 0;
-  background: var(--white);
-  color: var(--ink);
+  background: var(--c-page);
+  color: var(--c-text);
   font: 400 clamp(1.125rem, 1.06rem + 0.28vw, 1.375rem) / 1.5 var(--text);
   overflow-x: clip;
   overflow-wrap: break-word;
@@ -80,23 +63,23 @@ h2 + .lead { margin-top: clamp(16px, 1.6vw, 28px); }
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* A dark part */
-.dark { background: var(--navy); color: var(--white); --soft: var(--steel); --line: var(--edge); }
-.dark :focus-visible { outline-color: var(--gold); }
+.dark { background: var(--c-dark); color: var(--c-dark-text); --soft: var(--c-dark-soft); --line: var(--c-dark-line); }
+.dark :focus-visible { outline-color: var(--c-live); }
 
 /* Links and buttons. The gold button is always the next step. The colour runs through it from the left, like data through a wire. */
 a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 42%, transparent); text-decoration-thickness: 2px; text-underline-offset: 0.26em; }
-.go { --under: 0%; display: inline-block; font-weight: 640; text-decoration: none; padding-block: 0.5em; background: linear-gradient(var(--gold), var(--gold)) no-repeat 0 calc(100% - 0.36em) / var(--fill, 0%) 3px, linear-gradient(currentColor, currentColor) no-repeat 0 calc(100% - 0.36em) / 100% 2px; transition: background-size 360ms var(--out); }
+.go { --under: 0%; display: inline-block; font-weight: 640; text-decoration: none; padding-block: 0.5em; background: linear-gradient(var(--c-live), var(--c-live)) no-repeat 0 calc(100% - 0.36em) / var(--fill, 0%) 3px, linear-gradient(currentColor, currentColor) no-repeat 0 calc(100% - 0.36em) / 100% 2px; transition: background-size 360ms var(--out); }
 .btn {
-  --on: var(--navy); --over: var(--navy); --over-text: var(--white);
+  --on: var(--c-on-live); --over: var(--c-btn-over); --over-text: var(--c-btn-over-text);
   position: relative; display: inline-flex; align-items: center; justify-content: center;
   min-height: 60px; padding: 12px 34px;
-  background: linear-gradient(var(--over), var(--over)) no-repeat 0 0 / 0% 100% var(--gold); color: var(--on);
+  background: linear-gradient(var(--over), var(--over)) no-repeat 0 0 / 0% 100% var(--c-live); color: var(--on);
   border-radius: 14px;
   font-weight: 700; font-size: 1.1875rem; line-height: 1.2; text-align: center; text-decoration: none;
   touch-action: manipulation; user-select: none; -webkit-user-select: none;
   transition: background-size 380ms var(--out), color 200ms ease, transform 160ms var(--out);
 }
-.dark .btn { --over: var(--white); --over-text: var(--navy); }
+.dark .btn { --over: var(--c-dark-btn-over); --over-text: var(--c-dark-btn-over-text); }
 .btn.quiet { background-color: transparent; box-shadow: inset 0 0 0 2px currentColor; color: inherit; font-weight: 640; }
 .btn:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) {
@@ -104,11 +87,11 @@ a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 42%, 
   .go:hover { --fill: 100%; }
   .btn:hover { background-size: 100% 100%; color: var(--over-text); }
 }
-:focus-visible { outline: 3px solid var(--go); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 3px; border-radius: 4px; }
 .btn:focus-visible { border-radius: 14px; }
 .fold button:focus-visible { outline-offset: 1px; }
 
-.skip { position: absolute; left: 12px; top: 12px; transform: translateY(calc(-100% - 40px)); z-index: 50; background: var(--ink); color: var(--white); padding: 14px 20px; border-radius: 8px; font-weight: 650; }
+.skip { position: absolute; left: 12px; top: 12px; transform: translateY(calc(-100% - 40px)); z-index: 50; background: var(--c-skip); color: var(--c-skip-text); padding: 14px 20px; border-radius: 8px; font-weight: 650; }
 .skip:focus { transform: none; }
 
 /*
@@ -129,18 +112,18 @@ a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 42%, 
 .js .fold:not(.on, .closing) > .body { content-visibility: hidden; } /* the browser does no work for closed parts, so the page starts faster */
 html:not(.js) .fold button { cursor: auto; }
 html:not(.js) .fold .sign { display: none; }
-@media (hover: hover) and (pointer: fine) { .js .fold button:hover .t { text-decoration: underline; text-decoration-color: var(--gold-deep); text-decoration-thickness: 2px; text-underline-offset: 0.22em; } }
+@media (hover: hover) and (pointer: fine) { .js .fold button:hover .t { text-decoration: underline; text-decoration-color: var(--c-live-line); text-decoration-thickness: 2px; text-underline-offset: 0.22em; } }
 
 /* A list with small round points */
 .points { display: grid; gap: 5px; }
 .points li { position: relative; padding-left: 20px; }
-.points li::before { content: ''; position: absolute; left: 3px; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: #8ea0b8; }
+.points li::before { content: ''; position: absolute; left: 3px; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--c-point); }
 
 /* A row of tools: logo and name. */
 .toolrow { display: flex; flex-wrap: wrap; gap: 10px 22px; }
 .toolrow li { display: flex; align-items: center; gap: 9px; font-size: 1.0625rem; font-weight: 600; }
 .toolrow img { width: auto; height: 22px; }
-.dark .toolrow img { width: 30px; height: 30px; padding: 5px; border-radius: 8px; background: var(--white); object-fit: contain; } /* some logos are black */
+.dark .toolrow img { width: 30px; height: 30px; padding: 5px; border-radius: 8px; background: var(--c-tile); object-fit: contain; } /* some logos are black */
 
 /* The visitor pressed "Pause", or a part is off the screen */
 .still *, .still *::before, .still *::after { animation-play-state: paused !important; }

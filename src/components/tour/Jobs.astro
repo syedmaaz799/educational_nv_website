@@ -68,26 +68,26 @@ const rows: [string, string, string, boolean?][] = [
   .sheet .cap { height: 46u; font-size: 17u; }
   .sheet td { padding-block: 5.3u; font-size: 17u; line-height: 1.2; }
   /* A new row lights up and calms down. The four data jobs stay marked. */
-  .sheet .new td { background: #fff; font-weight: 400; }
-  .sheet .data td { background: #ffe7a0; font-weight: 640; }
-  :global(.live .film:not(.done)) .data:not(:has(i:global(.in))) td { background: #fff; font-weight: 400; }
-  .sheet td i { display: inline-block; width: 13u; height: 13u; margin-left: 9u; border-radius: 50%; background: var(--ok); }
+  .sheet .new td { background: var(--c-win); font-weight: 400; }
+  .sheet .data td { background: var(--c-sheet-match); font-weight: 640; }
+  :global(.live .film:not(.done)) .data:not(:has(i:global(.in))) td { background: var(--c-win); font-weight: 400; }
+  .sheet td i { display: inline-block; width: 13u; height: 13u; margin-left: 9u; border-radius: 50%; background: var(--c-match-dot); }
   .side { position: absolute; left: 0; right: 0; top: -47u; }
-  .phone { padding: 10u; border-radius: 50u; background: #050c1b; box-shadow: 0 0 0 2u #40587f, 0 34u 70u -14u rgba(3, 9, 22, 0.8); }
-  .scr { display: flex; flex-direction: column; height: 446u; border-radius: 41u; background: #cfdfec; overflow: hidden; }
-  .hd { display: flex; align-items: center; gap: 13u; padding: 16u 22u 10u; background: #fff; }
+  .phone { padding: 10u; border-radius: 50u; background: var(--c-phone-hero); box-shadow: var(--c-phone-hero-shadow); }
+  .scr { display: flex; flex-direction: column; height: 446u; border-radius: 41u; background: var(--c-tele-hero); overflow: hidden; }
+  .hd { display: flex; align-items: center; gap: 13u; padding: 16u 22u 10u; background: var(--c-tele-bar); }
   .hd :global(img) { width: 42u; height: 42u; }
   .hd b { display: block; font-size: 18.5u; line-height: 1.2; font-weight: 680; }
-  .hd small { display: block; font-size: 16.8u; line-height: 1.2; color: #5b6b82; }
+  .hd small { display: block; font-size: 16.8u; line-height: 1.2; color: var(--c-tele-hero-small); }
   .tk { display: flex; flex-direction: column; gap: 9u; padding: 13u 13u 9u; flex: 1; }
-  .tg { align-self: flex-start; max-width: 88%; padding: 9u 15u; border-radius: 19u; border-bottom-left-radius: 6u; background: #fff; font-size: 19u; line-height: 1.34; }
-  .tg.me { align-self: flex-end; background: #d9f7c0; border-radius: 19u; border-bottom-right-radius: 6u; }
+  .tg { align-self: flex-start; max-width: 88%; padding: 9u 15u; border-radius: 19u; border-bottom-left-radius: 6u; background: var(--c-tele-ai); font-size: 19u; line-height: 1.34; }
+  .tg.me { align-self: flex-end; background: var(--c-tele-hero-me); border-radius: 19u; border-bottom-right-radius: 6u; }
   .tg.dots { padding: 16u 17u; }
-  .wr { display: flex; align-items: center; gap: 10u; margin: 0 13u 14u; padding: 5u 5u 5u 18u; border-radius: 26u; background: #fff; font-size: 18u; --caret: #2a9fd8; }
-  .wr .hint { color: #66728a; }
-  .wr .send { background: #2a9fd8; }
+  .wr { display: flex; align-items: center; gap: 10u; margin: 0 13u 14u; padding: 5u 5u 5u 18u; border-radius: 26u; background: var(--c-tele-bar); font-size: 18u; --caret: var(--c-tele-blue); }
+  .wr .hint { color: var(--c-hint); }
+  .wr .send { background: var(--c-tele-blue); }
   @container stage (max-width: 819.98px) or (max-aspect-ratio: 7/4) {
-    .phone { padding: 0; border-radius: 20u; background: none; box-shadow: 0 10u 22u -12u rgba(3, 9, 22, 0.6); } /* a small shadow, so that the title of the sheet stays bright */
+    .phone { padding: 0; border-radius: 20u; background: none; box-shadow: var(--c-win-low-shadow); } /* a small shadow, so that the title of the sheet stays bright */
     .scr { height: auto; border-radius: 20u; }
     .hd { gap: 11u; padding: 5u 14u; }
     .hd :global(img) { width: 32u; height: 32u; }

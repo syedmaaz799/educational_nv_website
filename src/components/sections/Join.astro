@@ -49,8 +49,8 @@ const facts = ([
      --pin-high: how high it is, with the lower half of "You". When the screen has less, the part goes on until its ground is on the screen, so
      nothing in it is out of reach. .way is as high as the page moves meanwhile: the ground under the street, in the colour of the footer. */
   :global(.live) .join { z-index: auto; }
-  :global(.live) .pin { --pin-air: clamp(8px, 20svh - 152px, 28px); position: sticky; z-index: 1; top: min(var(--bar), 100svh - var(--pin-high, 0px)); margin-top: calc(-1 * var(--pin-air)); padding-top: var(--pin-air); background: var(--navy); }
-  .way { background: var(--deep); }
+  :global(.live) .pin { --pin-air: clamp(8px, 20svh - 152px, 28px); position: sticky; z-index: 1; top: min(var(--bar), 100svh - var(--pin-high, 0px)); margin-top: calc(-1 * var(--pin-air)); padding-top: var(--pin-air); background: var(--c-dark); }
+  .way { background: var(--c-deep); }
   /* On a tall screen the footer is on the screen too. It waits there with the street: its words stay where they are, and its ground goes on behind the street. */
   :global(.live .foot.waits) { position: relative; margin-top: calc(-1 * var(--pin-way)); }
   :global(.live .foot.waits > .wrap) { position: sticky; top: var(--foot-line); }
@@ -61,7 +61,7 @@ const facts = ([
   .ways { margin-top: 18px; color: var(--steel); }
   .ways a { display: inline-block; max-width: 100%; overflow-wrap: anywhere; } /* a long email address goes to the next line as a whole */
   .facts { display: grid; gap: 0 32px; margin-top: 26px; }
-  .facts div { padding-block: 12px; border-top: 1px solid var(--edge); }
+  .facts div { padding-block: 12px; border-top: 1px solid var(--c-dark-line); }
   .facts dt { color: var(--steel); font-size: 1rem; }
   .facts dd { margin-top: 2px; font-size: 1.25rem; line-height: 1.35; font-weight: 640; }
   .ask2 + :global(.sky) { margin-top: 64px; }

@@ -27,11 +27,11 @@ const track: [string, string, string][] = [['One-page document', 'Ready', 'ok'],
       <b>How we sound</b><p>Warm. Short.<br />Like a good neighbour.</p>
     </div>
     <div class="paper doc fly at" data-in="6.6" data-in-n="6.2" style="--z:4;--x:462;--y:164;--s:334;--r:2deg;--xn:110;--yn:254;--sn:240">
-      <svg viewBox="0 0 262 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#ffc83d" d="M0 0h262v110H0z" /><g transform="translate(0 12)"><path fill="#fff" d="M34 44h92l-7 40H41z" /><path fill="#efe6d8" d="M34 44h92v8H34z" /><path fill="#c97b2e" d="M46 44c0-16 12-24 28-24 14 0 22 8 24 24z" /><path fill="none" stroke="#9c5d20" stroke-width="3" d="M58 42c0-10 4-16 9-20M74 42c-1-9 1-15 4-21M88 43c-2-7-1-11 0-16" /><path fill="#ee6546" d="M150 40h44v28a16 16 0 0 1-16 16h-12a16 16 0 0 1-16-16z" /><path fill="none" stroke="#ee6546" stroke-width="6" d="M194 48h8a9 9 0 0 1 0 18h-8" /><path class="steam" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M164 32c-4-6 4-8 0-14M178 32c-4-6 4-8 0-14" /></g></svg>
+      <svg viewBox="0 0 262 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="var(--c-breakfast)" d="M0 0h262v110H0z" /><g transform="translate(0 12)"><path fill="#fff" d="M34 44h92l-7 40H41z" /><path fill="#efe6d8" d="M34 44h92v8H34z" /><path fill="#c97b2e" d="M46 44c0-16 12-24 28-24 14 0 22 8 24 24z" /><path fill="none" stroke="#9c5d20" stroke-width="3" d="M58 42c0-10 4-16 9-20M74 42c-1-9 1-15 4-21M88 43c-2-7-1-11 0-16" /><path fill="#ee6546" d="M150 40h44v28a16 16 0 0 1-16 16h-12a16 16 0 0 1-16-16z" /><path fill="none" stroke="#ee6546" stroke-width="6" d="M194 48h8a9 9 0 0 1 0 18h-8" /><path class="steam" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M164 32c-4-6 4-8 0-14M178 32c-4-6 4-8 0-14" /></g></svg>
       <div><b>The breakfast box</b><p>Fresh bread, fruit and coffee <span class="w" style="--as:inline">at your door</span> before 8&nbsp;am.</p><p class="w">For busy people who skip breakfast.</p></div>
     </div>
     <div class="posts fly at" data-in="8.1" data-in-n="7.5" style="--z:3;--x:836;--y:12;--s:396;--r:-1.5deg;--xn:56;--yn:349;--sn:244">
-      <div style="--c:#0f1f3a;--t:#fff"><b>Did you eat today?</b></div><div style="--c:#f7846a;--t:#0f1f3a"><b>Breakfast is at the door.</b></div><div style="--c:#cdebdb;--t:#0f1f3a"><b>Five more minutes in bed.</b></div>
+      <div style="--c:var(--c-post-1);--t:var(--c-post-1-text)"><b>Did you eat today?</b></div><div style="--c:var(--c-post-2);--t:var(--c-post-text)"><b>Breakfast is at the door.</b></div><div style="--c:var(--c-post-3);--t:var(--c-post-text)"><b>Five more minutes in bed.</b></div>
     </div>
     <div class="win sheet track fly at" data-in="9.6" data-in-n="8.7" style="--z:2;--x:814;--y:178;--s:414;--r:1deg">
       <div class="cap"><Logo of="sheets" />Launch tracker</div>
@@ -48,18 +48,18 @@ const track: [string, string, string][] = [['One-page document', 'Ready', 'ok'],
 <style>
   .cowork { z-index: 6; height: 544u; }
   .cowork .talk { gap: 16u; padding: 18u 20u; }
-  .cowork .msg { max-width: 94%; background: #ece8df; color: var(--ink); }
+  .cowork .msg { max-width: 94%; background: var(--c-cowork-me); color: var(--c-pic-text); }
   .cowork .did { gap: 11u; }
   .did li { font-size: 18u; }
-  .over { padding-top: 13u; border-top: 1px solid #dfe6ef; font-size: 18u; }
+  .over { padding-top: 13u; border-top: 1px solid var(--c-list-line); font-size: 18u; }
   .ask .swap { flex: 1; min-width: 0; }
 
   .folder { translate: 0 0; }
   .folder .cap { height: 58u; font-size: 19u; }
-  .folder .cap :global(svg) { width: 27u; height: 27u; color: var(--gold-deep); }
-  .folder li { display: flex; align-items: center; gap: 14u; height: 66u; padding: 0 22u; border-top: 1px solid #e6ecf4; font-size: 20u; transition: background-color 200ms ease; }
+  .folder .cap :global(svg) { width: 27u; height: 27u; color: var(--c-live-line); }
+  .folder li { display: flex; align-items: center; gap: 14u; height: 66u; padding: 0 22u; border-top: 1px solid var(--c-thin-line); font-size: 20u; transition: background-color 200ms ease; }
   .folder li:first-child { border-top: 0; }
-  .folder li:global([data-now='read']) { background: #fff0c4; }
+  .folder li:global([data-now='read']) { background: var(--c-row-read); }
   .folder :global(img) { width: 24u; height: 28u; object-fit: contain; }
 
   /* Every piece must stay readable: the papers only touch each other at their empty edges. */
@@ -72,7 +72,7 @@ const track: [string, string, string][] = [['One-page document', 'Ready', 'ok'],
   :global(.live) .film:global(.out) .fly { transition: opacity 90ms linear !important; }
   html:not(:global(.live)) .film .fly { transform: none; }
 
-  .note { padding: 18u 22u 20u; background: #ffe7a3; }
+  .note { padding: 18u 22u 20u; background: var(--c-note); }
   .note b { font-size: 21u; line-height: 1.2; font-weight: 740; letter-spacing: -0.01em; }
   .note p { margin-top: 5u; font-size: 19u; line-height: 1.32; }
   .doc { border-radius: 8u; overflow: hidden; }
@@ -81,13 +81,13 @@ const track: [string, string, string][] = [['One-page document', 'Ready', 'ok'],
   .doc b { display: block; margin-bottom: 5u; font-size: 25u; line-height: 1.15; font-weight: 760; letter-spacing: -0.02em; }
   .doc p + p { margin-top: 8u; }
   .posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10u; }
-  .posts div { display: flex; align-items: flex-end; aspect-ratio: 0.88; padding: 13u; border-radius: 13u; background: var(--c); color: var(--t); box-shadow: 0 18u 34u -12u rgba(10, 23, 46, 0.4); }
+  .posts div { display: flex; align-items: flex-end; aspect-ratio: 0.88; padding: 13u; border-radius: 13u; background: var(--c); color: var(--t); box-shadow: var(--c-post-shadow); }
   .posts b { font-size: 18.5u; line-height: 1.14; font-weight: 720; letter-spacing: -0.015em; }
   .track td { font-size: 17u; }
   .track td:last-child { width: 142u; }
   .track td span { padding: 3u 10u; border-radius: 12u; font-size: 15.5u; font-weight: 660; }
-  .ok { background: #dcf3e6; color: #0b6645; }
-  .wait { background: #fff0c4; color: #6b4a00; }
+  .ok { background: var(--c-good); color: var(--c-good-text); }
+  .wait { background: var(--c-wait); color: var(--c-wait-text); }
   .mail { padding-bottom: 12u; }
   .mail .cap { height: 48u; margin-bottom: 12u; }
   .mail p { font-size: 18u; line-height: 1.38; }

@@ -31,14 +31,14 @@ const pages = ['Time off', 'Pay', 'Travel', 'Equipment', 'Visitors'];
   .shelf { display: flex; justify-content: space-between; height: 180u; padding: 8u 4u 0; }
   .mini { width: 86u; height: 112u; padding: 9u 7u; font-size: 14u; line-height: 1.15; transition: translate 300ms var(--out), background-color 200ms ease, opacity 300ms ease; }
   .mini b { display: block; margin-bottom: 8u; font-size: 14.6u; white-space: nowrap; font-weight: 700; letter-spacing: -0.028em; }
-  .mini i { display: block; height: 5u; margin-bottom: 6u; border-radius: 3u; background: #d5deea; }
+  .mini i { display: block; height: 5u; margin-bottom: 6u; border-radius: 3u; background: var(--c-paper-line); }
   .mini i:nth-of-type(3n) { width: 62%; }
-  .mini:global([data-now='look']) { translate: 0 -8u; background: var(--gold); }
-  .mini:global([data-now='look']) i { background: #e0a912; }
-  .mini:global([data-now='found']) { background: var(--gold); }
+  .mini:global([data-now='look']) { translate: 0 -8u; background: var(--c-paper-read); }
+  .mini:global([data-now='look']) i { background: var(--c-paper-read-line); }
+  .mini:global([data-now='found']) { background: var(--c-paper-read); }
   .big { padding: 11u 20u 18u; font-size: 18u; line-height: 1.36; border-radius: 8u; transform-origin: 70% 40%; }
   :global(.live) .film:not(:global(.done)) .big:not(:global(.in)) { transform: scale(0.42); }
-  .top3 { display: flex; justify-content: space-between; padding-bottom: 5u; border-bottom: 1px solid #dfe5ed; font-size: 15u; color: #56627a; }
+  .top3 { display: flex; justify-content: space-between; padding-bottom: 5u; border-bottom: 1px solid var(--c-paper-rule); font-size: 15u; color: var(--c-paper-small); }
   .big2 { margin: 7u 0 2u; font-size: 23u; line-height: 1.2; font-weight: 740; letter-spacing: -0.018em; }
   .chat { height: 291u; }
   .chat .head { padding: 9u 18u; }

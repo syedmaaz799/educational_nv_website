@@ -21,32 +21,32 @@ const Wire = { a: 'M930 298V120L902 92H788', b: 'M712 92H642L586 148V160L556 190
           <div style="--w:1120;--h:600;--nh:338">
             <div class="scene">
               <svg viewBox="0 0 1120 630">
-                <path fill="#2d4f86" d="M0 0h1120v572H0z" />
-                <path fill="none" stroke="#3b619d" stroke-width="6" stroke-linecap="round" d="M50 470h74M100 510h54M520 330h52M550 470h44M986 480h84M960 520h50M60 150h50M1010 190h60M40 330h64M528 258h40" />
-                <path fill="#182c50" d="M0 572h1120v58H0z" />
-                <path fill="#d5deea" d="M592 556h316v20H592z" />
+                <path fill="var(--c-wall)" d="M0 0h1120v572H0z" />
+                <path fill="none" stroke="var(--c-wall-brick)" stroke-width="6" stroke-linecap="round" d="M50 470h74M100 510h54M520 330h52M550 470h44M986 480h84M960 520h50M60 150h50M1010 190h60M40 330h64M528 258h40" />
+                <path fill="var(--c-street-floor)" d="M0 572h1120v58H0z" />
+                <path fill="var(--c-step)" d="M592 556h316v20H592z" />
                 <g>
-                  <rect x="190" y="150" width="300" height="250" rx="8" fill="#e9eef6" />
-                  <path fill="#14264a" d="M208 168h123v98H208zM349 168h123v98H349zM208 284h123v98H208zM349 284h123v98H349z" />
+                  <rect x="190" y="150" width="300" height="250" rx="8" fill="var(--c-frame)" />
+                  <path fill="var(--c-pane)" d="M208 168h123v98H208zM349 168h123v98H349zM208 284h123v98H208zM349 284h123v98H349z" />
                   <g data-in="3.1-8.9" class="end">
-                    <path fill="#ffd66e" d="M208 168h123v98H208zM349 168h123v98H349zM208 284h123v98H208zM349 284h123v98H349z" />
-                    <path fill="#14264a" d="M384 382c-3-26 6-40 18-46-10-7-13-18-11-32l13 8c5-2 11-2 16 0l13-8c2 14-1 25-11 32 12 6 21 20 18 46zM440 382c16 0 20-12 12-24 18 6 18 24 4 24z" />
+                    <path fill="var(--c-pane-lit)" d="M208 168h123v98H208zM349 168h123v98H349zM208 284h123v98H208zM349 284h123v98H349z" />
+                    <path fill="var(--c-cat)" d="M384 382c-3-26 6-40 18-46-10-7-13-18-11-32l13 8c5-2 11-2 16 0l13-8c2 14-1 25-11 32 12 6 21 20 18 46zM440 382c16 0 20-12 12-24 18 6 18 24 4 24z" />
                   </g>
-                  <rect x="172" y="398" width="336" height="20" rx="6" fill="#c3cfde" />
+                  <rect x="172" y="398" width="336" height="20" rx="6" fill="var(--c-sill)" />
                 </g>
-                <path fill="#e9eef6" d="M616 126h268v446H616z" />
-                <path fill="#c3cfde" d="M738 48h24v26h-24zM714 100a36 36 0 0 1 72 0z" />
-                <g data-in="2.7-8.9" class="end"><path fill="#ffe7a8" fill-opacity=".34" d="M714 102h72l110 150H604z" /><path fill="#ffc83d" d="M730 100a20 20 0 0 0 40 0z" /></g>
-                <rect x="905" y="298" width="50" height="86" rx="15" fill="#e9eef6" />
-                <circle cx="930" cy="341" r="17" fill="#ee6546" />
-                <circle cx="930" cy="341" r="17" fill="#ffc83d" class="end" data-in="1.7-8.9" />
+                <path fill="var(--c-frame)" d="M616 126h268v446H616z" />
+                <path fill="var(--c-sill)" d="M738 48h24v26h-24zM714 100a36 36 0 0 1 72 0z" />
+                <g data-in="2.7-8.9" class="end"><path fill="var(--c-lamp-ray)" fill-opacity=".34" d="M714 102h72l110 150H604z" /><path fill="var(--c-live)" d="M730 100a20 20 0 0 0 40 0z" /></g>
+                <rect x="905" y="298" width="50" height="86" rx="15" fill="var(--c-bell-plate)" />
+                <circle cx="930" cy="341" r="17" fill="var(--c-bell)" />
+                <circle cx="930" cy="341" r="17" fill="var(--c-live)" class="end" data-in="1.7-8.9" />
                 <g class="waves" data-in="1.7-3.4"><circle cx="930" cy="341" r="34" /><circle cx="930" cy="341" r="34" /><circle cx="930" cy="341" r="34" /></g>
               </svg>
               <svg class="net" viewBox="0 0 1120 630">
                 <g class="wire end" data-in="1.8-8.9"><path class="w0" pathLength="1" d={Wire.a} /><path class="w1" pathLength="1" d={Wire.a} /></g>
                 <g class="wire end" data-in="2.4-8.9"><path class="w0" pathLength="1" d={Wire.b} /><path class="w1" pathLength="1" d={Wire.b} /></g>
               </svg>
-              <svg class="hand" viewBox="0 0 200 110" data-in="0.7-2.5"><path fill="#ee6546" d="M104 14l100-14v96l-100-8z" /><path fill="#f7cda9" d="M108 24C92 14 70 12 56 20H12a10 10 0 0 0 0 20h36c-6 8-2 18 6 20-4 8 2 16 10 18 14 6 32 6 44 0z" /></svg>
+              <svg class="hand" viewBox="0 0 200 110" data-in="0.7-2.5"><path fill="var(--c-sleeve)" d="M104 14l100-14v96l-100-8z" /><path fill="var(--c-skin)" d="M108 24C92 14 70 12 56 20H12a10 10 0 0 0 0 20h36c-6 8-2 18 6 20-4 8 2 16 10 18 14 6 32 6 44 0z" /></svg>
               <div class="hole" data-hole><div class="peek"><b>Live class</b><span><i></i><i></i><i></i></span></div></div>
               <div class="door"><i class="pane"></i><b>14</b><i class="pane low"></i><i class="knob"></i></div>
             </div>
@@ -103,7 +103,7 @@ const Wire = { a: 'M930 298V120L902 92H788', b: 'M712 92H642L586 148V160L556 190
 </section>
 
 <style>
-  .how { padding-bottom: 0; background: var(--paper); }
+  .how { padding-bottom: 0; background: var(--c-tint); }
   .say h3 { font-size: clamp(1.75rem, 1.25rem + 1.9vw, 3.375rem); letter-spacing: -0.032em; font-weight: 750; }
   .say p { max-width: 32em; margin-top: 10px; color: var(--soft); }
   .lesson { margin-top: 34px; }
@@ -113,12 +113,12 @@ const Wire = { a: 'M930 298V120L902 92H788', b: 'M712 92H642L586 148V160L556 190
   .class .go { margin-top: 10px; }
 
   /* ---------- The lesson ---------- */
-  .screen > div { border-radius: 22u; background: #2d4f86; overflow: hidden; box-shadow: 0 40u 90u -30u rgba(10, 23, 46, 0.6); isolation: isolate; --v: var(--u); }
+  .screen > div { border-radius: 22u; background: var(--c-wall); overflow: hidden; box-shadow: var(--c-screen-shadow); isolation: isolate; --v: var(--u); }
   .scene { --u: var(--v); position: absolute; left: 0; top: -30u; width: 1120u; height: 630u; }
   .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-  .scene .net path { stroke: #46689f; stroke-width: 6; }
-  .scene .net path:global(.w1) { stroke: var(--gold); stroke-width: 8; }
-  .waves circle { fill: none; stroke: var(--gold); stroke-width: 6; transform-origin: 930px 341px; animation: wave 1150ms cubic-bezier(0.2, 0.6, 0.4, 1) infinite; }
+  .scene .net path { stroke: var(--c-wall-wire); stroke-width: 6; }
+  .scene .net path:global(.w1) { stroke: var(--c-live); stroke-width: 8; }
+  .waves circle { fill: none; stroke: var(--c-live); stroke-width: 6; transform-origin: 930px 341px; animation: wave 1150ms cubic-bezier(0.2, 0.6, 0.4, 1) infinite; }
   .waves circle:nth-child(2) { animation-delay: 260ms; }
   .waves circle:nth-child(3) { animation-delay: 520ms; }
   @keyframes wave { 0% { transform: scale(0.6); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(2.1); opacity: 0; } }
@@ -128,25 +128,25 @@ const Wire = { a: 'M930 298V120L902 92H788', b: 'M712 92H642L586 148V160L556 190
   @keyframes ring { 0%, 42% { transform: none; } 52% { transform: translateX(-9u); } 64%, 100% { transform: none; } }
 
   .hole, .door { position: absolute; left: 640u; top: 150u; width: 220u; height: 420u; }
-  .hole { display: grid; place-items: center; background: var(--navy); overflow: hidden; }
-  .peek { display: grid; justify-items: center; gap: 20u; color: var(--white); font-size: 36u; }
+  .hole { display: grid; place-items: center; background: var(--c-dark); overflow: hidden; }
+  .peek { display: grid; justify-items: center; gap: 20u; color: var(--c-dark-text); font-size: 36u; }
   .peek b { font-weight: 740; letter-spacing: -0.02em; }
   .peek span { display: flex; gap: 10u; }
-  .peek i { width: 44u; height: 44u; border-radius: 50%; background: var(--gold); }
-  .peek i:nth-child(2) { background: #9ed8bb; }
-  .peek i:nth-child(3) { background: #f5b1a0; }
-  .door { background: #b5452c; transform: perspective(1500u) rotateY(calc(var(--open, 0) * -112deg)); transform-origin: 0 50%; backface-visibility: visible; box-shadow: inset 0 0 0 7u #cf5a3e; }
-  .door b { opacity: clamp(0, (0.8 - var(--open, 0)) * 30, 1); position: absolute; left: 0; right: 0; top: 150u; color: #ffe2a8; font-size: 42u; line-height: 1; font-weight: 760; text-align: center; letter-spacing: -0.02em; }
-  .pane { position: absolute; left: 34u; right: 34u; top: 34u; height: 96u; border-radius: 6u; background: #ffd66e; }
-  .pane.low { top: 226u; height: 158u; background: none; box-shadow: inset 0 0 0 6u #cf5a3e; }
-  .knob { position: absolute; right: 13u; top: 214u; width: 17u; height: 17u; border-radius: 50%; background: var(--gold); }
+  .peek i { width: 44u; height: 44u; border-radius: 50%; background: var(--c-live); }
+  .peek i:nth-child(2) { background: var(--c-peek-2); }
+  .peek i:nth-child(3) { background: var(--c-peek-3); }
+  .door { background: var(--c-door); transform: perspective(1500u) rotateY(calc(var(--open, 0) * -112deg)); transform-origin: 0 50%; backface-visibility: visible; box-shadow: inset 0 0 0 7u var(--c-door-line); }
+  .door b { opacity: clamp(0, (0.8 - var(--open, 0)) * 30, 1); position: absolute; left: 0; right: 0; top: 150u; color: var(--c-door-number); font-size: 42u; line-height: 1; font-weight: 760; text-align: center; letter-spacing: -0.02em; }
+  .pane { position: absolute; left: 34u; right: 34u; top: 34u; height: 96u; border-radius: 6u; background: var(--c-lamp-light); }
+  .pane.low { top: 226u; height: 158u; background: none; box-shadow: inset 0 0 0 6u var(--c-door-line); }
+  .knob { position: absolute; right: 13u; top: 214u; width: 17u; height: 17u; border-radius: 50%; background: var(--c-live); }
 
-  .title { position: absolute; left: 34u; top: 26u; z-index: 2; color: var(--white); font-size: 33u; font-weight: 720; letter-spacing: -0.02em; }
-  .title span { display: inline-block; margin-right: 10u; padding: 3u 14u; border-radius: 11u; background: var(--gold); color: var(--navy); }
-  .subs { position: absolute; left: 0; right: 0; bottom: 34u; z-index: 2; justify-items: center; color: var(--white); font-size: 38u; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; text-align: center; }
-  .subs span span { padding: 9u 24u 11u; border-radius: 13u; background: rgba(8, 17, 34, 0.9); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-  .bar2 { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 9u; background: rgba(8, 17, 34, 0.6); }
-  .bar2 i { display: block; height: 100%; background: var(--coral); transform-origin: 0 50%; transform: scaleX(0.62); }
+  .title { position: absolute; left: 34u; top: 26u; z-index: 2; color: var(--c-dark-text); font-size: 33u; font-weight: 720; letter-spacing: -0.02em; }
+  .title span { display: inline-block; margin-right: 10u; padding: 3u 14u; border-radius: 11u; background: var(--c-live); color: var(--c-on-live); }
+  .subs { position: absolute; left: 0; right: 0; bottom: 34u; z-index: 2; justify-items: center; color: var(--c-dark-text); font-size: 38u; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; text-align: center; }
+  .subs span span { padding: 9u 24u 11u; border-radius: 13u; background: var(--c-subtitle); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .bar2 { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 9u; background: var(--c-play-track); }
+  .bar2 i { display: block; height: 100%; background: var(--c-play-bar); transform-origin: 0 50%; transform: scaleX(0.62); }
   :global(.live) .bar2 i { animation: plays 48s linear infinite; }
   @keyframes plays { from { transform: scaleX(0.2); } to { transform: scaleX(1); } }
   @container (max-width: 500px) {
@@ -161,37 +161,37 @@ const Wire = { a: 'M930 298V120L902 92H788', b: 'M712 92H642L586 148V160L556 190
 
   /* ---------- The live class ---------- */
   .room .win { height: 540u; }
-  .room .cap { height: 64u; padding: 0 24u; font-size: 23u; gap: 13u; background: #fff; }
+  .room .cap { height: 64u; padding: 0 24u; font-size: 23u; gap: 13u; background: var(--c-win); }
   .room .cap :global(img) { height: 24u; }
   .soft2 { color: var(--soft); font-weight: 500; font-size: 20u; }
-  .room .net path { stroke: #b9c7da; stroke-width: 5; }
-  .room .net path:global(.w2) { stroke: var(--gold-deep); stroke-width: 12; }
+  .room .net path { stroke: var(--c-wire-light); stroke-width: 5; }
+  .room .net path:global(.w2) { stroke: var(--c-wire-light-on); stroke-width: 12; }
   .step { font-size: 22u; line-height: 1.2; font-weight: 660; text-align: center; white-space: nowrap; }
-  .b2 { position: relative; display: grid; place-items: center; width: 156u; height: 152u; margin-bottom: 16u; border-radius: 34u; background: #fff; box-shadow: 0 0 0 3u #c3cfde, 0 16u 34u -10u rgba(10, 23, 46, 0.35); }
+  .b2 { position: relative; display: grid; place-items: center; width: 156u; height: 152u; margin-bottom: 16u; border-radius: 34u; background: var(--c-node); box-shadow: 0 0 0 3u var(--c-node-line), 0 16u 34u -10u var(--c-node-shade); }
   :global(.live) .b2 { transition: box-shadow 260ms ease; }
   .b2 > :global(:is(img, svg)) { width: 74u; height: 74u; object-fit: contain; }
   .step { display: grid; justify-items: center; justify-content: center; } /* a label wider than its box stays in the middle */
   .room .tick { width: 42u; height: 42u; right: -14u; top: -14u; }
-  .last:global([data-now='red']) { box-shadow: 0 0 0 7u #d9452b, 0 16u 34u -10u rgba(10, 23, 46, 0.35); }
+  .last:global([data-now='red']) { box-shadow: 0 0 0 7u var(--c-bad), 0 16u 34u -10u var(--c-node-shade); }
   :global(.live) .last:global([data-now='red']) { animation: no 420ms ease; }
   @keyframes no { 20%, 60% { transform: translateX(-7u); } 40%, 80% { transform: translateX(7u); } }
-  .last:global([data-now='ok']) { box-shadow: 0 0 0 7u var(--ok), 0 16u 34u -10u rgba(10, 23, 46, 0.35); }
-  .help3 { position: absolute; right: -14u; top: -14u; display: grid; place-items: center; width: 42u; height: 42u; border-radius: 50%; background: #d9452b; color: #fff; font-style: normal; font-size: 28u; font-weight: 800; }
-  .pick, .got { z-index: 2; padding: 20u 22u; border-radius: 18u; background: #fff; box-shadow: 0 0 0 1px #cbd6e4, 0 26u 50u -14u rgba(10, 23, 46, 0.5); }
-  .pick b { font-size: 20u; font-weight: 640; color: #44516a; }
-  .pick p { margin-top: 8u; border-radius: 12u; box-shadow: inset 0 0 0 2u #aebcd0; }
+  .last:global([data-now='ok']) { box-shadow: 0 0 0 7u var(--c-tick), 0 16u 34u -10u var(--c-node-shade); }
+  .help3 { position: absolute; right: -14u; top: -14u; display: grid; place-items: center; width: 42u; height: 42u; border-radius: 50%; background: var(--c-bad); color: var(--c-bad-text); font-style: normal; font-size: 28u; font-weight: 800; }
+  .pick, .got { z-index: 2; padding: 20u 22u; border-radius: 18u; background: var(--c-win); box-shadow: var(--c-pick-shadow); }
+  .pick b { font-size: 20u; font-weight: 640; color: var(--c-win-soft); }
+  .pick p { margin-top: 8u; border-radius: 12u; box-shadow: inset 0 0 0 2u var(--c-pick-line); }
   .pick .swap span { display: flex; align-items: center; height: 56u; padding: 0 16u; font-size: 23u; font-weight: 640; }
-  .pick .ch { color: #5b6880; font-weight: 450 !important; }
+  .pick .ch { color: var(--c-pick-hint); font-weight: 450 !important; }
   .got { display: flex; align-items: center; gap: 18u; }
   .got :global(img) { width: 50u; height: 40u; object-fit: contain; }
   .got b, .got span { display: block; font-size: 24u; line-height: 1.25; }
   .got span { font-size: 21u; }
-  .live-dot { width: 15u; height: 15u; border-radius: 50%; background: #d9452b; animation: beat 1.6s ease-in-out infinite; }
+  .live-dot { width: 15u; height: 15u; border-radius: 50%; background: var(--c-bad); animation: beat 1.6s ease-in-out infinite; }
   @keyframes beat { 50% { opacity: 0.35; } }
   .lines { display: grid; gap: 14u; padding: 20u; }
-  .lines p { width: fit-content; max-width: 340u; padding: 12u 18u 14u; border-radius: 18u 18u 18u 6u; background: #eaf0f8; font-size: 23u; line-height: 1.28; }
-  .lines b { display: block; font-size: 18u; color: #44516a; font-weight: 660; }
-  .lines .teach { justify-self: end; border-radius: 18u 18u 6u 18u; background: #ffedb8; }
+  .lines p { width: fit-content; max-width: 340u; padding: 12u 18u 14u; border-radius: 18u 18u 18u 6u; background: var(--c-class-msg); font-size: 23u; line-height: 1.28; }
+  .lines b { display: block; font-size: 18u; color: var(--c-win-soft); font-weight: 660; }
+  .lines .teach { justify-self: end; border-radius: 18u 18u 6u 18u; background: var(--c-class-teacher); }
   :global(.live) .film:not(:global(.done)) .lines p:not(:global(.in)) { transform: translateY(18u); }
   @container (max-width: 500px) {
     .room .canvas { height: 244u; }
@@ -205,8 +205,8 @@ const Wire = { a: 'M930 298V120L902 92H788', b: 'M712 92H642L586 148V160L556 190
     .b2 > :global(:is(img, svg)) { width: 38u; height: 38u; }
     .room .tick, .help3 { width: 26u; height: 26u; right: -8u; top: -8u; }
     .help3 { font-size: 18u; }
-    .last:global([data-now='red']) { box-shadow: 0 0 0 4u #d9452b; }
-    .last:global([data-now='ok']) { box-shadow: 0 0 0 4u var(--ok); }
+    .last:global([data-now='red']) { box-shadow: 0 0 0 4u var(--c-bad); }
+    .last:global([data-now='ok']) { box-shadow: 0 0 0 4u var(--c-tick); }
     .pick, .got { padding: 8u 13u; border-radius: 13u; }
     .pick b { font-size: 16u; line-height: 1.3; }
     .pick p { margin-top: 3u; }

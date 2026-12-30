@@ -76,50 +76,50 @@ const long = 18.5;
   .board .cap { height: 52u; font-size: 19u; padding: 0 24u; }
   .board .switch { font-size: 17u; }
   .board .canvas { height: 518u; }
-  .net { --wire: #b9c7da; --msg: var(--navy); }
-  .win:not(.board, .alert) { box-shadow: 0 0 0 1px rgba(15, 31, 58, 0.12), 0 4u 10u rgba(10, 23, 46, 0.08), 0 26u 50u -18u rgba(10, 23, 46, 0.36); }
+  .net { --wire: var(--c-wire-light); --msg: var(--c-wire-light-msg); }
+  .win:not(.board, .alert) { box-shadow: var(--c-win-board-shadow); }
   .form { height: 290u; }
   .form .cap, .sheet .cap, .mails .cap, .cal .cap { font-size: 18u; }
   .form .cap :global(svg) { width: 25u; height: 25u; }
   .one { padding: 16u 22u; }
   .one b { font-size: 23u; line-height: 1.2; font-weight: 740; }
-  .one p { min-height: 88u; margin: 5u 0 15u; font-size: 21u; line-height: 1.38; --caret: var(--gold-deep); }
+  .one p { min-height: 88u; margin: 5u 0 15u; font-size: 21u; line-height: 1.38; --caret: var(--c-cursor); }
   /* The ground of the button always stays, only its content changes. Two filled buttons in one place would shine through each other. */
-  .do { height: 54u; border-radius: 12u; background: var(--navy); color: #fff; font-size: 19u; font-weight: 680; overflow: hidden; }
+  .do { height: 54u; border-radius: 12u; background: var(--c-press); color: var(--c-press-text); font-size: 19u; font-weight: 680; overflow: hidden; }
   .do > span { display: flex; align-items: center; justify-content: center; gap: 8u; }
-  .do .ok { background: var(--go); }
+  .do .ok { background: var(--c-press-ok); }
   .do :global(svg) { width: 21u; height: 21u; }
-  .node .b { width: 108u; height: 108u; border-radius: 26u; box-shadow: 0 0 0 2u var(--navy), 0 18u 34u -10u rgba(10, 23, 46, 0.5); }
+  .node .b { width: 108u; height: 108u; border-radius: 26u; box-shadow: var(--c-node-ai-shadow); }
   .node .ai-w { font-size: 39u; }
   .node { padding-bottom: 20u; }
-  .node .t { margin-top: 13u; font-size: 19u; color: var(--ink); }
+  .node .t { margin-top: 13u; font-size: 19u; color: var(--c-pic-text); }
   .level { font-size: 18u; font-weight: 680; line-height: 1.3; }
-  .l0 { color: #4d5c76; } .l1 { color: #7a5600; } .l2 { color: #b63a1c; }
+  .l0 { color: var(--c-low-text); } .l1 { color: var(--c-medium-text); } .l2 { color: var(--c-high-text); }
   .sheet .cap { height: 48u; }
   .sheet td { font-size: 18u; padding: 9u 13u; }
   .sheet tr > :first-child { font-size: 16u; }
   .sheet td:nth-child(2) { width: 92u; }
   .sheet td:last-child { width: 118u; }
   .tag { padding: 3u 11u; border-radius: 12u; font-size: 16.5u; font-weight: 680; }
-  .t0 { background: #e3eaf4; } .t1 { background: #ffedb8; } .t2 { background: #ffd9cd; color: #8f2a10; }
+  .t0 { background: var(--c-low); } .t1 { background: var(--c-medium); } .t2 { background: var(--c-high); color: var(--c-high-tag-text); }
   :global(.live) .film:not(:global(.done)) tr:not(:global(.in), .h) .tag { background: none; color: transparent; }
   .mails { height: 218u; }
   .mails .cap, .cal .cap { height: 47u; }
   .mails ul { display: grid; }
-  .mails li { display: flex; align-items: center; gap: 10u; height: 57u; padding: 0 18u; border-top: 1px solid #e6ecf4; font-size: 17.5u; line-height: 1.25; }
+  .mails li { display: flex; align-items: center; gap: 10u; height: 57u; padding: 0 18u; border-top: 1px solid var(--c-thin-line); font-size: 17.5u; line-height: 1.25; }
   .mails li:first-child { border-top: 0; }
   .cal { height: 234u; }
-  .hours li { position: absolute; left: 56u; right: 0; top: 70u; border-top: 1px solid #dbe3ed; }
+  .hours li { position: absolute; left: 56u; right: 0; top: 70u; border-top: 1px solid var(--c-sheet-line); }
   .hours li:last-child { top: 206u; }
-  .hours span { position: absolute; left: -50u; top: -12u; font-size: 15.5u; color: #5a6880; white-space: nowrap; }
-  .ev { position: absolute; left: 62u; right: 8u; top: 70u; height: 68u; padding: 5u 11u; border-radius: 9u; /* half an hour */ background: #2f6fe4; color: #fff; font-size: 15.5u; line-height: 1.3; }
+  .hours span { position: absolute; left: -50u; top: -12u; font-size: 15.5u; color: var(--c-hour); white-space: nowrap; }
+  .ev { position: absolute; left: 62u; right: 8u; top: 70u; height: 68u; padding: 5u 11u; border-radius: 9u; /* half an hour */ background: var(--c-event); color: var(--c-event-text); font-size: 15.5u; line-height: 1.3; }
   .ev b { display: block; font-size: 15.5u; font-weight: 700; }
-  .alert { display: flex; align-items: center; gap: 13u; padding: 13u 17u; font-size: 17u; line-height: 1.3; box-shadow: 0 0 0 3u var(--gold), 0 24u 50u -14u rgba(10, 23, 46, 0.5) !important; }
+  .alert { display: flex; align-items: center; gap: 13u; padding: 13u 17u; font-size: 17u; line-height: 1.3; box-shadow: var(--c-alert-shadow) !important; }
   .alert :global(img) { width: 34u; height: 34u; }
   .alert b { display: block; font-weight: 700; }
 
   @container (max-width: 500px) {
-    .net { --wire: var(--edge); --msg: #fff; }
+    .net { --wire: var(--c-wire); --msg: var(--c-wire-msg); }
     .form { height: 126u; }
     .one { padding: 9u 16u; }
     .one b { display: block; font-size: 17u; }

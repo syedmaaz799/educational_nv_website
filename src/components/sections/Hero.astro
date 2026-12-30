@@ -43,18 +43,18 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
   .hero { display: flex; flex-direction: column; min-height: var(--room); overflow: clip; }
   .band { padding-block: 10px 16px; }
   .prog { font-size: 1.0625rem; line-height: 1.35; color: var(--steel); }
-  .prog b { display: block; color: var(--gold); font-size: 1.25rem; font-weight: 720; letter-spacing: -0.01em; }
+  .prog b { display: block; color: var(--c-live); font-size: 1.25rem; font-weight: 720; letter-spacing: -0.01em; }
   h1 { margin-top: 10px; font-size: clamp(1.9rem, 10.35vw, 4.25rem); line-height: 1; letter-spacing: -0.038em; word-spacing: 0.05em; font-weight: 780; }
   .do { display: grid; gap: 8px; margin-top: 14px; }
   .do .go { display: none; } /* on a phone the examples follow at once */
 
   /* The names of the examples. The line above each name fills while its example plays. */
   .tabs { display: flex; gap: 8px; }
-  .tabs button { position: relative; flex: 1; min-height: 44px; padding-top: 10px; color: var(--steel); font-weight: 640; line-height: 1.2; touch-action: manipulation; transition: color 200ms ease; }
-  .tabs button[aria-pressed='true'], :global(.live) .all .tabs button { color: var(--white); }
+  .tabs button { position: relative; flex: 1; min-height: 44px; padding-top: 10px; color: var(--c-dark-soft); font-weight: 640; line-height: 1.2; touch-action: manipulation; transition: color 200ms ease; }
+  .tabs button[aria-pressed='true'], :global(.live) .all .tabs button { color: var(--c-dark-text); }
   .four { display: none; }
-  .line { position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 2px; background: var(--edge); overflow: hidden; }
-  .line i { display: block; height: 100%; background: var(--gold); border-radius: inherit; transform: scaleX(0); transform-origin: 0 50%; }
+  .line { position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 2px; background: var(--c-dark-line); overflow: hidden; }
+  .line i { display: block; height: 100%; background: var(--c-live); border-radius: inherit; transform: scaleX(0); transform-origin: 0 50%; }
   html:not(.js) .tabs { display: none; }
   html:not(.live) .tabs button[aria-pressed='true'] .line i { transform: none; }
 
@@ -65,7 +65,7 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
   /* The ground of an automation tool: small dots. All scenes share one depth (no transform and no isolation here),
      so the ground of the next scene always stays behind the windows of this one. */
   .scene { inset: 0 auto auto 0; width: 100%; height: 100%; }
-  .scene::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(#2a4371 1.5px, transparent 1.8px) center / 30px 30px; }
+  .scene::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(var(--c-board-dot) 1.5px, transparent 1.8px) center / 30px 30px; }
   .scene:nth-child(n + 2) { visibility: hidden; }
 
   /* The wall: all four examples at once, with a little ground under them. The script (tour.ts) makes the same picture, and then dives into the first example. */
@@ -75,7 +75,7 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
   :global(.live) .all .wall { transform: translate(2.039%, 0) scale(0.47393); }
   :global(.live) .all .scene { visibility: visible; }
   :global(.live) .wall .scene { overflow: clip; border-radius: 40px; }
-  .scene::after { content: ''; position: absolute; inset: 0; z-index: 4; border-radius: 40px; box-shadow: inset 0 0 0 4px var(--edge); opacity: 0; pointer-events: none; }
+  .scene::after { content: ''; position: absolute; inset: 0; z-index: 4; border-radius: 40px; box-shadow: inset 0 0 0 4px var(--c-dark-line); opacity: 0; pointer-events: none; }
   :global(.live) .scene::after { transition: opacity 420ms ease; }
   :global(.live) .all .scene::after { opacity: 1; }
   :global(.live) .all .stage { cursor: pointer; }
@@ -92,9 +92,9 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
   .stage :global(.node .b) { width: 124u; height: 124u; border-radius: 30u; }
   .stage :global(.node .b > :is(img, svg)) { width: 56u; height: 56u; }
   .stage :global(.node .ai-w) { font-size: 46u; }
-  .stage :global(.node .tick) { width: 34u; height: 34u; right: -11u; top: -11u; box-shadow: 0 0 0 3u var(--navy); }
-  .stage :global(.node .t) { font-size: 21u; color: var(--white); }
-  .stage :global(.doing) { display: grid; margin-top: 3u; font-size: 19u; line-height: 1.25; font-weight: 600; color: var(--gold); white-space: nowrap; }
+  .stage :global(.node .tick) { width: 34u; height: 34u; right: -11u; top: -11u; box-shadow: 0 0 0 3u var(--c-dark); }
+  .stage :global(.node .t) { font-size: 21u; color: var(--c-dark-text); }
+  .stage :global(.doing) { display: grid; margin-top: 3u; font-size: 19u; line-height: 1.25; font-weight: 600; color: var(--c-live); white-space: nowrap; }
 
   /* The view travels: windows in front move a little further than the ground, so the scene has depth. */
   .stage :global(.lay) { transition: transform 1150ms cubic-bezier(0.72, 0, 0.16, 1); }
@@ -114,7 +114,7 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
     .stage :global(.at) { left: calc(var(--xn) * var(--u)); top: calc(var(--yn) * var(--u)); width: calc(var(--sn) * var(--u)); }
     .stage :global(.set .w) { display: none !important; }
     .stage :global(.set .n) { display: var(--as, block) !important; }
-    .stage :global(.front > .win) { box-shadow: 0 10u 22u -12u rgba(3, 9, 22, 0.6); } /* small shadows, so that the thing below stays bright */
+    .stage :global(.front > .win) { box-shadow: var(--c-win-low-shadow); } /* small shadows, so that the thing below stays bright */
   }
 
   @media (max-width: 47.99em) {
@@ -185,7 +185,7 @@ const tabs = ['Answers new customers', 'Knows your documents', 'Finds jobs on Te
   }
   @media (min-width: 48em) and (max-width: 67.49em) and (max-height: 32em) and (orientation: landscape) { .stage { --low: calc(var(--room) - 46px); } }
   @media (hover: hover) and (pointer: fine) {
-    .tabs button:hover { color: var(--white); }
+    .tabs button:hover { color: var(--c-dark-text); }
     .stage { cursor: grab; }
     .hero:global(.drag) .stage { cursor: grabbing; }
   }

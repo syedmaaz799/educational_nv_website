@@ -65,12 +65,12 @@ import Icon from '../pictures/Icon.astro';
 <style>
   .paper { height: 468u; padding: 19u 28u; font-size: 17u; line-height: 1.38; }
   .page { overflow: hidden; }
-  .p2 { height: 456u; transform: rotate(1.6deg); background: #dfe7f1; }
-  .p3 { height: 440u; transform: rotate(3.4deg); background: #c3cfdf; }
-  .name { display: flex; justify-content: space-between; padding-bottom: 9u; border-bottom: 1px solid #d5dde8; font-size: 16.8u; color: #56627a; }
+  .p2 { height: 456u; transform: rotate(1.6deg); background: var(--c-paper-under); }
+  .p3 { height: 440u; transform: rotate(3.4deg); background: var(--c-paper-under-2); }
+  .name { display: flex; justify-content: space-between; padding-bottom: 9u; border-bottom: 1px solid var(--c-paper-head-line); font-size: 16.8u; color: var(--c-paper-small); }
   .big { margin: 11u 0 4u; font-size: 30u; line-height: 1.15; font-weight: 720; letter-spacing: -0.02em; }
   .mid2 { margin: 11u 0 1u; font-size: 18.5u; font-weight: 680; }
-  .scan { position: absolute; left: 0; right: 0; top: 0; height: 90u; border-bottom: 3u solid var(--gold-deep); background: linear-gradient(transparent, rgba(255, 200, 61, 0.32)); }
+  .scan { position: absolute; left: 0; right: 0; top: 0; height: 90u; border-bottom: 3u solid var(--c-scan-line); background: linear-gradient(transparent, var(--c-scan)); }
   :global(.live .film) .scan.in { animation: scan 1.2s linear both; }
   @keyframes scan { from { transform: translateY(20u); } to { transform: translateY(376u); } }
   .head small { font-size: 16.8u; }
